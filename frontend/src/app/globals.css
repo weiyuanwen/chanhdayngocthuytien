@@ -41,7 +41,7 @@
 .float-social svg{width:23px;height:23px;fill:currentColor}
 .float-social b{font-size:11px;font-weight:500;background:#26312be8;border-radius:3px;padding:6px 9px;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s}
 .float-social:hover b,.float-social:focus-visible b{opacity:1;transform:translateX(0)}
-.tiktok>span{background:#111;border-color:#6f6f6f}.messenger>span{background:#7825a6}.messenger svg{color:white}.zalo>span{background:#087fe5;font-weight:700;font-size:15px}
+.tiktok>span{background:#111;border-color:#6f6f6f}.messenger>span{background:#7825a6}.messenger svg{color:white}.messenger svg .messenger-bubble{fill:#fff}.messenger svg .messenger-bolt{fill:#7825a6}.zalo>span{background:#087fe5;font-weight:700;font-size:15px}
 .float-phone{position:fixed;right:0;bottom:20px;gap:0;padding:8px 24px 8px 9px;border-radius:40px 0 0 40px;background:#e52e29;color:white;box-shadow:0 8px 24px #e52e2940;animation:phone-pulse 2.6s ease-in-out infinite}
 .float-phone>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ef3a34;border:2px solid #ffb2a9;outline:4px solid #ffffff48}
 .float-phone svg{width:21px;height:21px}
@@ -337,10 +337,10 @@ body{font-size:16px}
   .buy-button{min-height:40px;padding:8px 12px}
   .contact-float{top:auto;right:8px;bottom:72px;flex-direction:column;align-items:flex-end;gap:8px}
   .float-social>span{width:42px;height:42px}
-  .float-phone{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;border-radius:50%;align-items:center;justify-content:center;overflow:visible;animation:none}
+  .float-phone{right:8px;bottom:calc(16px + env(safe-area-inset-bottom));width:42px;height:42px;padding:0;border-radius:50%;align-items:center;justify-content:center;overflow:visible;animation:none}
   .float-phone::before{content:"";position:absolute;inset:-7px;border:2px solid #e52e2990;border-radius:50%;z-index:-1;animation:phone-ripple 1.8s ease-out infinite}
-  .float-phone>span{width:48px;height:48px;outline:3px solid #ffffff55}
-  .float-phone svg{width:22px;height:22px}
+  .float-phone>span{width:42px;height:42px;outline:3px solid #ffffff55}
+  .float-phone svg{width:20px;height:20px}
   .float-phone strong{display:none}
 }
 
