@@ -262,6 +262,21 @@ body{font-size:16px}
   .footer-legal{gap:10px 16px;font-size:9px}
   .footer-bottom{flex-direction:column;align-items:flex-start;gap:5px;font-size:8px}
   .footer{padding-bottom:68px}
+  .footer-brand p{font-size:12px;line-height:1.7}
+  .footer-company{font-size:10px;line-height:1.6}
+  .footer-tax{font-size:11px}
+  .footer-group h4,.footer-support h4{font-size:11px;line-height:1.5}
+  .footer-main .footer-group>a{font-size:12px;line-height:1.7;margin-bottom:11px}
+  .footer-contact-info h4{margin-bottom:6px}
+  .footer-contact-item strong{font-size:10px;line-height:1.55}
+  .footer-contact-item span,.footer-contact-item a{font-size:12px;line-height:1.65}
+  .footer-contact-item a[href^="tel:"]{font-size:13px}
+  .footer-main .footer-socials a{font-size:11px;padding:8px 10px}
+  .footer-support p{font-size:13px;line-height:1.7}
+  .footer .footer-main .footer-support>a{font-size:11px}
+  .footer .footer-main .footer-support>a span{font-size:15px}
+  .footer-legal{font-size:10px;line-height:1.6}
+  .footer-bottom{font-size:9px;line-height:1.6}
 }
 
 .video-section-label{margin-top:48px}
