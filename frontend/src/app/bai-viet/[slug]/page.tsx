@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { articles, getArticle } from "@/data/articles";
+import { ContactFloat } from "@/components/contact-float";
+
+type ArticlePageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export function generateStaticParams() {
+  return articles.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = getArticle(slug);
+  if (!article) return { title: "Không tìm thấy bài viết | Ngọc Thủy Tiên" };
+  return {
+    title: `${article.title} | Ngọc Thủy Tiên`,
+    description: article.summary,
+    openGraph: { title: article.title, description: article.summary, images: [article.image], type: "article" }
+  };
+}
+
+export default async function ArticlePage({ params }: ArticlePageProps) {
+  const { slug } = await params;
+  const article = getArticle(slug);
+  if (!article) notFound();
+
+  return <main className="article-page">
+    <header className="article-site-header">
+      <Link href="/#home" className="brand">
+        <Image className="brand-logo" src="/images/logo-ngoc-thuy-tien.png" alt="Ngọc Thủy Tiên" width={96} height={96} />
+        <span><strong>NGỌC THỦY TIÊN</strong><small>GIỐNG CHANH DÂY GIA LAI</small></span>
+      </Link>
+      <Link className="article-back-link" href="/#journal">← Góc kiến thức</Link>
+    </header>
+
+    <article className="article-detail">
+      <nav className="article-breadcrumb" aria-label="Đường dẫn"><Link href="/#home">Trang chủ</Link><span>/</span><Link href="/#journal">Kiến thức nhà vườn</Link><span>/</span><span>{article.category}</span></nav>
+      <div className="article-detail-heading">
+        <span className="section-kicker">{article.category}</span>
+        <h1>{article.title}</h1>
+        <p>{article.summary}</p>
+        <span className="article-reading-time">{article.readingTime} <span>·</span> Nhà vườn Ngọc Thủy Tiên</span>
+      </div>
+
+      <figure className="article-detail-figure">
+        <Image src={article.image} alt={article.imageAlt} width={article.imageWidth} height={article.imageHeight} priority sizes="(max-width: 900px) calc(100vw - 38px), 920px" />
+        <figcaption>Hình minh họa nội dung bài viết · Ngọc Thủy Tiên</figcaption>
+      </figure>
+
+      <div className="article-detail-body">
+        <p className="article-lede">{article.summary}</p>
+        {article.sections.map((section) => <section key={section.title}>
+          <h2>{section.title}</h2>
+          {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+        </section>)}
+        <aside className="article-advice"><strong>Cần tư vấn cho vườn của bạn?</strong><p>Điều kiện đất, nước và giai đoạn sinh trưởng có thể khác nhau ở mỗi vườn. Liên hệ Ngọc Thủy Tiên để trao đổi thêm với đội ngũ kỹ thuật.</p><a href="tel:0987358181">Gọi 0987 35 81 81</a></aside>
+        <p className="article-source">Bài viết tham khảo: <a href={article.sourceUrl} target="_blank" rel="noreferrer">{article.sourceUrl}</a></p>
+      </div>
+      <div className="article-detail-footer"><Link href="/#journal">← Quay lại mục Chia sẻ từ đồng đất</Link><Link href="/#contact">Liên hệ nhà vườn</Link></div>
+    </article>
+    <ContactFloat />
+  </main>;
+}
