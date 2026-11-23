@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  distDir: ".next-local",
+  // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
+  distDir: process.env.VERCEL ? ".next" : ".next-local",
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: { remotePatterns: [{ protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" }] },
   /* config options here */
