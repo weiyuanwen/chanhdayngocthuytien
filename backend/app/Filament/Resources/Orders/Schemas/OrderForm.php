@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Schemas;
+
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Schema;
+
+class OrderForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                TextInput::make('customer_name')
+                    ->label('Khách hàng')->disabled(),
+                TextInput::make('phone')
+                    ->label('Số điện thoại')
+                    ->tel()
+                    ->disabled(),
+                Textarea::make('address')
+                    ->label('Địa chỉ giao hàng')->disabled()
+                    ->columnSpanFull(),
+                Textarea::make('note')
+                    ->label('Ghi chú')->disabled()
+                    ->columnSpanFull(),
+                Select::make('status')->label('Trạng thái')->options([
+                    'pending_confirmation' => 'Chờ CSKH xác nhận',
+                    'confirmed' => 'Đã xác nhận',
+                    'preparing' => 'Đang chuẩn bị',
+                    'shipping' => 'Đang giao hàng',
+                    'completed' => 'Hoàn tất',
+                    'cancelled' => 'Đã hủy',
+                ])->required(),
+                TextInput::make('subtotal')
+                    ->label('Tạm tính (₫)')->disabled(),
+                TextInput::make('payment_method')->label('Thanh toán')->disabled(),
+                DateTimePicker::make('confirmed_at')->label('Đã xác nhận lúc'),
+            ]);
+    }
+}

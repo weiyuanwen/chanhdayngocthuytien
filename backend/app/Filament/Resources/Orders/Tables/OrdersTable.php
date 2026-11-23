@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Tables;
+
+use App\Models\Order;
+use Filament\Actions\EditAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class OrdersTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('customer_name')
+                    ->label('Khách hàng')
+                    ->searchable(),
+                TextColumn::make('items')
+                    ->label('Sản phẩm')
+                    ->getStateUsing(fn (Order $record): string => $record->items->map(fn ($item): string => $item->product_name.' ×'.$item->quantity)->implode(', ')),
+                TextColumn::make('phone')
+                    ->label('Điện thoại')
+                    ->searchable(),
+                TextColumn::make('status')
+                    ->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
+                        'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy', default => $state,
+                    })->color(fn (string $state): string => match ($state) {
+                        'pending_confirmation' => 'warning', 'cancelled' => 'danger', 'completed' => 'success', default => 'info'
+                    }),
+                TextColumn::make('subtotal')
+                    ->label('Tạm tính')->numeric(decimalPlaces: 0)->suffix(' ₫')
+                    ->sortable(),
+                TextColumn::make('payment_method')
+                    ->label('Thanh toán')
+                    ->formatStateUsing(fn () => 'COD')
+                    ->searchable(),
+                TextColumn::make('confirmed_at')
+                    ->label('Xác nhận lúc')
+                    ->dateTime()
+                    ->sortable(),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                //
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([]);
+    }
+}
