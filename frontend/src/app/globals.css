@@ -213,3 +213,66 @@ body{font-size:16px}
   .hero-slide-caption{max-width:100%;font-size:10px}
   .buy-button{padding:8px 12px;font-size:10px}
 }
+
+.footer .brand{gap:0}
+.footer-logo{display:block;width:148px;height:118px;padding:6px;object-fit:cover;object-position:center;background:var(--cream);border-radius:8px}
+@media(max-width:640px){.footer-logo{width:132px;height:104px}}
+
+.footer-main{grid-template-columns:1.15fr 1fr 1fr 1.2fr;gap:38px 28px}
+.footer-brand p{max-width:290px;margin:17px 0 16px;font-size:11px;line-height:1.8}
+.footer-company,.footer-tax{display:block;font-size:9px;line-height:1.7;color:#dce5d8}
+.footer-company{letter-spacing:.04em}
+.footer-tax{margin-top:5px;color:#afc0ae}
+.footer-group h4,.footer-support h4{margin:7px 0 17px;font-size:9px;line-height:1.5;letter-spacing:.13em;color:#d7e3ca}
+.footer-main .footer-group>a{display:block;margin:0 0 10px;color:#d3ddd0;font-size:10px;line-height:1.65;transition:color .2s}
+.footer-main .footer-group>a:hover,.footer-legal a:hover{color:#f0c862}
+.footer-contact-item{margin:0 0 13px}
+.footer-contact-item strong,.footer-contact-item span,.footer-contact-item a{display:block;color:#d3ddd0;font-size:10px;line-height:1.65;overflow-wrap:anywhere}
+.footer-contact-item strong{margin-bottom:3px;font-size:8px;letter-spacing:.1em;color:#aebfa7}
+.footer-contact-item a:hover{color:#f0c862}
+.footer-main .footer-socials{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.footer-main .footer-socials a{display:inline-flex;margin:0;padding:7px 9px;border:1px solid #ffffff35;border-radius:3px;color:#eef1e9;font-size:9px}
+.footer-main .footer-socials a:hover{border-color:#f0c862;color:#f0c862}
+.footer-main .footer-support{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:21px 24px;background:#ffffff0c;border:1px solid #ffffff1c}
+.footer-support h4{margin:0 0 7px}
+.footer-support p{max-width:620px;margin:0;color:#c7d3c5;font-size:11px;line-height:1.75}
+.footer .footer-main .footer-support>a{display:inline-flex;flex-shrink:0;flex-direction:column;align-items:center;gap:3px;margin:0;padding:11px 18px;background:var(--cream);border-radius:3px;color:var(--forest);font-size:9px;font-weight:600;text-align:center}
+.footer .footer-main .footer-support>a span{font-size:14px;color:inherit}
+.footer-legal{display:flex;flex-wrap:wrap;gap:10px 23px;padding:16px 0;border-top:1px solid #ffffff2b;color:#c6d1c4;font-size:9px}
+.footer-bottom{gap:18px;font-size:9px}
+.footer-bottom strong{color:#e7ebdf;font-weight:600}
+@media(max-width:900px){.footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}}
+@media(max-width:640px){
+  .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:27px 18px;padding-bottom:27px}
+  .footer-brand{grid-column:1/-1}
+  .footer-brand p{max-width:420px}
+  .footer-contact-info{grid-column:1/-1}
+  .footer-main .footer-support{flex-direction:column;align-items:flex-start;gap:16px;padding:18px}
+  .footer-main .footer-support>a{width:100%;align-items:flex-start}
+  .footer-legal{gap:10px 16px;font-size:9px}
+  .footer-bottom{flex-direction:column;align-items:flex-start;gap:5px;font-size:8px}
+}
+
+.video-section-label{margin-top:48px}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}
+.video-card{min-width:0}
+.video-frame{width:100%;aspect-ratio:16/9;overflow:hidden;background:#172b20}
+.video-frame iframe{display:block;width:100%;height:100%;border:0}
+.video-card h3{margin:12px 0 0;color:var(--forest);font-size:13px;font-weight:500;line-height:1.6}
+.video-slider{display:none}
+.video-slider-nav{display:flex;align-items:center;justify-content:center;gap:22px}
+.video-slider-arrow{width:42px;height:42px;border:1px solid #24583e40;border-radius:50%;background:var(--forest);color:var(--cream);font-size:22px;line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.video-slider-arrow:hover{background:#193f2c}
+@media(max-width:640px){.video-section-label{margin-top:35px}.video-grid{display:none}.video-slider{display:block;margin-top:22px}.video-card h3{font-size:11px;line-height:1.5;margin-top:8px}.video-slider-nav{position:relative;z-index:9;justify-content:flex-start;gap:14px;margin-top:14px}.video-slider-arrow{width:44px;height:44px;pointer-events:auto}}
+
+/* Keep the order dialog above fixed contact controls and usable on phone viewports. */
+.modal-backdrop{z-index:1000;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.order-modal{width:min(520px,100%);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){
+  .modal-backdrop{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+  .order-modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);padding:34px 20px 22px}
+  .order-modal input,.order-modal textarea{font-size:16px;min-height:44px}
+  .order-modal textarea{min-height:72px}
+  .order-modal .form-row{grid-template-columns:minmax(0,1fr) minmax(90px,.55fr);gap:10px}
+  .order-modal .submit-button{min-height:48px}
+}
