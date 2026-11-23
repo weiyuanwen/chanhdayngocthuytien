@@ -200,9 +200,8 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="footer-support">
-          <div><h4>HỖ TRỢ NHÀ VƯỜN</h4><p>Cần tư vấn chọn giống, xuống giống hoặc xử lý vấn đề kỹ thuật? Hãy liên hệ đội ngũ Ngọc Thủy Tiên.</p></div>
-          <a href="tel:0987358181">Gọi đội ngũ Ngọc Thủy Tiên <span>0987 35 81 81</span></a>
+        <div className="footer-map">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.9415889262455!2d108.0820105!3d13.721986200000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x316e831b721b9f7b%3A0x476dd776c7af1e6a!2zQ8O0bmcgdHkgVE5ISCBTWCAmIFRNIE5n4buNYyBUaHXhu7cgVGnDqm4!5e0!3m2!1sen!2s!4v1795449424740!5m2!1sen!2s" title="Bản đồ vị trí Công ty TNHH SX & TM Ngọc Thủy Tiên" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
         </div>
       </div>
 
