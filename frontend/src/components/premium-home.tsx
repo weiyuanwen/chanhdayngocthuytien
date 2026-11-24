@@ -125,7 +125,9 @@ export function PremiumHero() {
         <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
         <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <a href={source+"/chinh-sach-doi-tra-hang/"}>Chính sách đổi trả</a></p>
       </div>
-      <div className="premium-hero-photo"><Image src="/images/nursery/nursery.jpg" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" fill sizes="(max-width: 700px) 100vw, 52vw" preload fetchPriority="high"/><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
+      <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
+        <picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
+        <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
