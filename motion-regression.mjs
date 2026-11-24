@@ -87,6 +87,46 @@ if(suite==='chrome'){
   await check('offline catalog fallback and retry',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.getByRole('button',{name:'Thử lại'}).waitFor();assert(await lp.locator('.buy-button').first().textContent()==='Gọi tư vấn','fallback missing');await lp.unroute('**/api/products');await lp.getByRole('button',{name:'Thử lại'}).click();await ready(lp);});
  }finally{await low.context.close();}
 }
+// Regression: a hard reload of the homepage starts at the hero, without
+// disabling deliberate scrolling, deep links or browser history navigation.
+for(const width of [1440,390]){
+ await check('home reload scroll / anchors / history '+width,async()=>{
+  const {context,page}=await pageFor({viewport:{width,height:850}});
+  try{
+   const url=base+'/';
+   const pos=()=>page.evaluate(()=>({y:scrollY,hash:location.hash,restore:history.scrollRestoration}));
+   await page.goto(url,{waitUntil:'load'});
+   assert((await pos()).y<2,'fresh homepage not at top');
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   await page.waitForTimeout(150);
+   await page.reload({waitUntil:'load'});
+   await page.waitForTimeout(1300);
+   assert((await pos()).y<2,'footer position restored on reload');
+   await page.goto(url+'#contact',{waitUntil:'load'});
+   await page.waitForTimeout(300);
+   assert((await pos()).y>100,'deep link did not scroll');
+   await page.reload({waitUntil:'load'});
+   await page.waitForTimeout(1300);
+   const current=await pos();
+   assert(current.y<2&&!current.hash&&current.restore==='auto','stale anchor restored on reload');
+   await page.reload({waitUntil:'load'});
+   await page.keyboard.press('PageDown');
+   await page.waitForTimeout(350);
+   assert((await pos()).y>50,'user scrolling blocked during startup');
+   await page.goto(url+'#products');
+   await page.waitForTimeout(200);
+   assert((await pos()).y>50,'product anchor broken');
+   await page.goto(url+'#contact');
+   await page.waitForTimeout(200);
+   await page.goBack();await page.waitForTimeout(300);
+   const back=await pos();
+   assert(back.hash==='#products'&&back.y>50,'back navigation broken');
+   await page.goForward();await page.waitForTimeout(300);
+   const forward=await pos();
+   assert(forward.hash==='#contact'&&forward.y>100,'forward navigation broken');
+  }finally{await context.close();}
+ });
+}
 await browser.close();
 await fs.writeFile(shots+'/report.json',JSON.stringify(report,null,2));
 console.log(JSON.stringify({engine:report.engine,version:report.version,passed:report.cases.length,failures:report.failures,errors:report.errors,accessibility:report.accessibility.map(x=>({case:x.case,violations:x.violations.map(y=>({id:y.id,impact:y.impact,nodes:y.nodes.length}))})),lowEnd:report.lowEnd}));
