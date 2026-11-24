@@ -10,6 +10,7 @@ export type JournalArticle = {
   category: string;
   summary: string;
   image: string;
+  shareImage: string;
   imageWidth: number;
   imageHeight: number;
   imageAlt: string;
@@ -25,6 +26,7 @@ export const articles: JournalArticle[] = [
     category: "BẮT ĐẦU VỤ MỚI",
     summary: "Chuẩn bị đất, chọn cây giống và xuống giống đúng cách giúp cây chanh dây bén rễ thuận lợi, sẵn sàng cho giai đoạn chăm sóc đầu tiên.",
     image: "/images/articles/cach-trong-chanh-day.webp",
+    shareImage: "/images/social/og-cach-trong-chanh-day.jpg",
     imageWidth: 1536,
     imageHeight: 1024,
     imageAlt: "Infographic hướng dẫn chuẩn bị đất, chọn cây giống, trồng và chăm sóc chanh dây 30 ngày đầu",
@@ -69,6 +71,7 @@ export const articles: JournalArticle[] = [
     category: "DINH DƯỠNG CÂY TRỒNG",
     summary: "Canxi, Bo và Magie tham gia vào những quá trình khác nhau của cây. Bổ sung cần dựa trên giai đoạn sinh trưởng và tình trạng thực tế của vườn.",
     image: "/images/articles/canxi-bo-magie.webp",
+    shareImage: "/images/social/og-canxi-bo-magie.jpg",
     imageWidth: 900,
     imageHeight: 500,
     imageAlt: "Infographic vai trò của Canxi, Bo và Magie đối với cây chanh dây",
@@ -112,6 +115,7 @@ export const articles: JournalArticle[] = [
     category: "TƯỚI & QUẢN LÝ VƯỜN",
     summary: "Giữ ẩm ổn định cho vùng rễ nhưng tránh úng nước. Cách tưới nên thay đổi theo giai đoạn cây, đất và diễn biến thời tiết.",
     image: "/images/articles/quan-ly-nuoc-tuoi.webp",
+    shareImage: "/images/social/og-quan-ly-nuoc-tuoi.jpg",
     imageWidth: 900,
     imageHeight: 500,
     imageAlt: "Infographic kỹ thuật quản lý nước tưới trong vườn chanh dây",

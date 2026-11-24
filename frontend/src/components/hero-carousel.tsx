@@ -47,7 +47,7 @@ export function HeroCarousel() {
       </div>
       <div className="hero-carousel-bottom">
         <span>CHĂM CÂY TỪ GỐC · VỮNG VÀNG MÙA VỤ</span>
-        <div className="slide-dots" aria-label="Chọn ảnh giới thiệu">
+        <div className="slide-dots" role="group" aria-label="Chọn ảnh giới thiệu">
           {slides.map((slide, index) => <button key={slide.src} aria-label={`Ảnh ${index + 1}: ${slide.label}`} aria-current={active === index} onClick={() => setActive(index)} />)}
           <span>{String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
         </div>
