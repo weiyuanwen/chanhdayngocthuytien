@@ -28,9 +28,10 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       description: article.summary,
       url: `/bai-viet/${article.slug}`,
       images: [{
-        url: article.image,
-        width: article.imageWidth,
-        height: article.imageHeight,
+        url: article.shareImage,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
         alt: article.imageAlt,
       }],
     },
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       card: "summary_large_image",
       title: article.title,
       description: article.summary,
-      images: [{ url: article.image, alt: article.imageAlt }],
+      images: [{ url: article.shareImage, alt: article.imageAlt }],
     },
   };
 }
