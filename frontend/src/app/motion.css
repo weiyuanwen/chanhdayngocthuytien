@@ -210,3 +210,50 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
 /* Footer groups are h3 to preserve the document heading hierarchy. */
 .premium-home .footer-group h3 {font-size:12px;letter-spacing:.07em;color:white;font-weight:700;margin:0 0 16px;line-height:1.5;}
 @media(max-width:640px){.premium-home .footer-group h3{font-size:11px;}}
+
+/* Full-viewport mobile/tablet navigation. Keep header in the normal sticky
+   layout, and animate the panel's visible region rather than its layout height. */
+@media (max-width:1200px) {
+  .premium-header {--mobile-nav-height:74px;--mobile-menu-duration:400ms;}
+  .premium-header .premium-nav {height:var(--mobile-nav-height);min-height:var(--mobile-nav-height);}
+  .premium-header .premium-mobile-nav {
+    height:calc(100vh - var(--mobile-nav-height) - env(safe-area-inset-top,0px));
+    height:calc(100dvh - var(--mobile-nav-height) - env(safe-area-inset-top,0px));
+    grid-template-rows:minmax(0,1fr);
+    opacity:1;
+    background:#f8f7f1;
+    transition:clip-path var(--mobile-menu-duration) var(--motion-ease),visibility 0s linear var(--mobile-menu-duration);
+  }
+  .premium-header .premium-mobile-nav.is-expanded {transition-delay:0s;}
+  .premium-mobile-nav .premium-mega-clip {height:100%;overflow:hidden;}
+  .premium-home .premium-mobile-nav .premium-mobile-list {
+    height:100%;max-height:none;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;scrollbar-width:thin;
+    padding-top:clamp(16px,4dvh,40px);
+    padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  }
+  .premium-mobile-list>div>button,.premium-mobile-list>a {
+    min-height:clamp(56px,8dvh,72px);
+    font-size:clamp(23px,3.2vw,32px);line-height:1.25;
+    letter-spacing:-.035em;font-weight:650;gap:16px;
+  }
+  .premium-mobile-list>div>button svg {flex:none;transition:transform var(--motion-standard) var(--motion-ease);}
+  .premium-mobile-sub a {padding-inline:14px;line-height:1.45;font-size:clamp(15px,1.8vw,18px);}
+  .premium-mobile-sub a:focus-visible {outline-offset:-2px;border-radius:6px;}
+  .premium-mobile-sub {transition:grid-template-rows 260ms var(--motion-ease);}
+  .premium-mobile-list>div,.premium-mobile-list>a {border-bottom:1px solid #d8ded3;}
+  .premium-mobile-list>a:last-child {border-bottom:0;}
+  .premium-header.is-mobile-open {border-bottom-color:transparent;}
+  .premium-header.is-mobile-open .premium-menu-toggle {background:#e7ebdf;}
+}
+@media (max-width:640px) {
+  .premium-header {--mobile-nav-height:60px;}
+  .premium-home .premium-mobile-nav .premium-mobile-list {padding-top:14px;}
+}
+@media (max-width:1200px) and (max-height:500px) {
+  .premium-home .premium-mobile-nav .premium-mobile-list {padding-top:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  .premium-mobile-list>div>button,.premium-mobile-list>a {min-height:52px;font-size:23px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .premium-header .premium-mobile-nav,.premium-mobile-sub,.premium-mobile-list>div>button svg {transition:none!important;}
+}

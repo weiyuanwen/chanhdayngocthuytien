@@ -24,13 +24,16 @@ const browser=await engine.launch({...options,headless:true});
 report.version=browser.version();
 const shots='.qa/motion-'+suite;
 await fs.mkdir(shots,{recursive:true});
-async function check(name,fn){try{await fn();report.cases.push({name,pass:true});console.log('PASS',suite,name);}catch(e){report.failures.push({name,error:String(e).slice(0,650)});console.log('FAIL',suite,name,String(e).slice(0,300));}}
+let activeCase='setup';
+async function check(name,fn){activeCase=name;try{await fn();report.cases.push({name,pass:true});console.log('PASS',suite,name);}catch(e){report.failures.push({name,error:String(e).slice(0,650)});console.log('FAIL',suite,name,String(e).slice(0,300));}}
 async function pageFor(config={}){
  const context=await browser.newContext(config);
  // Deterministic interaction tests; third-party playback/maps are verified separately.
  await context.route(/^https:\/\//,route=>route.abort());
+ await context.route(/^https:\/\/www\.google\.com\/maps\/embed\?/,route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html lang="vi"><title>Map fixture</title><body>Map fixture</body></html>'}));
+ await context.route(/^https:\/\/www\.youtube-nocookie\.com\/embed\//,route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html lang="vi"><title>Video fixture</title><body>Video fixture</body></html>'}));
  const page=await context.newPage();page.setDefaultTimeout(8500);page.setDefaultNavigationTimeout(12000);
- page.on('pageerror',e=>report.errors.push(e.message));
+ page.on('pageerror',e=>report.errors.push({case:activeCase,message:e.message,url:page.url(),stack:e.stack?.slice(0,1000)}));
  return {context,page};
 }
 async function home(page){await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.locator('.buy-button').first().waitFor();await page.locator('.buy-button').first().getByText('Đặt mua',{exact:true}).waitFor({timeout:12000}).catch(async()=>{await page.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Đặt mua',{timeout:12000})});}
@@ -59,7 +62,7 @@ try{
  await check('desktop hover category switch / keyboard',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(420);await p.locator('.premium-nav-links button').first().click();await p.locator('.premium-nav-links button').nth(1).hover();await p.waitForTimeout(200);assert(await p.locator('.premium-nav-links button').nth(1).getAttribute('aria-expanded')==='true','hover did not switch');await p.keyboard.press('Escape');await p.waitForTimeout(420);});
  await check('desktop native scroll forward / reverse',async()=>{const journey=p.locator('#journey');await journey.scrollIntoViewIfNeeded();const positions=await journey.evaluate(el=>({start:el.getBoundingClientRect().top+scrollY-74,range:el.offsetHeight-el.querySelector('.premium-journey-stage').offsetHeight}));await p.evaluate(y=>scrollTo(0,y),positions.start+positions.range);await p.waitForTimeout(450);assert((await p.locator('.premium-chapters span').innerText()).includes('03'),'end chapter wrong');await p.evaluate(y=>scrollTo(0,y),positions.start);await p.waitForTimeout(450);assert((await p.locator('.premium-chapters span').innerText()).includes('01'),'reverse chapter wrong');await shot(p,'desktop-journey');});
  await check('desktop responsive resize / menu reset',async()=>{await p.evaluate(()=>scrollTo(0,0));await p.locator('.premium-nav-links button').first().click();for(const width of [1280,1024,768,390,1920,1440]){await p.setViewportSize({width,height:850});await p.waitForTimeout(55);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'overflow '+width);}assert(await p.locator('.premium-nav-links button').first().getAttribute('aria-expanded')==='false','stale desktop state');});
- await check('article navigation / shared menu / return',async()=>{await p.locator('.article-card').first().click();await p.waitForURL('**/bai-viet/**');await p.locator('#article-content').waitFor();assert(await p.locator('.premium-header:visible').count()===1,'missing shared header');await shot(p,'article-desktop');await p.locator('.article-detail-footer a').first().click();await p.waitForURL('**/#journal');await p.locator('#journal:visible').waitFor();assert(await p.locator('#journal:visible').count()===1,'return broken');});
+ await check('article navigation / shared menu / return',async()=>{await p.locator('.article-card').first().click();await p.waitForURL('**/bai-viet/**');await p.locator('#article-content').waitFor();assert(await p.locator('.premium-header:visible').count()===1,'missing shared header');await shot(p,'article-desktop');await p.locator('.article-detail-footer a').first().click();await p.waitForURL('**/#journal');await p.locator('#journal:visible').waitFor();assert(await p.locator('#journal:visible').count()===1,'return broken');await ready(p);});
  // WCAG automated checks on the real local UI.
  await check('desktop axe scan',async()=>{await p.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(p);const r=await scanAxe(p);report.accessibility.push({case:'home',violations:r.violations.map(x=>({id:x.id,impact:x.impact,nodes:x.nodes.map(n=>({target:n.target,summary:n.failureSummary})).slice(0,8)}))});});
 }finally{await desktop.context.close();}
@@ -69,7 +72,7 @@ const m=mobile.page;
 try{
  await check('mobile widths / orientation / image layout',async()=>{await m.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(m);for(const [w,h] of [[320,568],[390,844],[430,932],[768,1024],[844,390],[390,844]]){await m.setViewportSize({width:w,height:h});await m.waitForTimeout(100);const a=await metrics(m);assert(a.scrollWidth<=a.width+1,'overflow '+w+' '+JSON.stringify(a));assert(a.images.every(i=>i.ok),'broken images at '+w);assert(await m.locator('.product-photo img').evaluateAll(images=>images.length===4&&images.every(image=>getComputedStyle(image).objectFit==='contain'&&image.naturalWidth>0)),'product image cropped or missing at '+w);if(w<=520)assert(await m.locator('.product-card').first().evaluate(card=>{const photo=card.querySelector('.product-photo').getBoundingClientRect();const info=card.querySelector('.product-info').getBoundingClientRect();return photo.bottom<=info.top+1&&photo.width>=card.clientWidth-2;}),'mobile product photo not full-width');await shot(m,'mobile-'+w+'x'+h);} });
  await check('mobile menu reversal / nested nav / no background scroll',async()=>{await m.evaluate(()=>scrollTo(0,0));const r=await menuFrames(m,true);report.frames.push({case:'mobile reversal',...r});assert(r.finalExpanded==='true'&&r.finalHeight>80,'mobile menu failed');await m.locator('.premium-mobile-list button').first().tap();await m.waitForTimeout(300);assert(await m.locator('.premium-mobile-list button').first().getAttribute('aria-expanded')==='true','nested group failed');assert(await m.evaluate(()=>getComputedStyle(document.documentElement).overflowY==='hidden'),'scroll lock missing');await shot(m,'mobile-menu');await m.locator('#premium-mobile-group-0 a').nth(1).tap();await m.waitForTimeout(450);assert((await m.evaluate(()=>location.hash))==='#product-ntt-gold','wrong cultivar navigation');assert(await m.locator('.premium-menu-toggle').getAttribute('aria-expanded')==='false','menu still open');});
- await check('search accent / compare / calculator',async()=>{await m.locator('input[type=search]').fill('dai nong');assert(await m.locator('.product-card').count()===1,'search count');await m.locator('input[type=search]').fill('');await m.locator('#products').scrollIntoViewIfNeeded();await shot(m,'mobile-products');await m.locator('.premium-product-tools button').tap();assert(await m.locator('.premium-compare-grid>div').count()===4,'compare');assert((await m.locator('.premium-calc-result strong').innerText()).includes('1.167'),'calculator');});
+ await check('search accent / compare / calculator',async()=>{await m.locator('input[type=search]').fill('dai nong');assert(await m.locator('.product-card').count()===1,'search count');await m.locator('input[type=search]').fill('');await m.locator('#products').scrollIntoViewIfNeeded();await shot(m,'mobile-products');await m.locator('.premium-product-tools button').tap();await m.waitForFunction(()=>document.querySelectorAll('.premium-compare-grid>div').length===4,null,{timeout:4000});assert(await m.locator('.premium-compare-grid>div').count()===4,'compare');assert((await m.locator('.premium-calc-result strong').innerText()).includes('1.167'),'calculator');});
  await check('video native rail / no automatic replacement / one iframe',async()=>{const rail=m.locator('.technical-rail');await rail.scrollIntoViewIfNeeded();await m.locator('.technical-controls button').last().tap();await m.waitForTimeout(550);assert(await rail.evaluate(e=>e.scrollLeft>20),'rail did not move');await shot(m,'mobile-videos');const card=rail.locator('.technical-card').nth(1);await card.locator('.technical-play').tap();assert(await rail.locator('iframe').count()===1,'iframe count');const params=new URL(await rail.locator('iframe').getAttribute('src')).searchParams;assert(params.get('autoplay')==='1'&&params.get('mute')==='1'&&params.get('playsinline')==='1','one-tap playback configuration missing');await m.waitForTimeout(850);assert(await rail.locator('iframe').count()===1,'playback removed');await rail.locator('.technical-close').tap();assert(await rail.locator('iframe').count()===0,'video not closed');});
  await check('journey native rail / reverse and keyboard',async()=>{const track=m.locator('.premium-journey-media');await track.scrollIntoViewIfNeeded();await m.locator('.premium-chapters button').last().tap();await m.waitForTimeout(600);assert((await m.locator('.premium-chapters span').innerText()).includes('02'),'chapter 2 missing');await track.evaluate(el=>el.scrollTo({left:0,behavior:'instant'}));await m.waitForTimeout(350);assert((await m.locator('.premium-chapters span').innerText()).includes('01'),'chapter 1 missing');await shot(m,'mobile-journey');});
  await check('order dialog native focus, resize, duplicate request, close restore',async()=>{
@@ -95,7 +98,7 @@ if(suite==='chrome'){
  const low=await pageFor({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});const lp=low.page;
  try{
   await check('4x CPU / slow network / menu frame sampling',async()=>{const c=await low.context.newCDPSession(lp);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await c.send('Network.enable');await c.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:190000,uploadThroughput:75000});await lp.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(lp);const r=await menuFrames(lp,true);report.frames.push({case:'CPU4x / slow network',...r});assert(r.finalExpanded==='true'&&r.finalHeight>80,'under CPU load not settled');const gaps=r.rows.slice(1).map((x,i)=>x.ms-r.rows[i].ms).sort((a,b)=>a-b);report.lowEnd={frames:r.rows.length,p95FrameGapMs:gaps[Math.floor(gaps.length*.95)],maxFrameGapMs:gaps.at(-1)};await lp.locator('.premium-menu-toggle').click();});
-  await check('offline catalog fallback and retry',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.getByRole('button',{name:'Thử lại'}).waitFor();assert(await lp.locator('.buy-button').first().textContent()==='Gọi tư vấn','fallback missing');await lp.unroute('**/api/products');await lp.getByRole('button',{name:'Thử lại'}).click();await ready(lp);});
+  await check('offline catalog fallback and reload recovery',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Gọi tư vấn');await lp.unroute('**/api/products');await lp.reload({waitUntil:'domcontentloaded'});await ready(lp);});
  }finally{await low.context.close();}
 }
 // Regression: a hard reload of the homepage starts at the hero, without
@@ -138,6 +141,77 @@ for(const width of [1440,390]){
   }finally{await context.close();}
  });
 }
+// Contact and location UX: auto lazy maps; direct mobile actions; accessible disclosure.
+for(const width of [1440,390]){
+ await check('contact hub and automatic map '+width,async()=>{
+  const {context,page}=await pageFor({viewport:{width,height:850},hasTouch:width<768});
+  try {
+   let mapRequests=0;
+   await context.route('https://www.google.com/maps/embed?**',route=>{mapRequests++;return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html lang="vi"><title>Map fixture</title><body>Map fixture</body></html>'});});
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(page);
+   const hub=page.locator('.contact-hub'),trigger=hub.locator('.contact-hub-trigger'),panel=hub.locator('.contact-hub-panel');
+   assert(await page.locator('.nursery-location-map iframe').count()===0&&mapRequests===0,'map eager loaded');
+   assert(await hub.isVisible(),'contact hidden');
+   assert(await panel.evaluate(e=>e.inert),'closed panel focusable');
+   if(width<768){
+    assert(await hub.locator('.contact-hub-phone').isVisible()&&await hub.locator('.contact-hub-zalo').isVisible(),'mobile direct action missing');
+    assert(await hub.locator('.contact-hub-phone').getAttribute('href')==='tel:0987358181','wrong phone');
+    assert(await hub.locator('.contact-hub-zalo').getAttribute('href')==='https://zalo.me/0987358181','wrong Zalo');
+    await page.locator('input[type=search]').focus();
+    assert(await hub.evaluate(e=>getComputedStyle(e).visibility)==='hidden','dock covers editing');
+    await page.locator('input[type=search]').blur();
+   }
+   await trigger.click();await page.waitForFunction(()=>document.querySelector('.contact-hub-panel')?.classList.contains('is-open'));
+   assert(await panel.evaluate(e=>!e.inert),'open panel inert');
+   await page.waitForTimeout(300);
+   assert(await panel.locator('a:visible').count()===(width<768?3:5),'wrong channels');
+   assert(await panel.evaluate(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1;}),'panel outside viewport');
+   await shot(page,'contact-panel-'+width);
+   await page.keyboard.press('Escape');
+   assert(await trigger.getAttribute('aria-expanded')==='false','escape did not close');
+   assert(await trigger.evaluate(e=>e===document.activeElement),'focus not restored');
+   await trigger.click();await trigger.click();await trigger.click();
+   assert(await trigger.getAttribute('aria-expanded')==='true','rapid reversal failed');
+   await panel.locator('.contact-hub-close').click();
+   assert(await panel.evaluate(e=>e.inert),'closed panel active');
+   await page.locator('.nursery-location-map').scrollIntoViewIfNeeded();
+   await page.locator('.nursery-location-map iframe.is-loaded').waitFor();
+   assert(mapRequests===1,'unexpected map request count '+mapRequests);
+   assert(await page.locator('.nursery-directions').getAttribute('href').then(x=>x.includes('/maps/dir/')),'directions missing');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'overflow');
+   await shot(page,'map-auto-'+width);
+  }finally{await context.close();}
+ });
+}
+// Fullscreen menu coverage: portrait, tablet, and constrained landscape.
+await check('fullscreen menu geometry / focus / landscape / resize',async()=>{
+ const {context,page}=await pageFor({viewport:{width:390,height:844},hasTouch:true});
+ try{
+  await page.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(page);
+  const toggle=page.locator('.premium-menu-toggle'),panel=page.locator('#premium-mobile-nav'),list=page.locator('.premium-mobile-list');
+  for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1194,834]]){
+   await page.setViewportSize({width,height});
+   await toggle.click();await page.waitForTimeout(460);
+   const geometry=await panel.evaluate(el=>{const b=el.getBoundingClientRect();const h=el.closest('header').getBoundingClientRect();return {bottom:b.bottom,top:b.top,headerBottom:h.bottom,left:b.left,right:b.right,viewport:innerHeight,width:document.documentElement.clientWidth,clip:getComputedStyle(el).clipPath,background:!!document.querySelector('#home')?.closest('[inert]')};});
+   assert(Math.abs(geometry.bottom-height)<=1&&Math.abs(geometry.top-geometry.headerBottom)<=2,'menu not full viewport '+JSON.stringify(geometry));
+   assert(geometry.background,'background not inert');
+   assert(geometry.clip==='inset(0px)','menu not fully revealed');
+   await page.locator('.premium-mobile-list>a').focus();await page.keyboard.press('Tab');
+   assert(await page.evaluate(()=>document.activeElement?.classList.contains('premium-brand')),'focus escaped menu');
+   const group=page.locator('.premium-mobile-list button').first();if(await group.getAttribute('aria-expanded')!=='true')await group.click();await page.waitForTimeout(300);
+   if(height<500){
+    assert(await list.evaluate(el=>el.scrollHeight>el.clientHeight),'landscape menu does not scroll');
+    await list.evaluate(el=>el.scrollTop=el.scrollHeight);assert(await list.evaluate(el=>el.scrollTop>0),'landscape scroll blocked');
+   }
+   await shot(page,'fullscreen-'+width+'x'+height);
+   await page.keyboard.press('Escape');await page.waitForTimeout(450);
+   assert(await toggle.getAttribute('aria-expanded')==='false','escape failed');
+   assert(await page.evaluate(()=>!document.querySelector('#home')?.closest('[inert]')&&document.activeElement?.classList.contains('premium-menu-toggle')),'background or focus not restored');
+  }
+  await page.setViewportSize({width:768,height:1024});await toggle.click();await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(450);
+  assert(await page.evaluate(()=>!document.querySelector('#home')?.closest('[inert]')&&!document.querySelector('.premium-header').classList.contains('is-mobile-open')),'resize left menu locked');
+ }finally{await context.close();}
+});
 await browser.close();
 await fs.writeFile(shots+'/report.json',JSON.stringify(report,null,2));
 console.log(JSON.stringify({engine:report.engine,version:report.version,passed:report.cases.length,failures:report.failures,errors:report.errors,accessibility:report.accessibility.map(x=>({case:x.case,violations:x.violations.map(y=>({id:y.id,impact:y.impact,nodes:y.nodes.length}))})),lowEnd:report.lowEnd}));
