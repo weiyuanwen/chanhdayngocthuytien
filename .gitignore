@@ -28,3 +28,5 @@ backend/public/fonts/filament/
 backend/public/js/filament/
 backend/.phpunit.result.cache
 .vercel
+.qa/
+*.log

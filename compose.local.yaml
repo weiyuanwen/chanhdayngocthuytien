@@ -1,0 +1,36 @@
+name: ntt-next-local
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: chanhdayngocthuytien
+      MYSQL_USER: ntt_app
+      MYSQL_PASSWORD: ${NTT_DB_PASSWORD:?Set NTT_DB_PASSWORD in .env.local}
+      MYSQL_ROOT_PASSWORD: ${NTT_DB_ROOT_PASSWORD:?Set NTT_DB_ROOT_PASSWORD in .env.local}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  api:
+    build:
+      context: backend
+      dockerfile: Dockerfile.local
+    image: ntt-next-php:local
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - vendor:/app/vendor
+    ports:
+      - "127.0.0.1:8000:8000"
+    # Laravel loads the mounted backend/.env. Do not export DB_CONNECTION or
+    # APP_KEY into the container environment: PHPUnit must use its own SQLite DB.
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+volumes:
+  db:
+  vendor:
