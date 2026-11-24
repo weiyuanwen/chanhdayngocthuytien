@@ -74,7 +74,6 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<string[]>([]);
   const [catalogStatus, setCatalogStatus] = useState<"loading"|"ready"|"offline">("loading");
-  const [catalogAttempt,setCatalogAttempt]=useState(0);
   const catalogReady=catalogStatus==="ready";
   const [selected, setSelected] = useState<(typeof products)[number] | null>(null);
   const [orderOpen, setOrderOpen] = useState(false);
@@ -102,7 +101,7 @@ export default function Home() {
       });
     }).catch(() => {if(!disposed)setCatalogStatus("offline");}).finally(()=>clearTimeout(timeout));
     return()=>{disposed=true;clearTimeout(timeout);controller.abort();};
-  }, [catalogAttempt]);
+  }, []);
 
   useEffect(() => {
     const dialog=dialogRef.current;
@@ -175,7 +174,6 @@ export default function Home() {
         <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Mỗi vườn, một lựa chọn.</h2></div><a className="premium-link" href="#calculator">Chưa biết chọn giống?</a></div>
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><label><span className="sr-only">Tìm tên giống</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm tên giống"/></label><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
-        {catalogStatus==="offline" && <p className="premium-catalog-notice" role="status">Tạm thời chưa thể đặt hàng trực tuyến. Giá hiển thị là giá tham khảo. <button className="premium-link" onClick={()=>{setCatalogStatus("loading");setCatalogAttempt(n=>n+1);}}>Thử lại</button> hoặc gọi CSKH.</p>}
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
           <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={65} sizes={productImageSizes(product.image)}/></div>
           <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3>{product.name}</h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" disabled={catalogStatus==="loading"} onClick={e=>openOrder(product,e.currentTarget)}>{catalogReady?"Đặt mua":catalogStatus==="loading"?"Đang cập nhật":"Gọi tư vấn"}</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
