@@ -6,9 +6,28 @@ import { Be_Vietnam_Pro } from "next/font/google";
 const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "500", "600", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chanhdayngocthuytien.vn"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://chanhdayngocthuytien.vercel.app"),
   title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
   description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: "Ngọc Thủy Tiên",
+    title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
+    description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
+    images: [{
+      url: "/images/banner-chanh-day.webp",
+      width: 2048,
+      height: 683,
+      alt: "Vườn ươm cây giống chanh dây Ngọc Thủy Tiên",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
+    description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
+    images: [{ url: "/images/banner-chanh-day.webp", alt: "Vườn ươm cây giống chanh dây Ngọc Thủy Tiên" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

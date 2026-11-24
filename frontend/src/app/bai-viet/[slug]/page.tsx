@@ -20,7 +20,26 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   return {
     title: `${article.title} | Ngọc Thủy Tiên`,
     description: article.summary,
-    openGraph: { title: article.title, description: article.summary, images: [article.image], type: "article" }
+    openGraph: {
+      type: "article",
+      locale: "vi_VN",
+      siteName: "Ngọc Thủy Tiên",
+      title: article.title,
+      description: article.summary,
+      url: `/bai-viet/${article.slug}`,
+      images: [{
+        url: article.image,
+        width: article.imageWidth,
+        height: article.imageHeight,
+        alt: article.imageAlt,
+      }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.summary,
+      images: [{ url: article.image, alt: article.imageAlt }],
+    },
   };
 }
 
