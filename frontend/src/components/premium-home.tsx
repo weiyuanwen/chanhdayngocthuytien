@@ -68,7 +68,7 @@ export function PremiumHero() {
         <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
         <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <a href={source+"/chinh-sach-doi-tra-hang/"}>Chính sách đổi trả</a></p>
       </div>
-      <div className="premium-hero-photo"><Image src="/images/nursery/nursery.jpg" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" fill sizes="(max-width: 700px) 100vw, 52vw" preload/><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
+      <div className="premium-hero-photo"><Image src="/images/nursery/nursery.jpg" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" fill sizes="(max-width: 700px) 100vw, 52vw" preload fetchPriority="high"/><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
