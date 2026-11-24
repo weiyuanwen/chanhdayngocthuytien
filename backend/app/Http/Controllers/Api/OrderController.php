@@ -17,6 +17,7 @@ class OrderController extends Controller
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:160'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+(). -]{9,18}$/'],
+            'email' => ['nullable', 'email', 'max:254'],
             'address' => ['required', 'string', 'max:1000'],
             'note' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1', 'max:10'],
@@ -28,6 +29,7 @@ class OrderController extends Controller
             $order = Order::create([
                 'customer_name' => $data['customer_name'],
                 'phone' => $data['phone'],
+                'email' => $data['email'] ?? null,
                 'address' => $data['address'],
                 'note' => $data['note'] ?? null,
                 'status' => 'pending_confirmation',

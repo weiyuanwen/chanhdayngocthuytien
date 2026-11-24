@@ -36,8 +36,8 @@ async function pageFor(config={}){
  page.on('pageerror',e=>report.errors.push({case:activeCase,message:e.message,url:page.url(),stack:e.stack?.slice(0,1000)}));
  return {context,page};
 }
-async function home(page){await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.locator('.buy-button').first().waitFor();await page.locator('.buy-button').first().getByText('Đặt mua',{exact:true}).waitFor({timeout:12000}).catch(async()=>{await page.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Đặt mua',{timeout:12000})});}
-async function ready(page){await page.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Đặt mua',null,{timeout:12000});}
+async function home(page){await page.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(page);}
+async function ready(page){await page.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Đặt hàng'&&performance.getEntriesByType('resource').some(r=>r.name.endsWith('/api/products')&&r.responseEnd>0),null,{timeout:12000});}
 async function shot(page,name){await page.screenshot({path:shots+'/'+name+'.png',animations:'allow',timeout:10000});}
 async function metrics(page){return page.evaluate(async()=>{await Promise.race([Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,5000))]);return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,images:[...document.images].map(i=>({src:i.getAttribute('src'),ok:i.naturalWidth>0})),iframeCount:document.querySelectorAll('iframe').length}})}
 async function menuFrames(page,mobile){
@@ -98,7 +98,7 @@ if(suite==='chrome'){
  const low=await pageFor({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});const lp=low.page;
  try{
   await check('4x CPU / slow network / menu frame sampling',async()=>{const c=await low.context.newCDPSession(lp);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await c.send('Network.enable');await c.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:190000,uploadThroughput:75000});await lp.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(lp);const r=await menuFrames(lp,true);report.frames.push({case:'CPU4x / slow network',...r});assert(r.finalExpanded==='true'&&r.finalHeight>80,'under CPU load not settled');const gaps=r.rows.slice(1).map((x,i)=>x.ms-r.rows[i].ms).sort((a,b)=>a-b);report.lowEnd={frames:r.rows.length,p95FrameGapMs:gaps[Math.floor(gaps.length*.95)],maxFrameGapMs:gaps.at(-1)};await lp.locator('.premium-menu-toggle').click();});
-  await check('offline catalog fallback and reload recovery',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.waitForFunction(()=>document.querySelector('.buy-button')?.textContent==='Gọi tư vấn');await lp.unroute('**/api/products');await lp.reload({waitUntil:'domcontentloaded'});await ready(lp);});
+  await check('offline catalog fallback and reload recovery',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.locator('.buy-button').first().click();await lp.locator('dialog[open]').waitFor();await lp.locator('dialog .modal-close').click();await lp.unroute('**/api/products');await lp.reload({waitUntil:'domcontentloaded'});await ready(lp);});
  }finally{await low.context.close();}
 }
 // Regression: a hard reload of the homepage starts at the hero, without

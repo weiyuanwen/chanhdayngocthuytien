@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $fillable = ['customer_name', 'phone', 'address', 'note', 'status', 'subtotal', 'payment_method', 'confirmed_at'];
+    protected $fillable = ['customer_name', 'phone', 'email', 'address', 'note', 'status', 'subtotal', 'payment_method', 'confirmed_at'];
 
     protected function casts(): array
     {
