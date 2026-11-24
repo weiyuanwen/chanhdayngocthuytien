@@ -1,13 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { TechnicalVideos } from "@/components/technical-videos";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, X, Check } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { PremiumHeader, PremiumHero, NurseryJourney, PlantCalculator, CompanyMap } from "@/components/premium-home";
 import { ContactFloat } from "@/components/contact-float";
-import { YouTubeLiteEmbed } from "@/components/youtube-lite-embed";
 import { articles } from "@/data/articles";
 
 const products = [
@@ -61,74 +60,72 @@ export default function Home() {
   const [visibleProducts, setVisibleProducts] = useState(products);
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<string[]>([]);
-  const [catalogReady, setCatalogReady] = useState(false);
+  const [catalogStatus, setCatalogStatus] = useState<"loading"|"ready"|"offline">("loading");
+  const [catalogAttempt,setCatalogAttempt]=useState(0);
+  const catalogReady=catalogStatus==="ready";
   const [selected, setSelected] = useState<(typeof products)[number] | null>(null);
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [orderSession, setOrderSession] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const busyRef = useRef(false);
+  const backdropDown = useRef(false);
   const [sent, setSent] = useState(false);
   const [quantity, setQuantity] = useState("1");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [activeVideo, setActiveVideo] = useState(0);
-  const [videoSliderPaused, setVideoSliderPaused] = useState(false);
-  const [videoSliderVisible, setVideoSliderVisible] = useState(false);
-  const videoSliderRef = useRef<HTMLDivElement | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement | null>(null);
   const orderTrigger = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const api = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
-    fetch(`${api}/api/products`).then((response) => response.ok ? response.json() as Promise<ApiProduct[]> : Promise.reject()).then((rows) => {
-      setVisibleProducts(rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url ? known?.image ?? row.image_url ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; })); setCatalogReady(true);
-    }).catch(() => undefined);
-  }, []);
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    let disposed=false;
+    fetch(`${api}/api/products`,{signal:controller.signal}).then((response) => response.ok ? response.json() as Promise<ApiProduct[]> : Promise.reject()).then((rows) => {
+      if(disposed)return;
+      setVisibleProducts(rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url ? known?.image ?? row.image_url ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; })); setCatalogStatus("ready");
+    }).catch(() => {if(!disposed)setCatalogStatus("offline");}).finally(()=>clearTimeout(timeout));
+    return()=>{disposed=true;clearTimeout(timeout);controller.abort();};
+  }, [catalogAttempt]);
 
   useEffect(() => {
-    const slider = videoSliderRef.current;
-    if (!slider) return;
-    const observer = new IntersectionObserver(([entry]) => setVideoSliderVisible(entry.isIntersecting), { threshold: 0.25 });
-    observer.observe(slider);
-    return () => observer.disconnect();
-  }, []);
+    const dialog=dialogRef.current;
+    if(!dialog)return;
+    if(orderOpen) {
+      if(!dialog.open)dialog.showModal();
+      modalCloseRef.current?.focus({preventScroll:true});
+      const syncViewport=()=>{
+        const v=window.visualViewport;
+        dialog.style.setProperty("--dialog-height",(v?.height??window.innerHeight)+"px");
+        dialog.style.setProperty("--dialog-top",(v?.offsetTop??0)+"px");
+      };
+      syncViewport();
+      window.visualViewport?.addEventListener("resize",syncViewport);
+      window.visualViewport?.addEventListener("scroll",syncViewport);
+      window.addEventListener("resize",syncViewport);
+      return()=>{window.visualViewport?.removeEventListener("resize",syncViewport);window.visualViewport?.removeEventListener("scroll",syncViewport);window.removeEventListener("resize",syncViewport);};
+    }
+    if(dialog.open) {
+      dialog.close();
+      const trigger=orderTrigger.current;
+      requestAnimationFrame(()=>{if(!dialog.open&&trigger?.isConnected)trigger.focus({preventScroll:true});});
+    }
+  }, [orderOpen]);
 
-  useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 640px)");
-    let timer: number | undefined;
-    const syncTimer = () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      if (mobile.matches && videoSliderVisible && !videoSliderPaused && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.visibilityState === "visible") {
-        timer = window.setInterval(() => setActiveVideo((current) => (current + 1) % gardeningVideos.length), 8000);
-      }
-    };
-    syncTimer();
-    mobile.addEventListener("change", syncTimer);
-    document.addEventListener("visibilitychange", syncTimer);
-    return () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      mobile.removeEventListener("change", syncTimer);
-      document.removeEventListener("visibilitychange", syncTimer);
-    };
-  }, [activeVideo, videoSliderPaused, videoSliderVisible]);
+  useEffect(()=>{
+    if(sent&&orderOpen)dialogRef.current?.querySelector<HTMLElement>("#order-title")?.focus({preventScroll:true});
+  },[sent,orderOpen]);
 
-  useEffect(() => {
-    if (!selected) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    modalCloseRef.current?.focus();
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !modalCloseRef.current?.disabled) setSelected(null);
-      if (event.key === "Tab") { const dialog = modalCloseRef.current?.closest("[role=dialog]"); const nodes = Array.from(dialog?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href]") ?? []); const first=nodes[0],last=nodes.at(-1); if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()} else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()} }
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-      orderTrigger.current?.focus();
-    };
-  }, [selected]);
+  function closeOrder() {
+    if(!busyRef.current)setOrderOpen(false);
+  }
 
-  function openOrder(product: (typeof products)[number]) {
-    if (!catalogReady) { window.location.assign("tel:0987358181"); return; }
-    orderTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  function openOrder(product: (typeof products)[number], trigger: HTMLElement) {
+    if (!catalogReady) { if(catalogStatus==="offline")window.location.assign("tel:0987358181"); return; }
+    orderTrigger.current=trigger;
     setSelected(product);
+    setOrderSession(n=>n+1);
+    setOrderOpen(true);
     setQuantity("1");
     setSent(false);
     setError("");
@@ -139,7 +136,8 @@ export default function Home() {
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || busy) return;
+    if (!selected || busyRef.current) return;
+    busyRef.current=true;
     setBusy(true); setError("");
     const form = new FormData(event.currentTarget);
     const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), address: form.get("address"), note: form.get("note"), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), unit_price: selected.price }] };
@@ -148,11 +146,11 @@ export default function Home() {
       if (!response.ok) throw new Error("Chưa gửi được yêu cầu. Vui lòng thử lại hoặc gọi 0987 35 81 81.");
       setSent(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Có lỗi kết nối. Vui lòng gọi 0987 35 81 81."); }
-    finally { setBusy(false); }
+    finally { busyRef.current=false; setBusy(false); }
   }
 
-  return <div className="premium-home" inert={selected!==null}>
-    <PremiumHeader />
+  return <div className="premium-home">
+    <PremiumHeader onCatalogNavigate={href=>{setQuery("");if(href==="#compare")setCompare(seedlingProducts.map(p=>p.name));}}/>
     <main>
     <PremiumHero />
 
@@ -161,30 +159,15 @@ export default function Home() {
         <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Mỗi vườn, một lựa chọn.</h2></div><a className="premium-link" href="#calculator">Chưa biết chọn giống?</a></div>
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><label><span className="sr-only">Tìm tên giống</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm tên giống"/></label><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
-        <div className="product-grid">{shownProducts.map(product=><article className="product-card" key={product.name}>
-          <div className="product-photo"><Image src={product.image} alt={product.name} fill sizes="(max-width: 1200px) 46vw, 24vw"/></div>
-          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3>{product.name}</h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" onClick={()=>openOrder(product)}>{catalogReady?"Đặt mua":"Gọi tư vấn"}</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
+        {catalogStatus==="offline" && <p className="premium-catalog-notice" role="status">Chưa kết nối được hệ thống đặt hàng. <button className="premium-link" onClick={()=>{setCatalogStatus("loading");setCatalogAttempt(n=>n+1);}}>Thử lại</button> hoặc gọi CSKH.</p>}
+        <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
+          <div className="product-photo"><Image src={product.image} alt={product.name} fill sizes="(max-width: 360px) 90vw, (max-width: 1200px) 46vw, 24vw"/></div>
+          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3>{product.name}</h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" disabled={catalogStatus==="loading"} onClick={e=>openOrder(product,e.currentTarget)}>{catalogReady?"Đặt mua":catalogStatus==="loading"?"Đang cập nhật":"Gọi tư vấn"}</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
         </article>)}</div>
-        {shownProducts.length===0&&<p className="premium-empty">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
-        <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={()=>openOrder(p)}>Tư vấn giống này</button></div>)}</div></section>}</div>
+        {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
+        <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" disabled={catalogStatus==="loading"} onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
         <p className="premium-order-note">CSKH xác nhận quy cách, số lượng và phí vận chuyển trước khi gửi COD. <a href="https://chanhdayngocthuytien.vn/chinh-sach-doi-tra-hang/">Xem chính sách đổi trả.</a></p>
-        <div className="catalog-label video-section-label" id="videos"><span>KINH NGHIỆM TRỒNG CHANH DÂY</span><i>04 — VIDEO KỸ THUẬT</i></div>
-        <div className="video-grid">
-          {gardeningVideos.map((video) => <article className="video-card" key={video.id}>
-            <div className="video-frame"><YouTubeLiteEmbed videoId={video.id} title={video.title}/></div>
-            <h3>{video.title}</h3>
-          </article>)}
-        </div>
-        <div className="video-slider" ref={videoSliderRef}>
-          <article className="video-card" key={gardeningVideos[activeVideo].id}>
-            <div className="video-frame"><YouTubeLiteEmbed videoId={gardeningVideos[activeVideo].id} title={gardeningVideos[activeVideo].title} onPlay={() => setVideoSliderPaused(true)}/></div>
-            <h3>{gardeningVideos[activeVideo].title}</h3>
-          </article>
-          <div className="video-slider-nav">
-            <button type="button" className="video-slider-arrow" aria-label="Video trước" onClick={() => setActiveVideo((current) => (current + gardeningVideos.length - 1) % gardeningVideos.length )}><ArrowLeft size={20}/></button>
-            <button type="button" className="video-slider-arrow" aria-label="Video tiếp theo" onClick={() => setActiveVideo((current) => (current + 1) % gardeningVideos.length )}><ArrowRight size={20}/></button>
-          </div>
-        </div>
+        <section id="videos"><TechnicalVideos videos={gardeningVideos}/></section>
       </div>
     </section>
 
@@ -255,6 +238,6 @@ export default function Home() {
     </footer>
 
     <ContactFloat />
-    {selected && typeof document !== "undefined" && createPortal(<div className="modal-backdrop" onClick={() => {if(!busy)setSelected(null)}}><section className="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={(e) => e.stopPropagation()}><button ref={modalCloseRef} type="button" disabled={busy} className="modal-close" onClick={() => setSelected(null)} aria-label="Đóng"><X size={23}/></button>{sent ? <div className="success-state"><span className="success-icon"><Check size={24}/></span><div className="section-kicker">ĐÃ GỬI YÊU CẦU</div><h2 id="order-title">Cảm ơn bạn đã<br/><em>tin tưởng Ngọc Thủy Tiên.</em></h2><p>Đội ngũ chăm sóc khách hàng sẽ liên hệ để xác nhận sản phẩm, số lượng và phí vận chuyển trước khi gửi hàng COD.</p><button type="button" className="button button-primary" onClick={() => setSelected(null)}>Hoàn tất</button></div> : <><div className="section-kicker">ĐẶT HÀNG · THANH TOÁN KHI NHẬN</div><h2 id="order-title">Để lại thông tin,<br/><em>chúng tôi gọi xác nhận.</em></h2><div className="selected-product"><div className="selected-thumb" style={{ backgroundImage: `url("${selected.image}")` }}/><div><small>SẢN PHẨM BẠN CHỌN</small><strong>{selected.name}</strong><span>{money(selected.price)} / thùng</span></div></div><form onSubmit={submitOrder}><label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name"/></label><div className="form-row"><label>Số điện thoại<input name="phone" required type="tel" minLength={9} maxLength={18} placeholder="09xx xxx xxx" autoComplete="tel"/></label><label>Số thùng<input name="quantity" type="number" min="1" max="999" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label></div><label>Địa chỉ nhận hàng<textarea name="address" maxLength={1000} required placeholder="Thôn/xã, huyện/tỉnh" autoComplete="street-address" rows={2}/></label><label>Ghi chú <span className="optional">(không bắt buộc)</span><textarea name="note" maxLength={2000} placeholder="Thời gian nhận hàng, nhu cầu tư vấn..." rows={2}/></label>{error && <p className="form-error" role="alert">{error}</p>}<div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity)>=1&&Number(quantity)<=999&&Number.isInteger(Number(quantity))?money(selected.price*Number(quantity)):"—"}</strong></div><p className="cod-note">Chưa phát sinh thanh toán. CSKH sẽ gọi xác nhận đơn và phí ship trước khi gửi COD.</p><button className="button button-primary submit-button" disabled={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi thông tin đặt mua"}</button></form></>}</section></div>, document.body)}
+    <dialog ref={dialogRef} className="order-modal premium-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();closeOrder();}} onPointerDown={e=>{backdropDown.current=e.target===e.currentTarget;}} onClick={e=>{if(backdropDown.current&&e.target===e.currentTarget)closeOrder();backdropDown.current=false;}}><div className="premium-dialog-content" key={orderSession}>{selected&&<><button ref={modalCloseRef} type="button" disabled={busy} className="modal-close" onClick={closeOrder} aria-label="Đóng"><X size={23}/></button>{sent ? <div className="success-state"><span className="success-icon"><Check size={24}/></span><div className="section-kicker">ĐÃ GỬI YÊU CẦU</div><h2 id="order-title" tabIndex={-1}>Cảm ơn bạn đã<br/><em>tin tưởng Ngọc Thủy Tiên.</em></h2><p>Đội ngũ chăm sóc khách hàng sẽ liên hệ để xác nhận sản phẩm, số lượng và phí vận chuyển trước khi gửi hàng COD.</p><button type="button" className="button button-primary" onClick={closeOrder}>Hoàn tất</button></div> : <><div className="section-kicker">ĐẶT HÀNG · THANH TOÁN KHI NHẬN</div><h2 id="order-title">Để lại thông tin,<br/><em>chúng tôi gọi xác nhận.</em></h2><div className="selected-product"><div className="selected-thumb" style={{ backgroundImage: `url("${selected.image}")` }}/><div><small>SẢN PHẨM BẠN CHỌN</small><strong>{selected.name}</strong><span>{money(selected.price)} / thùng</span></div></div><form onSubmit={submitOrder}><label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name"/></label><div className="form-row"><label>Số điện thoại<input name="phone" required type="tel" minLength={9} maxLength={18} placeholder="09xx xxx xxx" autoComplete="tel"/></label><label>Số thùng<input name="quantity" inputMode="numeric" type="number" min="1" max="999" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label></div><label>Địa chỉ nhận hàng<textarea name="address" maxLength={1000} required placeholder="Thôn/xã, huyện/tỉnh" autoComplete="street-address" rows={2}/></label><label>Ghi chú <span className="optional">(không bắt buộc)</span><textarea name="note" maxLength={2000} placeholder="Thời gian nhận hàng, nhu cầu tư vấn..." rows={2}/></label>{error && <p className="form-error" role="alert">{error}</p>}<div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity)>=1&&Number(quantity)<=999&&Number.isInteger(Number(quantity))?money(selected.price*Number(quantity)):"—"}</strong></div><p className="cod-note">Chưa phát sinh thanh toán. CSKH sẽ gọi xác nhận đơn và phí ship trước khi gửi COD.</p><button className="button button-primary submit-button" disabled={busy} aria-busy={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi thông tin đặt mua"}</button></form></>}</>}</div></dialog>
   </div>;
 }

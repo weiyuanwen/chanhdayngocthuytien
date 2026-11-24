@@ -1,57 +1,114 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin } from "lucide-react";
 
 const source = "https://chanhdayngocthuytien.vn";
 const groups = [
-  { label: "Cây giống", links: [["NTT ONE", "#products"], ["NTT GOLD", "#products"], ["Đài Nông 1", "#products"], ["SUMMIT", "#products"]], extra: [["So sánh các giống", "#products"], ["Tính số cây cần trồng", "#calculator"]] },
+  { label: "Cây giống", links: [["NTT ONE", "#product-ntt-one"], ["NTT GOLD", "#product-ntt-gold"], ["Đài Nông 1", "#product-dai-nong-1"], ["SUMMIT", "#product-summit"]], extra: [["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
   { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", source + "/gioi-thieu/"], ["Địa chỉ vườn ươm", "#contact"]] },
   { label: "Kỹ thuật", links: [["Video kỹ thuật", "#videos"], ["Kiến thức nhà vườn", "#journal"]], extra: [["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
   { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "#contact"]], extra: [["Vận chuyển", source + "/giao-hang-van-chuyen/"], ["Đổi trả", source + "/chinh-sach-doi-tra-hang/"]] },
 ];
 
-export function PremiumHeader() {
+export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
   const [active, setActive] = useState<number | null>(null);
+  const [lastDesktop, setLastDesktop] = useState(0);
   const [mobile, setMobile] = useState(false);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expanded = mobile || active !== null;
+  const desktopOpen = active !== null && !mobile;
+
+  function cancelHover() {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }
   function close(restore = false) {
+    cancelHover();
     setActive(null); setMobile(false);
-    if (restore) trigger.current?.focus();
+    if (restore) trigger.current?.focus({preventScroll:true});
+  }
+  function selectDesktop(index: number) {
+    cancelHover(); setLastDesktop(index); setActive(index);
+  }
+  function route(href: string) {
+    return !home && href.startsWith("#") ? "/" + href : href;
+  }
+  function navigateAnchor(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    close();
+    if (home && href.startsWith("#") && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button===0) {
+      if(href.startsWith("#product-")||href==="#compare")onCatalogNavigate?.(href);
+      {
+        event.preventDefault();
+        // Unlock mobile scroll before navigating. Native scrolling retains user control.
+        requestAnimationFrame(()=>{
+          const target=document.getElementById(href.slice(1))??document.getElementById("products");
+          if(!target)return;
+          if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex","-1");
+          target.focus({preventScroll:true});
+          const hash="#"+target.id;
+          if(location.hash!==hash)history.pushState(null,"",hash);
+          target.scrollIntoView({block:"start",behavior:"auto"});
+        });
+      }
+    }
   }
   useEffect(() => {
-    if (!expanded) return;
-    function key(e: KeyboardEvent) { if (e.key === "Escape") { setActive(null); setMobile(false); trigger.current?.focus(); } }
-    function outside(e: PointerEvent) { if (!header.current?.contains(e.target as Node)) { setActive(null); setMobile(false); } }
     const mq = window.matchMedia("(max-width: 1200px)");
-    const reset = () => { setActive(null); setMobile(false); };
-    document.addEventListener("keydown", key); document.addEventListener("pointerdown", outside); mq.addEventListener("change", reset);
-    return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", outside); mq.removeEventListener("change", reset); };
+    const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); };
+    mq.addEventListener("change", reset);
+    return () => { mq.removeEventListener("change", reset); if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); };
+  }, []);
+  useEffect(() => {
+    if (!expanded) return;
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault(); setActive(null); setMobile(false); trigger.current?.focus({preventScroll:true});
+      }
+    }
+    function outside(e: PointerEvent) {
+      if (!header.current?.contains(e.target as Node)) {
+        setActive(null); setMobile(false);
+      }
+    }
+    function focus(e: FocusEvent) {
+      if (!header.current?.contains(e.target as Node)) { setActive(null); setMobile(false); }
+    }
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", focus);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", focus);
+    };
   }, [expanded]);
+  const group=groups[lastDesktop];
   return <>
-    <a className="premium-skip" href="#home">Bỏ qua điều hướng</a>
-    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")}>
+    <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
+    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")} onPointerLeave={cancelHover}>
       <div className="container premium-nav">
-        <a href="#home" className="premium-brand" onClick={() => close()}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={46} height={46}/><span><strong>NGỌC THỦY TIÊN</strong><small>CÂY GIỐNG CHANH DÂY</small></span></a>
+        <Link href={route("#home")} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={46} height={46}/><span><strong>NGỌC THỦY TIÊN</strong><small>CÂY GIỐNG CHANH DÂY</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
-          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onMouseEnter={() => { if (active !== null) setActive(i); }} onClick={e => { trigger.current=e.currentTarget; setActive(active === i ? null : i); }}>{g.label}</button>)}
-          <a href="#contact" onClick={() => close()}>Liên hệ</a>
+          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
+          <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
-          <a className="premium-icon" href="#products" aria-label="Tìm cây giống" onClick={() => close()}><Search size={21}/></a>
+          <Link className="premium-icon" href={route("#products")} aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"#products")}><Search size={21}/></Link>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
-          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; setMobile(!mobile); setActive(null); }}>{mobile ? <X size={23}/> : <Menu size={23}/>}</button>
+          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
       </div>
-      <div id="premium-mega" className={"premium-mega" + (active !== null && !mobile ? " is-expanded" : "")} inert={active === null || mobile}><div className="premium-mega-clip">
-        {active !== null && !mobile && <div className="container premium-mega-content"><div><p>Khám phá {groups[active].label.toLocaleLowerCase("vi")}</p>{groups[active].links.map(([name, href]) => <a key={name} href={href} onClick={() => close()}>{name}</a>)}</div><div><p>Thông tin hữu ích</p>{groups[active].extra.map(([name, href]) => <a key={name} href={href} onClick={() => close()}>{name}</a>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>}
+      <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
+        <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
       </div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
-        {groups.map((g,i) => <div key={g.label}><button aria-expanded={active===i} onClick={() => setActive(active===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div className={"premium-mobile-sub"+(active===i?" is-expanded":"")} inert={active!==i}><div>{[...g.links,...g.extra].map(([name,href])=><a key={name} href={href} onClick={()=>close()}>{name}</a>)}</div></div></div>)}
-        <a href="#contact" onClick={()=>close()}>Liên hệ</a>
+        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={active===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setActive(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(active===i?" is-expanded":"")} inert={active!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
+        <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
       </nav></div></div>
     </header>
     <div aria-hidden="true" className={"premium-nav-shade"+(expanded?" is-visible":"")} onClick={()=>close(true)}/>
@@ -87,30 +144,72 @@ const chapters = [
 
 export function NurseryJourney() {
   const [chapter,setChapter]=useState(0);
+  const [videoReady,setVideoReady]=useState(false);
   const area=useRef<HTMLElement>(null);
+  const track=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
+  const current=useRef(0);
+  const desiredTime=useRef(0);
   const videoUrl=process.env.NEXT_PUBLIC_NURSERY_VIDEO_URL;
+
+  function choose(index: number) {
+    const next=Math.max(0,Math.min(chapters.length-1,index));
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (matchMedia("(max-width: 900px)").matches || reduced) {
+      track.current?.scrollTo({left:next*track.current.clientWidth,behavior:reduced?"instant":"smooth"});
+    } else if(area.current) {
+      const stage=area.current.querySelector<HTMLElement>(".premium-journey-stage");
+      const top=stage?parseFloat(getComputedStyle(stage).top)||0:0;
+      const range=Math.max(1,area.current.offsetHeight-(stage?.offsetHeight??innerHeight));
+      const start=area.current.getBoundingClientRect().top+scrollY-top;
+      window.scrollTo({top:start+range*next/(chapters.length-1),behavior:"smooth"});
+    }
+  }
+
   useEffect(()=>{
-    const element=area.current;
-    if(!element)return;
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop=window.matchMedia("(min-width: 901px)");
+    const element=area.current, media=track.current;
+    if(!element||!media)return;
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop=matchMedia("(min-width: 901px)");
     let frame=0;
-    const update=()=>{
-      if(!desktop.matches||reduced.matches)return;
-      const rect=element.getBoundingClientRect();
-      const range=Math.max(1,rect.height-window.innerHeight);
-      const progress=Math.min(1,Math.max(0,-rect.top/range));
-      setChapter(Math.min(chapters.length-1,Math.floor(progress*chapters.length)));
-      const v=video.current;if(v&&Number.isFinite(v.duration)&&v.duration>0&&!v.seeking)v.currentTime=progress*Math.max(0,v.duration-.08);
+    let visible=false;
+    const seek=()=>{
+      const v=video.current;
+      if(!v||v.seeking||!Number.isFinite(v.duration)||v.duration<=0)return;
+      const time=desiredTime.current*Math.max(0,v.duration-.05);
+      if(Math.abs(v.currentTime-time)>.045)v.currentTime=time;
     };
-    const onScroll=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)};
-    window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",onScroll);onScroll();
-    return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",onScroll)};
+    const update=()=>{
+      frame=0;
+      if(!visible)return;
+      let progress=0;
+      if(desktop.matches&&!reduced.matches) {
+        const rect=element.getBoundingClientRect();
+        const stage=element.querySelector<HTMLElement>(".premium-journey-stage");
+        const top=stage?parseFloat(getComputedStyle(stage).top)||0:0;
+        progress=Math.min(1,Math.max(0,(top-rect.top)/Math.max(1,rect.height-(stage?.offsetHeight??innerHeight))));
+        desiredTime.current=progress;seek();
+      }else{
+        progress=Math.max(0,Math.min(1,media.scrollLeft/Math.max(1,media.scrollWidth-media.clientWidth)));
+      }
+      const next=Math.round(progress*(chapters.length-1));
+      if(next!==current.current){current.current=next;setChapter(next);}
+      element.style.setProperty("--journey-progress",String(progress));
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;const v=video.current;if(visible&&desktop.matches&&!reduced.matches&&v&&v.preload==="none"){v.preload="metadata";v.load();}schedule();},{rootMargin:"250px"});
+    observer.observe(element);
+    const v=video.current;
+    v?.addEventListener("seeked",seek);v?.addEventListener("loadedmetadata",schedule);
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule,{passive:true});
+    media.addEventListener("scroll",schedule,{passive:true});
+    desktop.addEventListener("change",schedule);reduced.addEventListener("change",schedule);
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);media.removeEventListener("scroll",schedule);desktop.removeEventListener("change",schedule);reduced.removeEventListener("change",schedule);v?.removeEventListener("seeked",seek);v?.removeEventListener("loadedmetadata",schedule);};
   },[]);
   return <section className="premium-journey" id="journey" ref={area}><div className="premium-journey-stage container">
-    <div className="premium-journey-copy"><p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p><h2>{chapters[chapter].title}.</h2><p>{chapters[chapter].copy}</p><div className="premium-chapters" role="group" aria-label="Các bước"><button type="button" aria-label="Cảnh trước" onClick={()=>setChapter(n=>(n+chapters.length-1)%chapters.length)}><ArrowLeft size={20}/></button><span>0{chapter+1} / 0{chapters.length}</span><button type="button" aria-label="Cảnh tiếp" onClick={()=>setChapter(n=>(n+1)%chapters.length)}><ArrowRight size={20}/></button></div><a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a></div>
-    <div className="premium-journey-media">{chapters.map((c,i)=><Image key={c.image} className={chapter===i?"is-active":""} src={"/images/nursery/"+c.image} fill sizes="(max-width: 900px) 100vw, 58vw" alt={c.alt} aria-hidden={chapter!==i}/>)}{videoUrl&&<video ref={video} src={videoUrl} muted playsInline preload="metadata" aria-label="Hành trình cây giống"/>}</div>
+    <div className="premium-journey-copy"><p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p><div className="premium-chapter-text" aria-live="off">{chapters.map((c,i)=><div key={c.title} className={chapter===i?"is-active":""} inert={chapter!==i}><h2>{c.title}.</h2><p>{c.copy}</p></div>)}</div><div className="premium-chapters" role="group" aria-label="Các bước"><button type="button" aria-label="Cảnh trước" disabled={chapter===0} onClick={()=>choose(chapter-1)}><ArrowLeft size={20}/></button><span aria-live="polite">0{chapter+1} / 0{chapters.length}</span><button type="button" aria-label="Cảnh tiếp" disabled={chapter===chapters.length-1} onClick={()=>choose(chapter+1)}><ArrowRight size={20}/></button></div><div className="premium-journey-progress" aria-hidden="true"><span/></div><a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a></div>
+    <div className="premium-journey-media" ref={track} tabIndex={0} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();choose(chapter+(e.key==="ArrowRight"?1:-1));}}} aria-label="Hình ảnh hành trình cây giống">{chapters.map((c,i)=><div key={c.image} className={"premium-journey-slide "+(chapter===i?"is-active":"")}><Image src={"/images/nursery/"+c.image} fill sizes="(max-width: 900px) 100vw, 58vw" alt={c.alt}/></div>)}{videoUrl&&<video ref={video} src={videoUrl} className={videoReady?"is-ready":""} onLoadedData={()=>setVideoReady(true)} onError={()=>setVideoReady(false)} muted playsInline preload="none" aria-label="Hành trình cây giống"/>}</div>
   </div></section>;
 }
 
@@ -121,8 +220,10 @@ export function PlantCalculator({onConsult}:{onConsult:()=>void}) {
   const [plant,setPlant]=useState("3");
   const [reserve,setReserve]=useState("5");
   const valid=[area,row,plant].every(x=>Number.isFinite(Number(x))&&Number(x)>0);
-  const result=valid?Math.ceil(Math.floor(Number(area)*(unit==="ha"?10000:1)/(Number(row)*Number(plant)))*(1+Number(reserve)/100)):0;
-  return <section className="premium-calculator container" id="calculator"><div><p className="premium-kicker">LẬP KẾ HOẠCH VƯỜN</p><h2>Vườn bạn cần bao nhiêu cây?</h2><p>Tính số lượng dự kiến trước khi trao đổi với đội ngũ kỹ thuật. Khoảng cách trồng cần được xác nhận phù hợp từng vùng.</p></div><div className="premium-calc-form"><div className="premium-calc-grid"><label>Diện tích<input type="number" min=".01" value={area} onChange={e=>setArea(e.target.value)}/></label><label>Đơn vị<select value={unit} onChange={e=>setUnit(e.target.value)}><option value="ha">Hecta</option><option value="m2">m²</option></select></label><label>Khoảng cách hàng (m)<input type="number" min=".1" value={row} onChange={e=>setRow(e.target.value)}/></label><label>Khoảng cách cây (m)<input type="number" min=".1" value={plant} onChange={e=>setPlant(e.target.value)}/></label><label>Cây dự phòng<select value={reserve} onChange={e=>setReserve(e.target.value)}>{[0,5,10,15].map(n=><option key={n} value={n}>{n}%</option>)}</select></label></div><div className="premium-calc-result"><span>Số cây dự kiến</span><strong>{valid?result.toLocaleString("vi-VN"):"—"} cây</strong><small>Chưa trừ đường đi và phần diện tích không trồng.</small></div><button className="premium-primary" disabled={!valid} onClick={onConsult}>Tư vấn và nhận báo giá</button></div></section>;
+  const estimate=valid?Math.ceil(Math.floor(Number(area)*(unit==="ha"?10000:1)/(Number(row)*Number(plant)))*(1+Number(reserve)/100)):0;
+  const result=Number.isSafeInteger(estimate)?estimate:0;
+  const canConsult=valid&&result>0;
+  return <section className="premium-calculator container" id="calculator"><div><p className="premium-kicker">LẬP KẾ HOẠCH VƯỜN</p><h2>Vườn bạn cần bao nhiêu cây?</h2><p>Tính số lượng dự kiến trước khi trao đổi với đội ngũ kỹ thuật. Khoảng cách trồng cần được xác nhận phù hợp từng vùng.</p></div><div className="premium-calc-form"><div className="premium-calc-grid"><label>Diện tích<input type="number" min=".01" value={area} onChange={e=>setArea(e.target.value)}/></label><label>Đơn vị<select value={unit} onChange={e=>setUnit(e.target.value)}><option value="ha">Hecta</option><option value="m2">m²</option></select></label><label>Khoảng cách hàng (m)<input type="number" min=".1" value={row} onChange={e=>setRow(e.target.value)}/></label><label>Khoảng cách cây (m)<input type="number" min=".1" value={plant} onChange={e=>setPlant(e.target.value)}/></label><label>Cây dự phòng<select value={reserve} onChange={e=>setReserve(e.target.value)}>{[0,5,10,15].map(n=><option key={n} value={n}>{n}%</option>)}</select></label></div><div className="premium-calc-result" aria-live="polite"><span>Số cây dự kiến</span><strong>{canConsult?result.toLocaleString("vi-VN"):"—"} cây</strong><small>Chưa trừ đường đi và phần diện tích không trồng.</small></div><button className="premium-primary" disabled={!canConsult} onClick={onConsult}>Tư vấn và nhận báo giá</button></div></section>;
 }
 
 export function CompanyMap({src}:{src:string}) {
