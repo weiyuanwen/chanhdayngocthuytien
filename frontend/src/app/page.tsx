@@ -73,8 +73,6 @@ export default function Home() {
   const [visibleProducts, setVisibleProducts] = useState(products);
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<string[]>([]);
-  const [catalogStatus, setCatalogStatus] = useState<"loading"|"ready"|"offline">("loading");
-  const catalogReady=catalogStatus==="ready";
   const [selected, setSelected] = useState<(typeof products)[number] | null>(null);
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderSession, setOrderSession] = useState(0);
@@ -97,9 +95,8 @@ export default function Home() {
       const nextProducts=rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url ? known?.image ?? row.image_url ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; });
       startTransition(()=>{
         setVisibleProducts(current=>JSON.stringify(current)===JSON.stringify(nextProducts)?current:nextProducts);
-        setCatalogStatus("ready");
       });
-    }).catch(() => {if(!disposed)setCatalogStatus("offline");}).finally(()=>clearTimeout(timeout));
+    }).catch(() => undefined).finally(()=>clearTimeout(timeout));
     return()=>{disposed=true;clearTimeout(timeout);controller.abort();};
   }, []);
 
@@ -136,7 +133,6 @@ export default function Home() {
   }
 
   function openOrder(product: (typeof products)[number], trigger: HTMLElement) {
-    if (!catalogReady) { if(catalogStatus==="offline")window.location.assign("tel:0987358181"); return; }
     orderTrigger.current=trigger;
     setSelected(product);
     setOrderSession(n=>n+1);
@@ -176,10 +172,10 @@ export default function Home() {
         <div className="premium-product-tools"><label><span className="sr-only">Tìm tên giống</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm tên giống"/></label><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
           <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={65} sizes={productImageSizes(product.image)}/></div>
-          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3>{product.name}</h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" disabled={catalogStatus==="loading"} onClick={e=>openOrder(product,e.currentTarget)}>{catalogReady?"Đặt mua":catalogStatus==="loading"?"Đang cập nhật":"Gọi tư vấn"}</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
+          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3>{product.name}</h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
         </article>)}</div>
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
-        <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" disabled={catalogStatus==="loading"} onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
+        <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
         <p className="premium-order-note">CSKH xác nhận quy cách, số lượng và phí vận chuyển trước khi gửi COD. <a href="https://chanhdayngocthuytien.vn/chinh-sach-doi-tra-hang/">Xem chính sách đổi trả.</a></p>
         <section id="videos"><StableVideos videos={gardeningVideos}/></section>
       </div>
