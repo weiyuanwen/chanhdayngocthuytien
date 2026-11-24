@@ -20,6 +20,7 @@ class OrderForm
                     ->label('Số điện thoại')
                     ->tel()
                     ->disabled(),
+                TextInput::make('email')->label('Email')->email()->disabled(),
                 Textarea::make('address')
                     ->label('Địa chỉ giao hàng')->disabled()
                     ->columnSpanFull(),

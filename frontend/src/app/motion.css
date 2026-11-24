@@ -210,3 +210,7 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
 /* Footer groups are h3 to preserve the document heading hierarchy. */
 .premium-home .footer-group h3 {font-size:12px;letter-spacing:.07em;color:white;font-weight:700;margin:0 0 16px;line-height:1.5;}
 @media(max-width:640px){.premium-home .footer-group h3{font-size:11px;}}
+
+.order-modal h2.order-form-title {
+  font-size: clamp(20px, 2.4vw, 26px);
+}
