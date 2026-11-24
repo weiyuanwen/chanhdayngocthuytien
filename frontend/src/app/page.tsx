@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, X, Check } from "lucide-react";
 import { PremiumHeader, PremiumHero, NurseryJourney, PlantCalculator, CompanyMap } from "@/components/premium-home";
 import { ContactFloat } from "@/components/contact-float";
+import { YouTubeLiteEmbed } from "@/components/youtube-lite-embed";
 import { articles } from "@/data/articles";
 
 const products = [
@@ -170,13 +171,13 @@ export default function Home() {
         <div className="catalog-label video-section-label" id="videos"><span>KINH NGHIỆM TRỒNG CHANH DÂY</span><i>04 — VIDEO KỸ THUẬT</i></div>
         <div className="video-grid">
           {gardeningVideos.map((video) => <article className="video-card" key={video.id}>
-            <div className="video-frame"><iframe src={`https://www.youtube.com/embed/${video.id}`} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>
+            <div className="video-frame"><YouTubeLiteEmbed videoId={video.id} title={video.title}/></div>
             <h3>{video.title}</h3>
           </article>)}
         </div>
         <div className="video-slider" ref={videoSliderRef}>
           <article className="video-card" key={gardeningVideos[activeVideo].id}>
-            <div className="video-frame" onPointerDown={() => setVideoSliderPaused(true)} onFocus={() => setVideoSliderPaused(true)}><iframe src={`https://www.youtube.com/embed/${gardeningVideos[activeVideo].id}`} title={gardeningVideos[activeVideo].title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>
+            <div className="video-frame"><YouTubeLiteEmbed videoId={gardeningVideos[activeVideo].id} title={gardeningVideos[activeVideo].title} onPlay={() => setVideoSliderPaused(true)}/></div>
             <h3>{gardeningVideos[activeVideo].title}</h3>
           </article>
           <div className="video-slider-nav">
