@@ -382,3 +382,30 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
     width: calc(100% - 16px);
   }
 }
+
+.premium-journey.premium-journey-video {
+  height: auto;
+  padding-block: clamp(40px, 6vw, 80px);
+}
+
+.premium-journey-video .premium-journey-stage {
+  position: static;
+  height: auto;
+}
+
+.premium-journey-video .premium-journey-media {
+  display: block;
+  overflow: hidden;
+}
+
+.premium-journey-video .premium-journey-media img {
+  opacity: 1;
+}
+
+.premium-journey-video .premium-journey-media video {
+  display: block;
+}
+
+.premium-journey-video .premium-journey-media video[data-ready="true"] {
+  opacity: 1;
+}

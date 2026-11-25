@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { organizationId, siteUrl } from "@/lib/site-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,6 +24,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   return {
     title: `${article.title} | Ngọc Thủy Tiên`,
     description: article.summary,
+    alternates: { canonical: `/bai-viet/${article.slug}` },
     openGraph: {
       type: "article",
       locale: "vi_VN",
@@ -52,6 +55,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   if (!article) notFound();
 
   return <div className="premium-home premium-article">
+    <JsonLd data={{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.summary,
+      image: siteUrl(article.shareImage),
+      mainEntityOfPage: siteUrl(`/bai-viet/${article.slug}`),
+      publisher: { "@type": "Organization", "@id": organizationId, name: "Ngọc Thủy Tiên" },
+      inLanguage: "vi",
+    }} />
     <PremiumHeader home={false}/>
     <main className="article-page" id="article-content" tabIndex={-1}>
     <article className="article-detail">
