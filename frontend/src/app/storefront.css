@@ -100,3 +100,30 @@
 .store-product-overview {font-size:16px;line-height:1.8;color:#435648;margin:16px 0 20px;}
 .store-product-heading .store-purchase {margin-top:18px;}
 .store-product-heading .store-price strong {line-height:1.15;}
+
+.header-cart{position:relative;}
+.header-cart-count{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#193327;color:#fff;font-size:10px;font-weight:600;line-height:17px;text-align:center;}
+@media(max-width:360px){.premium-nav-actions .premium-icon{width:36px;}.premium-nav{gap:6px;}.premium-brand{min-width:0;}.premium-brand span{min-width:0;}.premium-brand small{white-space:nowrap;}}
+.store-purchase [role=status] a{text-decoration:underline;text-underline-offset:3px;}
+
+.shop-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}.shop-toolbar .store-search{flex:1;min-width:220px;margin:0;}.shop-sort{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #bfcabc;border-radius:12px;padding:0 12px;min-height:52px;}.shop-sort select{background:transparent;border:0;min-height:46px;font-size:14px;}.shop-catalog-status{font-size:13px;color:#526057;line-height:1.6;margin:12px 0 20px;}.shop-compare-check{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;color:#193327;}.shop-compare-check input{width:20px;height:20px;accent-color:#193327;}.shop-comparison{background:#e8ede2;border-radius:16px;padding:clamp(18px,3vw,32px);margin:24px 0;scroll-margin-top:90px;}.shop-comparison-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;}.shop-comparison-head h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.035em;}.shop-comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;}.shop-comparison-grid>div{background:#fff;border-radius:12px;padding:18px;display:grid;gap:10px;align-content:start;}.shop-comparison-grid h3{font-size:17px;font-weight:700;}.shop-comparison-grid p{font-size:14px;line-height:1.65;color:#526057;}.shop-comparison>.store-muted{margin-top:14px;}.store-product-card .store-product-photo{display:block;}.store-product-card h2 a:hover{text-decoration:underline;text-underline-offset:3px;}
+@media(max-width:540px){.shop-toolbar{align-items:stretch;}.shop-toolbar .store-search{flex-basis:100%;}.shop-sort{width:100%;}.shop-sort select{flex:1;}.shop-comparison-grid{grid-template-columns:1fr;}}
+
+/* Keep branding together when three utilities are present; no absolute logo. */
+@media(max-width:767px){
+ .premium-header .container.premium-nav{display:flex;gap:8px;}
+ .premium-header .premium-brand{flex:1 1 auto;gap:6px;}
+ .premium-header .premium-brand img{position:static;transform:none;width:36px;height:36px;flex:none;}
+ .premium-header .premium-brand strong{font-size:clamp(10px,3vw,13px);white-space:nowrap;}
+ .premium-header .premium-brand small{font-size:clamp(7px,1.9vw,9px);white-space:nowrap;letter-spacing:.01em;}
+ .premium-header .premium-nav-actions{flex:none;gap:0;}
+}
+@media(min-width:768px){.store-product-detail{grid-template-areas:"gallery heading" "gallery purchase";grid-template-rows:auto 1fr;row-gap:12px;}.store-gallery{grid-area:gallery;}.store-product-heading{grid-area:heading;}.store-product-buy{grid-area:purchase;}.store-product-heading h1{margin-bottom:0;}}
+.store-product-short{font-size:15px;line-height:1.75;color:#526057;margin-top:18px;}
+@media(max-width:767px){.store-product-detail{gap:14px;}.store-product-heading h1{font-size:clamp(28px,7.5vw,39px);margin-bottom:0;}.store-product-heading .store-kicker{margin-bottom:8px;}.store-gallery-main{aspect-ratio:1.5;}.store-thumbnails{padding:8px 0;}.store-thumbnails button{flex-basis:64px;}.store-product-detail .store-price strong{font-size:30px;}.store-product-detail .store-purchase{gap:10px;}}
+
+.store-pagination>a,.store-pagination>span{min-width:44px;min-height:44px;border:1px solid #c7d0c3;border-radius:10px;background:white;font-weight:600;display:grid;place-items:center;}
+.store-pagination>a[aria-current=page]{background:#193327;color:white;}
+.store-pagination>span{opacity:.5;}
+#journal-results{scroll-margin-top:100px;}
+#journal-results:focus{outline:none;}

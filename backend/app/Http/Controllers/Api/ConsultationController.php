@@ -13,6 +13,10 @@ class ConsultationController extends Controller {
             'topic'=>['required','in:seedling,technical,dealership,promotion,other'],
             'message'=>['required','string','max:2000'],
         ]);
+        $digits = preg_replace('/[^0-9]/', '', $data['phone']);
+        if (strlen($digits) < 9 || strlen($digits) > 15) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['phone'=>'Vui lòng nhập số điện thoại hợp lệ.']);
+        }
         $item = ConsultationRequest::create($data);
         return response()->json(['request_number'=>$item->id,'message'=>'Đã nhận yêu cầu tư vấn.'],201);
     }

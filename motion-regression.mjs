@@ -81,7 +81,7 @@ try{
   await m.setViewportSize({width:390,height:450});await m.waitForFunction(()=>document.querySelector('dialog[open]').getBoundingClientRect().height<=visualViewport.height+1,null,{timeout:2500});await m.setViewportSize({width:390,height:844});
   await dialog.locator('[name=customer_name]').fill('QA Motion');await dialog.locator('[name=phone]').fill('0900000000');await dialog.locator('[name=address]').fill('Test only');
   let count=0;
-  await m.route('**/api/orders',async route=>{if(route.request().method()!=='POST')return route.continue();count++;await new Promise(r=>setTimeout(r,350));await route.fulfill({status:201,contentType:'application/json',body:'{"status":"pending_confirmation"}',headers:{'Access-Control-Allow-Origin':base}});});
+  await m.route('**/api/orders',async route=>{if(route.request().method()!=='POST')return route.continue();count++;await new Promise(r=>setTimeout(r,350));await route.fulfill({status:201,contentType:'application/json',body:'{"order_number":123,"status":"pending_confirmation"}',headers:{'Access-Control-Allow-Origin':base}});});
   await dialog.locator('form').evaluate(form=>{form.requestSubmit();form.requestSubmit();form.requestSubmit();});
   await dialog.locator('.success-state').waitFor({timeout:5000});assert(count===1,'duplicate POST: '+count);
   await dialog.getByRole('button',{name:'Hoàn tất'}).tap();await m.waitForTimeout(400);assert(await m.locator('dialog[open]').count()===0,'dialog stayed open');assert(await m.evaluate(()=>document.activeElement?.classList.contains('buy-button')),'focus not restored');

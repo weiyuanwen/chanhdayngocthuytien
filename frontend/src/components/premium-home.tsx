@@ -1,5 +1,6 @@
 "use client";
 
+import { CartLink } from "@/components/cart-link";
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import Image from "next/image";
 import Link from "next/link";
@@ -115,6 +116,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
         </nav>
         <div className="premium-nav-actions">
           <Link prefetch={false} className="premium-icon" href="/cua-hang" aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"/cua-hang")}><Search size={21}/></Link>
+          <CartLink onNavigate={()=>close()}/>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
           <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
@@ -209,7 +211,7 @@ export function CompanyMap({src}:{src:string}) {
     if(!("IntersectionObserver" in window)){const task=requestAnimationFrame(()=>setRequested(true));return()=>cancelAnimationFrame(task);}
     const observer=new IntersectionObserver(entries=>{
       if(entries.some(entry=>entry.isIntersecting)){setRequested(true);observer.disconnect();}
-    },{rootMargin:"1000px 0px",threshold:0});
+    },{rootMargin:element.closest(".storefront-page")?"200px 0px":"1000px 0px",threshold:0});
     observer.observe(element);
     return()=>observer.disconnect();
   },[]);

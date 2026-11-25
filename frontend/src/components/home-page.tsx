@@ -1,5 +1,6 @@
 "use client";
 
+import { orderAttempt, sendOrder, type OrderAttempt } from "@/lib/order-request";
 import { OrderAddress } from "@/components/order-address";
 import { FormEvent, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { TechnicalVideos } from "@/components/technical-videos";
@@ -80,6 +81,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
   const [orderSession, setOrderSession] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const busyRef = useRef(false);
+  const attemptRef = useRef<OrderAttempt|null>(null);
   const backdropDown = useRef(false);
   const [sent, setSent] = useState(false);
   const [quantity, setQuantity] = useState("1");
@@ -159,8 +161,9 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
     setBusy(true); setError("");
     const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), email: form.get("email"), address: [form.get("address"), form.get("address_area")].map(value => String(value ?? "").trim()).filter(Boolean).join(", "), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), unit_price: selected.price }] };
     try {
-      const response = await fetch(`/api/orders`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
-      if (!response.ok) throw new Error("Chưa gửi được yêu cầu. Vui lòng thử lại hoặc gọi 0987 35 81 81.");
+      attemptRef.current=orderAttempt(attemptRef.current,payload);
+      await sendOrder(payload,attemptRef.current);
+      attemptRef.current=null;
       setSent(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Có lỗi kết nối. Vui lòng gọi 0987 35 81 81."); }
     finally { busyRef.current=false; setBusy(false); }

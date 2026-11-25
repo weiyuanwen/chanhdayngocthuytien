@@ -14,15 +14,16 @@ function PlaceSelect({ label, query, onSelect, onError }: {
 
   useEffect(() => {
     const controller = new AbortController();
+    const timer=setTimeout(()=>{controller.abort();onError();},8000);
     fetch("/api/address" + query, { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error();
         const rows: Place[] = await response.json();
-        if (!rows.length) throw new Error();
+        if (!Array.isArray(rows) || !rows.length || !rows.every(p=>typeof p.code==="string"&&typeof p.label==="string")) throw new Error();
         setPlaces(rows);
       })
-      .catch(() => { if (!controller.signal.aborted) onError(); });
-    return () => controller.abort();
+      .catch(() => { if (!controller.signal.aborted) onError(); }).finally(()=>clearTimeout(timer));
+    return () => {clearTimeout(timer);controller.abort();};
   }, [query, onError]);
 
   return <label>{label}
