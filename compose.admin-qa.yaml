@@ -9,7 +9,8 @@ services:
       - ./backend:/app
       - vendor:/app/vendor
     environment:
-      APP_ENV: testing
+      # Do not use APP_ENV=testing for HTTP QA: Livewire forces an unconfigured tmp-for-tests disk.
+      APP_ENV: qa
       APP_DEBUG: "true"
       APP_URL: http://127.0.0.1:18000
       DB_CONNECTION: sqlite

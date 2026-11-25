@@ -43,6 +43,7 @@ class ArticlesTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
             ->filters([
                 TernaryFilter::make('is_published')->label('Đã xuất bản'),
             ])

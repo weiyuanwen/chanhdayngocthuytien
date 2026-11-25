@@ -46,6 +46,7 @@ class ProductsTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
             ->filters([
                 SelectFilter::make('category')->label('Danh mục')->options([
                     'seedlings' => 'Cây giống', 'fertilizer' => 'Phân bón', 'supplies' => 'Vật tư',

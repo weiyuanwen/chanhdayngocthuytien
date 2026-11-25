@@ -19,7 +19,7 @@
 
 ## Operating cautions / outstanding acceptance work
 - Production publish depends on a secure shared storage and deployment runner. The local worker uses Docker's `ntt-next-local-api-1`; **this is not a production deploy agent**. A true production one-click publish is not enabled and must not be represented as such.
-- Authenticated browser QA ran on the isolated SQLite runtime using a temporary QA account (removed after execution): 8 admin routes × 3 viewports (390/768/1440) × 2 engines (Chromium/WebKit). All 48 returned HTTP 200 with no page errors or document overflow; 20/48 passed the serious/critical axe gate, 28/48 failed. Article/product/order lists report `label-content-name-mismatch`; desktop routes report `color-contrast`. A subsequent attempt to provision a QA account for diagnostic rerun was blocked. Do not declare UX acceptance: fix both issues and rerun the full matrix with an authorized QA account. Actual upload workflow, seeded table content, keyboard/focus order and visual screenshot review remain pending.
+- Authenticated browser QA on isolated SQLite runtime: 8 Admin routes × 3 viewports (390/768/1440) × 2 engines (Chromium/WebKit) = **48/48 PASS** (HTTP 200, no document overflow, page errors or serious/critical axe violations). Login 6/6 PASS. Fixes: accessible text button on three filter tables; stronger Emerald primary for readable active sidebar; wait for Livewire post-login network idle before QA navigation so WebKit does not cancel pending requests. Screenshots available locally under `.qa/admin-ux/`. This automated smoke/axe success is **not** a substitute for visual manual review or populated real-data table assessment, which remain pending. A separate isolated Chromium functional test now passes keyboard Tab focus, interactive filter buttons on article/product/order tables, actual FilePond PNG upload through Livewire, verified persisted SHA-256 and alt text, and controlled cleanup of its own synthetic asset. The QA container must use `APP_ENV=qa`, not `testing`, because Livewire's `testing` environment selects an unconfigured `tmp-for-tests` disk for HTTP uploads.
 - The production canonical domain, staging topology, MySQL concurrent throughput and live rollback of deployed frontend still need independent verification.
 - The candidate exported from the local existing DB shows updates to 202 snapshot items; **never auto-apply** this candidate without content review.
 - No merge, deploy or Vercel configuration change is included in this branch. Source remains on the feature branch until review.
@@ -27,13 +27,15 @@
 ## Follow-up verification (26/11/2026)
 - Worker `--once` exits nonzero when an approved job fails. Duplicate media uploads restore missing files and reject corrupted cached bytes; regression test added. Sanitizer and media release regressions added to CI.
 - Local Laravel suite: 38 passed, 475 assertions. ESLint and Next production build (413/413 pages) passed. Sanitizer (10 attacks) and media release/checksum/cleanup regressions passed. Login axe matrix passed 6/6. Authenticated matrix remains gated as described above; screenshots under `.qa/admin-ux/` are local-only.
-- `ADMIN_QA_EMAIL` and `ADMIN_QA_PASSWORD` optionally enable authenticated checks in `scripts/test-admin-responsive.mjs`; use an authorized isolated account only. `ADMIN_QA_BROWSER` and `ADMIN_QA_WIDTH` optionally narrow diagnostics; unset for full acceptance runs.
+- `ADMIN_QA_EMAIL` and `ADMIN_QA_PASSWORD` optionally enable authenticated checks in `scripts/test-admin-responsive.mjs`; use an authorized isolated account only. `ADMIN_QA_BROWSER` and `ADMIN_QA_WIDTH` optionally narrow diagnostics; unset for full acceptance runs. Latest full authenticated rerun: **48/48 PASS**, login **6/6 PASS** (26 Nov 2026).
+- Unified PR combines #8 header/global search/skeleton, #9 admin workflows/roles and #10 media/publication/redirect/UX. Changes rebased logically onto latest `main` via merge commit. Retain draft until production integration and editorial acceptance gates are satisfied.
 
 ## Quality gates
 - `docker exec ntt-next-local-api-1 php artisan test`
 - `node scripts/test-sanitizer-security.mjs`
 - `node scripts/test-publication-media.mjs`
-- `node scripts/test-admin-responsive.mjs` (requires isolated local QA server)
+- `node scripts/test-admin-responsive.mjs` (requires isolated local QA server; set approved `ADMIN_QA_EMAIL`/`ADMIN_QA_PASSWORD` for full 48-route suite)
+- `node scripts/test-admin-functional.mjs` (requires same approved isolated QA credentials; tests filter interactions, keyboard focus and real FilePond upload with cleanup)
 - `npm --prefix frontend run lint`
 - `npm --prefix frontend run build`
 

@@ -29,7 +29,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('Ngọc Thủy Tiên')
             ->colors([
-                'primary' => Color::Green,
+                // Stronger active navigation contrast against the light Filament sidebar.
+                'primary' => Color::Emerald,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
