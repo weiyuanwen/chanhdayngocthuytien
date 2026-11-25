@@ -1,0 +1,38 @@
+# Laravel Admin — Media, Publication & SEO Delivery (26/11/2026)
+
+## Completed
+- Filament **Thư viện ảnh**: image upload (JPEG, PNG, WebP, AVIF <=8 MB), MIME and signature validation, content SHA-256 deduplication, alt text, public URL, archive/restore without deleting bytes; editor/admin only.
+- Static storefront media handoff: a reviewed export rewrites /storage/editorial/ content to /images/editorial/ with immutable SHA manifest, detects checksum drift and copies verified assets only upon release apply.
+- Filament **Phát hành website**: editors create candidate from current snapshot, review added/updated/removed counts, inspect and download JSON and SHA digest; only full admin may approve SHA; removal requires extra explicit confirmation. Local worker accepts only an approved job and an unchanged published baseline; builds Next and validates assets, records successful build, restores the prior snapshot if it fails. No production deployment or silent merging.
+- Article/product slug changes create permanent internal redirects; cycle detection, chain compression, and fail-closed export when historical content disappears without redirect. Next reads approved redirect rules from snapshot.
+- Responsive Admin tables: media thumbnail, fewer columns shown by default, constrained cell content. Rich text editing no longer silently accepts external image attachments; approved Media Library supplies URLs.
+- HTML final release protection: HTML parsed with parse5, active content and unsafe URL schemes rejected, unexpected/unsafe attributes stripped when constructing the deployed snapshot; legacy safe markup preserved.
+- QA: Laravel 37 tests/469 assertions (SQLite), frontend lint, production build generating 413/413 pages, login screen responsive axe/Chromium/WebKit 390/768/1440 (6/6), security HTML cases, controlled media release test with cleanup and fallback. Synthetic indexed-query QA: 10,000 articles, 10,000 orders, 5,000 products, 30 readings/query; SQLite p95 ~= 0.03-0.05 ms in this environment, *not* production performance.
+
+## Local use
+1. In Laravel, run `php artisan migrate --force` and `php artisan storage:link`; ensure persistent, shared `storage/app/public` and `storage/app/private` across workers (S3/shared volume on production, not ephemeral disk).
+2. Visit `/admin/media-assets` for image management; article/product fields have a Media Library shortcut. Edited content stays in Laravel until a reviewed Next snapshot release.
+3. Visit `/admin/publications/create` and upload the *current deployed snapshot* (frontend/src/data/migrated-content.json); backend creates a new candidate with count/SHA and no deployment.
+4. Inspect candidate JSON and changes; full admin approves by entering exact 64-character SHA-256. Candidate changes remain an explicit editorial decision.
+5. On the authorized Windows working tree only: `node scripts/publication-worker.mjs --once` (or supervised `--watch`). This performs *local* copy + build + audit; then review git diff and separately commit/deploy through the existing deployment review process.
+6. To restore local snapshot manually, use the verified backup via `node scripts/storefront-release.mjs rollback <backup.json> --approve=<SHA256>`; it does not redeploy an already running remote service.
+
+## Operating cautions / outstanding acceptance work
+- Production publish depends on a secure shared storage and deployment runner. The local worker uses Docker's `ntt-next-local-api-1`; **this is not a production deploy agent**. A true production one-click publish is not enabled and must not be represented as such.
+- The browser-driven Admin review is **login screen only**. Authenticating a test account on the isolated QA runtime was blocked by access policy; full authenticated visual review, focus order, image upload control and forms across 390/768/1440 remain to be completed before declaring final UX approval. Filament Livewire feature tests exist.
+- The production canonical domain, staging topology, MySQL concurrent throughput and live rollback of deployed frontend still need independent verification.
+- The candidate exported from the local existing DB shows updates to 202 snapshot items; **never auto-apply** this candidate without content review.
+- No merge, deploy or Vercel configuration change is included in this branch. Source remains on the feature branch until review.
+
+## Quality gates
+- `docker exec ntt-next-local-api-1 php artisan test`
+- `node scripts/test-sanitizer-security.mjs`
+- `node scripts/test-publication-media.mjs`
+- `node scripts/test-admin-responsive.mjs` (requires isolated local QA server)
+- `npm --prefix frontend run lint`
+- `npm --prefix frontend run build`
+
+## Security notes
+- The HTML sanitizer must remain active on **final apply**, not only on earlier CMS export.
+- SHA approval binds exact candidate bytes and previously published baseline; storing SHA alone does not mean content has undergone human editorial review.
+- Media deletion archives records but keeps immutable files so published sites cannot break. Old assets require separate usage/audit before offline cleanup.

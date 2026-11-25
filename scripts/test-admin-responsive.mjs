@@ -1,0 +1,42 @@
+// Responsive visual and accessibility QA for the isolated admin login page.
+import fs from "node:fs/promises";
+import path from "node:path";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {chromium,webkit}=require("../.qa/node_modules/playwright");
+const AxeBuilder=require("../.qa/node_modules/@axe-core/playwright").default;
+const root=path.resolve(import.meta.dirname,"..");
+const base=process.env.ADMIN_QA_URL||"http://127.0.0.1:18000";
+if(!/^http:\/\/(?:127\.0\.0\.1|localhost):[0-9]+$/.test(base))throw Error("Only local QA servers allowed");
+const dir=path.join(root,".qa/admin-ux");
+await fs.mkdir(dir,{recursive:true});
+let failures=0;
+for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
+  const browser=await driver.launch(name==="chromium"?{headless:true,channel:"chrome"}:{headless:true});
+  try{
+    for(const width of [390,768,1440]){
+      const ctx=await browser.newContext({viewport:{width,height:860}});
+      const page=await ctx.newPage();
+      const errors=[];
+      page.on("pageerror",e=>errors.push(e.message));
+      const res=await page.goto(base+"/admin/login",{waitUntil:"domcontentloaded",timeout:22000});
+      await page.locator('input[type="password"]').waitFor({timeout:15000});
+      const state=await page.evaluate(()=>({
+        title:document.title,
+        overflow:document.documentElement.scrollWidth>window.innerWidth,
+        email:!!document.querySelector('input[type="email"]'),
+        password:!!document.querySelector('input[type="password"]'),
+        labels:[...document.querySelectorAll("label")].map(x=>x.textContent?.trim()).filter(Boolean),
+        hasSubmit:!!document.querySelector('button[type="submit"]')
+      }));
+      const result=await new AxeBuilder({page}).analyze();
+      const serious=result.violations.filter(x=>["critical","serious"].includes(x.impact));
+      await page.screenshot({path:path.join(dir,"login-"+name+"-"+width+".png"),fullPage:true});
+      const ok=res.status()===200&&!state.overflow&&state.email&&state.password&&state.hasSubmit&&!errors.length&&!serious.length;
+      console.log(JSON.stringify({name,width,status:res.status(),ok,errors,serious:serious.map(x=>({id:x.id,nodes:x.nodes.length})),...state}));
+      if(!ok)failures++;
+      await ctx.close();
+    }
+  }finally{await browser.close();}
+}
+if(failures)process.exitCode=1;

@@ -1,0 +1,23 @@
+# Isolated browser QA instance. No production DB, no existing admin credentials.
+# Start: docker compose -f compose.local.yaml -f compose.admin-qa.yaml up -d admin-qa
+# Stop: docker compose -f compose.local.yaml -f compose.admin-qa.yaml stop admin-qa
+services:
+  admin-qa:
+    image: ntt-next-php:local
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - vendor:/app/vendor
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "true"
+      APP_URL: http://127.0.0.1:18000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /app/storage/app/private/qa-browser.sqlite
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+    ports:
+      - "127.0.0.1:18000:8000"
+    command: ["php","artisan","serve","--host=0.0.0.0","--port=8000"]
