@@ -6,25 +6,23 @@ export async function GET(request: Request) {
     return new Response(null, { status: 400 });
   }
   const path = district ? `districts/${district}/wards` : province ? `provinces/${province}/districts` : "provinces";
+  const base = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL;
+  if (!base) return new Response(null, { status: 503 });
+
   try {
-    const data = [];
-    for (let page = 1; page <= 10; page++) {
-      const response = await fetch(`https://tinhthanhpho.com/api/v1/${path}?limit=100&page=${page}`, {
-        headers: { Accept: "application/json" },
-        next: { revalidate: 86400 },
-        signal: AbortSignal.timeout(4000),
-      });
-      if (!response.ok) break;
-      const result = await response.json();
-      if (!Array.isArray(result.data) || !Number.isInteger(result.metadata?.total)) break;
-      data.push(...result.data.map(({ code, name, type }: { code: string; name: string; type: string }) => ({
-        code, label: name.startsWith(type + " ") ? name : `${type} ${name}`,
-      })));
-      if (data.length >= result.metadata.total) return Response.json(data);
-      if (!result.data.length) break;
+    const origin = new URL(base);
+    if (origin.origin === new URL(request.url).origin ||
+        (process.env.VERCEL && (origin.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname)))) {
+      return new Response(null, { status: 503 });
     }
+    const response = await fetch(new URL(`/api/address/${path}`, origin), {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (response.ok) return Response.json(await response.json());
   } catch {
-    // The form offers manual entry if the provider is unavailable.
+    // The form offers manual entry while the backend is unavailable.
   }
   return new Response(null, { status: 503 });
 }

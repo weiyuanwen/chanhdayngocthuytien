@@ -48,3 +48,23 @@ Thông tin thương hiệu, liên hệ, danh mục giống, giá tham khảo, ti
 ## Ghi chú bảo mật
 
 Không commit `.env`, thông tin kết nối database hoặc tài khoản quản trị. Đổi mật khẩu, khóa CORS theo domain thật, tắt debug và cấu hình HTTPS trước khi triển khai production.
+
+### Dữ liệu địa chỉ nhận hàng
+
+Trong thư mục `backend`, chạy:
+
+```sh
+php artisan migrate
+php artisan addresses:import
+```
+
+Lệnh nhập dùng JSON tỉnh đính kèm làm trang đầu và lấy các trang còn lại,
+huyện và xã từ [API tinhthanhpho.com](https://tinhthanhpho.com/api-docs).
+Đây là danh mục địa chỉ trước 1/7/2025. Nếu API giới hạn truy cập, cần
+cho phép IP của máy chạy lệnh với nhà cung cấp rồi chạy lại. Các trang
+đã tải hợp lệ được lưu tạm một ngày.
+
+Laravel phục vụ danh sách qua `/api/address/provinces`,
+`/api/address/provinces/{province}/districts` và
+`/api/address/districts/{district}/wards`. Frontend dùng cùng
+`API_BASE_URL` như API đơn hàng.
