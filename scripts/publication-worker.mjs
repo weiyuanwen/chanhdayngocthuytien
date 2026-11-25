@@ -27,11 +27,13 @@ function publish(id){
 async function poll(){
   const jobs=getApproved();
   if(!jobs.length)console.log("No approved publication jobs");
+  let failed=false;
   for(const id of jobs){
     if((Date.now()-(lastFailure.get(id)??0))<300000)continue;
     try{console.log("Processing approved publication job",id);publish(id);lastFailure.delete(id);}
-    catch(e){lastFailure.set(id,Date.now());console.error(e.message);}
+    catch(e){failed=true;lastFailure.set(id,Date.now());console.error(e.message);}
   }
+  if(failed && !watch)throw Error("One or more approved publication jobs failed");
 }
 if(watch){
   console.log("Local publication worker watching every 30 seconds; Ctrl+C to exit");
