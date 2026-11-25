@@ -25,7 +25,7 @@ report.version=browser.version();
 const shots='.qa/motion-'+suite;
 await fs.mkdir(shots,{recursive:true});
 let activeCase='setup';
-async function check(name,fn){activeCase=name;try{await fn();report.cases.push({name,pass:true});console.log('PASS',suite,name);}catch(e){report.failures.push({name,error:String(e).slice(0,650)});console.log('FAIL',suite,name,String(e).slice(0,300));}}
+async function check(name,fn){if(process.env.QA_CASE&&!name.includes(process.env.QA_CASE))return;activeCase=name;try{await fn();report.cases.push({name,pass:true});console.log('PASS',suite,name);}catch(e){report.failures.push({name,error:String(e).slice(0,650)});console.log('FAIL',suite,name,String(e).slice(0,300));}}
 async function pageFor(config={}){
  const context=await browser.newContext(config);
  // Deterministic interaction tests; third-party playback/maps are verified separately.
@@ -196,7 +196,7 @@ await check('fullscreen menu geometry / focus / landscape / resize',async()=>{
    assert(Math.abs(geometry.bottom-height)<=1&&Math.abs(geometry.top-geometry.headerBottom)<=2,'menu not full viewport '+JSON.stringify(geometry));
    assert(geometry.background,'background not inert');
    assert(geometry.clip==='inset(0px)','menu not fully revealed');
-   await page.locator('.premium-mobile-list>a').focus();await page.keyboard.press('Tab');
+   await page.locator('.menu-discovery-tools>a').last().focus();await page.keyboard.press('Tab');
    assert(await page.evaluate(()=>document.activeElement?.classList.contains('premium-brand')),'focus escaped menu');
    const group=page.locator('.premium-mobile-list button').first();if(await group.getAttribute('aria-expanded')!=='true')await group.click();await page.waitForTimeout(300);
    if(height<500){
@@ -210,6 +210,34 @@ await check('fullscreen menu geometry / focus / landscape / resize',async()=>{
   }
   await page.setViewportSize({width:768,height:1024});await toggle.click();await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(450);
   assert(await page.evaluate(()=>!document.querySelector('#home')?.closest('[inert]')&&!document.querySelector('.premium-header').classList.contains('is-mobile-open')),'resize left menu locked');
+ }finally{await context.close();}
+});
+// Discovery content uses existing navigation and one direct consultation action.
+await check('menu discovery imagery / links / responsive layout',async()=>{
+ const {context,page}=await pageFor({viewport:{width:820,height:1180},hasTouch:true});
+ try{
+  await page.goto(base+'/',{waitUntil:'load'});
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.premium-header')).position==='sticky');
+  const toggle=page.locator('.premium-menu-toggle'),feature=page.locator('.menu-discovery-feature'),tools=page.locator('.menu-discovery-tools>a');
+  assert(await feature.locator('img').count()===0,'menu photo mounted before first open');
+  for(const [width,height] of [[820,1180],[390,844],[320,568],[844,390]]){
+   await page.setViewportSize({width,height});await toggle.click();await page.waitForTimeout(450);
+   await feature.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>document.querySelector('.menu-discovery-photo img')?.naturalWidth>0,null,{timeout:8000});
+   assert(await feature.locator('img').evaluate(img=>img.naturalWidth>0),'discovery photo missing');
+   assert(await tools.count()===2,'missing shortcuts');
+   assert(await tools.last().getAttribute('href')==='tel:0987358181','consultation phone mismatch');
+   assert(await page.locator('.menu-discovery').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'discovery overflow');
+   await shot(page,'menu-discovery-'+width+'x'+height);
+   if(width===390){const result=await scanAxe(page);report.accessibility.push({case:'menu discovery open',violations:result.violations});}
+   await toggle.click();await page.waitForTimeout(440);
+  }
+  await page.setViewportSize({width:390,height:844});await toggle.click();await feature.click();
+  await page.waitForFunction(()=>location.hash==='#products'&&!document.querySelector('.premium-header').classList.contains('is-mobile-open'));
+  assert(await page.locator('#products').evaluate(el=>Math.abs(el.getBoundingClientRect().top)<150),'product link did not scroll');
+  await toggle.click();await tools.first().click();
+  await page.waitForFunction(()=>location.hash==='#calculator'&&!document.querySelector('.premium-header').classList.contains('is-mobile-open'));
+  assert(await page.locator('#calculator').evaluate(el=>Math.abs(el.getBoundingClientRect().top)<150),'calculator link did not scroll');
  }finally{await context.close();}
 });
 await browser.close();

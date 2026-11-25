@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
 
 const source = "https://chanhdayngocthuytien.vn";
 const groups = [
@@ -18,6 +18,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const [lastDesktop, setLastDesktop] = useState(0);
   const [mobile, setMobile] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<number | null>(null);
+  const [discoveryReady, setDiscoveryReady] = useState(false);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -115,7 +116,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
         <div className="premium-nav-actions">
           <Link className="premium-icon" href={route("#products")} aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"#products")}><Search size={21}/></Link>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
-          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
+          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
       </div>
       <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
@@ -124,6 +125,18 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
         {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
         <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
+        <section className="menu-discovery" aria-label="Khám phá và tiện ích nhà vườn">
+          <p className="menu-discovery-kicker">BẮT ĐẦU MÙA VỤ MỚI</p>
+          <Link className="menu-discovery-feature" href={route("#products")} onClick={e=>navigateAnchor(e,"#products")}>
+            <span className="menu-discovery-photo">{discoveryReady&&<Image src="/images/nursery/nursery-800.webp" alt="" fill unoptimized sizes="(max-width: 640px) 90vw, 55vw" loading="lazy"/>}</span>
+            <span className="menu-discovery-copy"><strong>Khởi đầu tốt từ giống tốt.</strong><span>Khám phá những giống chanh dây phù hợp với điều kiện canh tác của bạn.</span><span className="menu-discovery-cta">Khám phá cây giống <ArrowRight size={17} aria-hidden="true"/></span></span>
+          </Link>
+          <div className="menu-discovery-tools">
+            <Link href={route("#calculator")} onClick={e=>navigateAnchor(e,"#calculator")}><Calculator size={23} aria-hidden="true"/><span><strong>Tính số lượng cây</strong><small>Dự tính cho vườn của bạn</small></span></Link>
+            <a href="tel:0987358181" onClick={()=>close(true)}><Headphones size={23} aria-hidden="true"/><span><strong>Tư vấn chọn giống</strong><small>0987 35 81 81</small></span></a>
+          </div>
+          <p className="menu-discovery-location"><MapPin size={16} aria-hidden="true"/> Chư Sê, Gia Lai — Việt Nam</p>
+        </section>
       </nav></div></div>
     </header>
     <div aria-hidden="true" className={"premium-nav-shade"+(expanded?" is-visible":"")} onClick={()=>close(true)}/>
