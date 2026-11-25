@@ -5,6 +5,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import {assetAliases,verifyAssetAliases} from "./asset-resolver.mjs";
 
 const root=path.resolve(import.meta.dirname,"..");
 const publicDir=path.join(root,"frontend/public");
@@ -24,6 +25,7 @@ const sources=(await Promise.all(sourceRoots.map(walk))).flat()
   .filter(p=>sourceExtensions.has(path.extname(p).toLowerCase()));
 const corpus=(await Promise.all(sources.map(p=>fs.readFile(p,"utf8")))).join("\n");
 const files=(await walk(publicDir)).filter(p=>mediaExtensions.has(path.extname(p).toLowerCase()));
+await verifyAssetAliases();
 const bytes=new Map(), hashes=new Map();
 const unreferenced=[];
 for(const file of files){
@@ -39,6 +41,7 @@ const duplicated=[...hashes.values()].filter(group=>group.length>1);
 const totals=[...bytes.values()].reduce((a,b)=>a+b,0);
 const result={
   total:files.length,totalMiB:Math.round(totals/1048576*100)/100,
+  preservedUrlAliases:assetAliases.length,
   definitelyReferenced:files.length-unreferenced.length,
   notFoundInText:unreferenced.length,
   notFoundInTextMiB:Math.round(unreferenced.reduce((n,p)=>n+bytes.get(p),0)/1048576*100)/100,
@@ -49,10 +52,9 @@ const result={
 };
 console.log(JSON.stringify(result,null,2));
 if(process.argv.includes("--budget")) {
-  // Baseline guard, not a claim that existing duplicates are all disposable.
-  // Raise thresholds only through a reviewed asset/inventory change.
-  if(totals>90*1048576 || duplicated.length>40 || unreferenced.length>17) {
-    console.error("Media budget regression: >90 MiB, >40 duplicate groups or >17 unresolved references");
+  // Enforce the post-dedup physical asset baseline and preserve every alias.
+  if(totals>80*1048576 || duplicated.length>0 || unreferenced.length>17 || assetAliases.length!==76) {
+    console.error("Media budget regression: >80 MiB, duplicate physical files, >17 unresolved references or missing URL aliases");
     process.exitCode=1;
   } else console.log("Media budget PASS");
 }

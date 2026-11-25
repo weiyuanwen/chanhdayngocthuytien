@@ -34,7 +34,9 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: node ../scripts/audit-assets.mjs --budget
       - run: npm run lint
+      - run: npm run lint:css
       - run: npm run build
+      - run: node ../scripts/test-asset-aliases.mjs
 
   backend:
     name: Laravel tests

@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {publicAssetPath,verifyAssetAliases} from './asset-resolver.mjs';
 import {createRequire} from 'node:module';
 const require=createRequire(new URL('../.qa/package.json',import.meta.url));
 const {chromium,firefox,webkit}=require('playwright');
@@ -13,7 +14,8 @@ if(!process.argv.includes('--browser-only')){
  let next=0;
  await Promise.all(Array.from({length:6},async()=>{while(next<urls.length){const p=urls[next++];try{const res=await fetch(base+p,{signal:AbortSignal.timeout(18000)});const html=await res.text();const old=[...html.matchAll(/(?:href|src)="https?:\/\/(?:www\.)?chanhdayngocthuytien\.vn[^"]*"/gi)].map(x=>x[0]);assert(res.status===200,'HTTP '+res.status);assert(!old.length,'legacy link '+old.slice(0,2));assert(html.includes('premium-header'),'no shared header');report.http.push({url:p,status:res.status,final:new URL(res.url).pathname});}catch(e){report.errors.push({url:p,error:e.message});}}}));
  const refs=new Set(data.records.flatMap(r=>[r.image,...r.gallery.map(x=>x.url),...r.extraImages,...[...r.html.matchAll(/src="([^"]+)"/g)].map(m=>m[1])]).filter(Boolean));
- for(const p of refs)try{assert(p.startsWith('/images/'),'nonlocal asset '+p);await fs.access('frontend/public'+p);report.assets.push(p);}catch(e){report.errors.push({asset:p,error:e.message});}
+ await verifyAssetAliases();
+ for(const p of refs)try{await fs.access(publicAssetPath(p));report.assets.push(p);}catch(e){report.errors.push({asset:p,error:e.message});}
  console.log('HTTP',report.http.length,'/',urls.length,'assets',report.assets.length,'errors',report.errors.length);
 }
 const engines={chrome:[chromium,{channel:'chrome'}],edge:[chromium,{channel:'msedge'}],firefox:[firefox,{}],webkit:[webkit,{}]};

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import assetAliases from "./asset-aliases.json";
 
 const nextConfig: NextConfig = {
   // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
@@ -8,6 +9,9 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [{source: '/blocks/header', destination: '/', permanent: true},{source: '/blocks/footer', destination: '/lien-he', permanent: true}]; },
+  // Preserve every previously published image URL when its bytes are identical
+  // to a canonical file. Rewrites avoid a redirect and keep next/image working.
+  async rewrites() { return assetAliases.map(({source,destination}) => ({source,destination})); },
   async headers() {
     return [
       {

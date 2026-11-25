@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import {spawnSync} from "node:child_process";
 import path from "node:path";
 import crypto from "node:crypto";
+import {publicAssetPath,verifyAssetAliases} from "./asset-resolver.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const current = path.join(root, "frontend/src/data/migrated-content.json");
@@ -35,7 +36,7 @@ const load = async file => {
   for(const match of all.matchAll(/\/images\/(?:migrated|nursery|articles|social)\/[a-zA-Z0-9_./-]+\.(?:webp|png|jpg|jpeg|avif)/g)){
     const uri=match[0];
     if(uri.includes("..")) throw Error("Invalid media traversal");
-    try{await fs.access(path.join(root,"frontend/public",uri));}catch{missing.add(uri);}
+    try{await fs.access(publicAssetPath(uri));}catch{missing.add(uri);}
   }
   if(missing.size)throw Error("Missing "+missing.size+" local assets: "+[...missing].slice(0,6).join(", "));
   return {data,raw,hash:sha(raw),keys:slugs};
@@ -60,6 +61,7 @@ const approved = hash => {
   if(!key || key!==hash)throw Error("Approval SHA-256 missing or mismatch; preview and pass --approve=<candidate_sha256>");
 };
 try {
+  await verifyAssetAliases();
   if(action==="export"){
     await fs.mkdir(releases,{recursive:true});
     const input=path.join(releases,"input.json");

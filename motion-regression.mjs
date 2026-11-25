@@ -98,7 +98,28 @@ if(suite==='chrome'){
  const low=await pageFor({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});const lp=low.page;
  try{
   await check('4x CPU / slow network / menu frame sampling',async()=>{const c=await low.context.newCDPSession(lp);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await c.send('Network.enable');await c.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:190000,uploadThroughput:75000});await lp.goto(base+'/',{waitUntil:'domcontentloaded'});await ready(lp);const r=await menuFrames(lp,true);report.frames.push({case:'CPU4x / slow network',...r});assert(r.finalExpanded==='true'&&r.finalHeight>80,'under CPU load not settled');const gaps=r.rows.slice(1).map((x,i)=>x.ms-r.rows[i].ms).sort((a,b)=>a-b);report.lowEnd={frames:r.rows.length,p95FrameGapMs:gaps[Math.floor(gaps.length*.95)],maxFrameGapMs:gaps.at(-1)};await lp.locator('.premium-menu-toggle').click();});
-  await check('offline catalog fallback and reload recovery',async()=>{await lp.route('**/api/products',r=>r.abort());await lp.reload({waitUntil:'domcontentloaded'});await lp.locator('.buy-button').first().click();await lp.locator('dialog[open]').waitFor();await lp.locator('dialog .modal-close').click();await lp.unroute('**/api/products');await lp.reload({waitUntil:'domcontentloaded'});await ready(lp);});
+  await check('offline catalog fallback and reload recovery',async()=>{
+   // This case checks offline degradation, not CPU throttling. Restore the
+   // previous 4x/slow-network fixture so it cannot race React hydration.
+   const c=await low.context.newCDPSession(lp);
+   await c.send('Emulation.setCPUThrottlingRate',{rate:1});
+   await c.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+   await c.detach();
+   await lp.route('**/api/products',r=>r.abort());
+   await lp.reload({waitUntil:'domcontentloaded'});
+   // The homepage may keep fetching background media, so networkidle is not
+   // a reliable hydration signal. Wait for React to own the button itself.
+   await lp.waitForFunction(()=>{
+    const button=document.querySelector('.buy-button');
+    return !!button&&Object.keys(button).some(k=>k.startsWith('__reactFiber$'));
+   },null,{timeout:12000});
+   await lp.locator('.buy-button').first().click();
+   await lp.locator('dialog[open]').waitFor();
+   await lp.locator('dialog .modal-close').click();
+   await lp.unroute('**/api/products');
+   await lp.reload({waitUntil:'domcontentloaded'});
+   await ready(lp);
+  });
  }finally{await low.context.close();}
 }
 // Regression: a hard reload of the homepage starts at the hero, without
