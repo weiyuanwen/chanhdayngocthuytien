@@ -7,6 +7,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Filament\Infolists\Components\TextEntry;
+use App\Models\Order;
 
 class OrderForm
 {
@@ -35,6 +37,9 @@ class OrderForm
                     'completed' => 'Hoàn tất',
                     'cancelled' => 'Đã hủy',
                 ])->required(),
+                TextEntry::make('order_lines')->label('Chi tiết giống đã đặt')->state(fn(Order $record): array =>
+                    $record->items->map(fn($item)=>$item->product_name.' — '.$item->quantity.' thùng × '.number_format($item->unit_price,0,',','.').' ₫')->all()
+                )->listWithLineBreaks()->columnSpanFull(),
                 TextInput::make('subtotal')
                     ->label('Tạm tính (₫)')->disabled(),
                 TextInput::make('payment_method')->label('Thanh toán')->disabled(),

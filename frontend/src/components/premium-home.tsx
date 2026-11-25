@@ -1,5 +1,6 @@
 "use client";
 
+import { estimateGarden,gardenPlanHref } from "@/lib/garden-plan";
 import { CartLink } from "@/components/cart-link";
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import Image from "next/image";
@@ -193,11 +194,11 @@ export function PlantCalculator({onConsult}:{onConsult:()=>void}) {
   const [row,setRow]=useState("3");
   const [plant,setPlant]=useState("3");
   const [reserve,setReserve]=useState("5");
-  const valid=[area,row,plant].every(x=>Number.isFinite(Number(x))&&Number(x)>0);
-  const estimate=valid?Math.ceil(Math.floor(Number(area)*(unit==="ha"?10000:1)/(Number(row)*Number(plant)))*(1+Number(reserve)/100)):0;
-  const result=Number.isSafeInteger(estimate)?estimate:0;
-  const canConsult=valid&&result>0;
-  return <section className="premium-calculator container" id="calculator"><div><p className="premium-kicker">LẬP KẾ HOẠCH VƯỜN</p><h2>Vườn bạn cần bao nhiêu cây?</h2><p>Tính số lượng dự kiến trước khi trao đổi với đội ngũ kỹ thuật. Khoảng cách trồng cần được xác nhận phù hợp từng vùng.</p></div><div className="premium-calc-form"><div className="premium-calc-grid"><label>Diện tích<input type="number" min=".01" value={area} onChange={e=>setArea(e.target.value)}/></label><label>Đơn vị<select value={unit} onChange={e=>setUnit(e.target.value)}><option value="ha">Hecta</option><option value="m2">m²</option></select></label><label>Khoảng cách hàng (m)<input type="number" min=".1" value={row} onChange={e=>setRow(e.target.value)}/></label><label>Khoảng cách cây (m)<input type="number" min=".1" value={plant} onChange={e=>setPlant(e.target.value)}/></label><label>Cây dự phòng<select value={reserve} onChange={e=>setReserve(e.target.value)}>{[0,5,10,15].map(n=><option key={n} value={n}>{n}%</option>)}</select></label></div><div className="premium-calc-result" aria-live="polite"><span>Số cây dự kiến</span><strong>{canConsult?result.toLocaleString("vi-VN"):"—"} cây</strong><small>Chưa trừ đường đi và phần diện tích không trồng.</small></div><button className="premium-primary" disabled={!canConsult} onClick={onConsult}>Tư vấn và nhận báo giá</button></div></section>;
+  const plan={area,unit,row,plant,reserve};
+  const estimate=estimateGarden(plan);
+  const result=estimate?.total??0;
+  const canConsult=!!estimate;
+  return <section className="premium-calculator container" id="calculator"><div><p className="premium-kicker">LẬP KẾ HOẠCH VƯỜN</p><h2>Vườn bạn cần bao nhiêu cây?</h2><p>Tính số lượng dự kiến trước khi trao đổi với đội ngũ kỹ thuật. Khoảng cách trồng cần được xác nhận phù hợp từng vùng.</p></div><div className="premium-calc-form"><div className="premium-calc-grid"><label>Diện tích<input type="number" min=".01" value={area} onChange={e=>setArea(e.target.value)}/></label><label>Đơn vị<select value={unit} onChange={e=>setUnit(e.target.value)}><option value="ha">Hecta</option><option value="m2">m²</option></select></label><label>Khoảng cách hàng (m)<input type="number" min=".1" value={row} onChange={e=>setRow(e.target.value)}/></label><label>Khoảng cách cây (m)<input type="number" min=".1" value={plant} onChange={e=>setPlant(e.target.value)}/></label><label>Cây dự phòng<select value={reserve} onChange={e=>setReserve(e.target.value)}>{[0,5,10,15].map(n=><option key={n} value={n}>{n}%</option>)}</select></label></div><div className="premium-calc-result" aria-live="polite"><span>Số cây dự kiến</span><strong>{canConsult?result.toLocaleString("vi-VN"):"—"} cây</strong>{estimate&&<small>{estimate.base.toLocaleString("vi-VN")} cây trồng + {estimate.reserve.toLocaleString("vi-VN")} cây dự phòng</small>}<small>Chưa trừ đường đi và phần diện tích không trồng.</small></div><div className="garden-plan-actions">{canConsult?<Link prefetch={false} className="premium-primary" href={gardenPlanHref(plan)}>Gửi kế hoạch để nhận tư vấn</Link>:<button className="premium-primary" disabled>Gửi kế hoạch để nhận tư vấn</button>}<button type="button" className="premium-link" onClick={onConsult}>Gọi tư vấn trực tiếp</button></div></div></section>;
 }
 
 export function CompanyMap({src}:{src:string}) {

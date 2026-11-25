@@ -1,6 +1,7 @@
 "use client";
 
-import { orderAttempt, sendOrder, type OrderAttempt } from "@/lib/order-request";
+import { orderAttempt, sendOrder, completeOrderAttempt, type OrderAttempt } from "@/lib/order-request";
+import { getPublicJson } from "@/lib/public-json";
 import { OrderAddress } from "@/components/order-address";
 import { FormEvent, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { TechnicalVideos } from "@/components/technical-videos";
@@ -13,10 +14,10 @@ import { ContactFloat } from "@/components/contact-float";
 type HomeArticle={slug:string;title:string;summary:string;image:string;date:string;category:string};
 
 const products = [
-  { name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/nursery/ntt-one.jpg", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
-  { name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/nursery/ntt-gold.jpg", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
-  { name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/nursery/dai-nong.jpg", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
-  { name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/nursery/summit.jpg", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
+  { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/nursery/ntt-one.jpg", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
+  { slug:"chanh-day-ntt-gold", name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/nursery/ntt-gold.jpg", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
+  { slug:"chanh-day-dai-nong-1", name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/nursery/dai-nong.jpg", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
+  { slug:"chanh-day-summit", name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/nursery/summit.jpg", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
 ];
 
 // Only substitute the original catalog's small thumbnails. Admin changes remain authoritative.
@@ -54,7 +55,7 @@ const gardeningVideos = [
   { id: "7qzlY5lnhho", title: "90% người mới trồng chanh dây đều mắc sai lầm này" },
 ] as const;
 
-type ApiProduct = { name: string; category: string; description: string | null; price: number; compare_price: number | null; image_url: string | null; tag: string | null };
+type ApiProduct = { slug: string; name: string; category: string; description: string | null; price: number; compare_price: number | null; image_url: string | null; tag: string | null };
 
 const formatMoney = new Intl.NumberFormat("vi-VN");
 const money = (value: number) => formatMoney.format(value) + " ₫";
@@ -84,6 +85,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
   const attemptRef = useRef<OrderAttempt|null>(null);
   const backdropDown = useRef(false);
   const [sent, setSent] = useState(false);
+  const [receipt,setReceipt]=useState<number|null>(null);
   const [quantity, setQuantity] = useState("1");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,9 +96,11 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),10000);
     let disposed=false;
-    fetch("/api/products",{signal:controller.signal}).then((response) => response.ok ? response.json() as Promise<ApiProduct[]> : Promise.reject()).then((rows) => {
+    getPublicJson("/api/products",10000,controller.signal).then(data => {
+      if(!Array.isArray(data))throw Error("Invalid catalog");
+      const rows=data as ApiProduct[];
       if(disposed)return;
-      const nextProducts=rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url || /^https?:\/\/(?:www\.)?chanhdayngocthuytien\.vn\//i.test(row.image_url??"") ? known?.image ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; });
+      const nextProducts=rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { slug:row.slug??known?.slug??fold(row.name).replace(/[^a-z0-9]+/g,"-"), name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url || /^https?:\/\/(?:www\.)?chanhdayngocthuytien\.vn\//i.test(row.image_url??"") ? known?.image ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; });
       startTransition(()=>{
         setVisibleProducts(current=>JSON.stringify(current)===JSON.stringify(nextProducts)?current:nextProducts);
       });
@@ -143,6 +147,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
     setOrderOpen(true);
     setQuantity("1");
     setSent(false);
+    setReceipt(null);
     setError("");
   }
 
@@ -159,10 +164,12 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
     }
     busyRef.current=true;
     setBusy(true); setError("");
-    const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), email: form.get("email"), address: [form.get("address"), form.get("address_area")].map(value => String(value ?? "").trim()).filter(Boolean).join(", "), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), unit_price: selected.price }] };
+    const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), email: form.get("email"), address: [form.get("address"), form.get("address_area")].map(value => String(value ?? "").trim()).filter(Boolean).join(", "), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), product_slug: selected.slug }] };
     try {
-      attemptRef.current=orderAttempt(attemptRef.current,payload);
-      await sendOrder(payload,attemptRef.current);
+      attemptRef.current=await orderAttempt(attemptRef.current,payload);
+      const orderNumber=await sendOrder(payload,attemptRef.current);
+      setReceipt(orderNumber);
+      completeOrderAttempt(attemptRef.current);
       attemptRef.current=null;
       setSent(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Có lỗi kết nối. Vui lòng gọi 0987 35 81 81."); }
@@ -181,7 +188,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
         <div className="premium-product-tools"><label><span className="sr-only">Tìm tên giống</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm tên giống"/></label><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
           <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={65} sizes={productImageSizes(product.image)}/></div>
-          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3><Link prefetch={false} href={"/giong-chanh-day-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")}>{product.name}</Link></h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><Link prefetch={false} className="premium-link product-detail-link" href={"/giong-chanh-day-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")}>Xem chi tiết giống</Link><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
+          <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3><Link prefetch={false} href={"/giong-"+product.slug}>{product.name}</Link></h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><Link prefetch={false} className="premium-link product-detail-link" href={"/giong-"+product.slug}>Xem chi tiết giống</Link><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
         </article>)}</div>
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
         <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
@@ -202,6 +209,6 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
     <StableFooter />
 
     <StableContact />
-    <dialog ref={dialogRef} className="order-modal premium-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();closeOrder();}} onPointerDown={e=>{backdropDown.current=e.target===e.currentTarget;}} onClick={e=>{if(backdropDown.current&&e.target===e.currentTarget)closeOrder();backdropDown.current=false;}}><div className="premium-dialog-content" key={orderSession}>{selected&&<><button ref={modalCloseRef} type="button" disabled={busy} className="modal-close" onClick={closeOrder} aria-label="Đóng"><X size={23}/></button>{sent ? <div className="success-state"><span className="success-icon"><Check size={24}/></span><div className="section-kicker">ĐÃ GỬI YÊU CẦU</div><h2 id="order-title" tabIndex={-1}>Cảm ơn bạn đã<br/><em>tin tưởng Ngọc Thủy Tiên.</em></h2><p>Đội ngũ chăm sóc khách hàng sẽ liên hệ để xác nhận sản phẩm, số lượng và phí vận chuyển trước khi gửi hàng COD.</p><button type="button" className="button button-primary" onClick={closeOrder}>Hoàn tất</button></div> : <><div className="section-kicker">CHÚNG TÔI SẼ GỌI XÁC NHẬN</div><h2 id="order-title" className="order-form-title">Nhập thông tin đặt hàng</h2><div className="selected-product"><div className="selected-thumb" style={{ backgroundImage: `url("${selected.image}")` }}/><div><small>SẢN PHẨM BẠN CHỌN</small><strong>{selected.name}</strong><span>{money(selected.price)} / thùng</span></div></div><form onSubmit={submitOrder}><label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name"/></label><div className="form-row"><label>Số điện thoại (bắt buộc)<input name="phone" required type="tel" minLength={9} maxLength={18} placeholder="09xx xxx xxx" autoComplete="tel"/></label><label>Số thùng<input name="quantity" inputMode="numeric" type="number" min="1" max="999" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label></div><label>Email <span className="optional">(không bắt buộc)</span><input name="email" type="email" maxLength={254} placeholder="Địa chỉ thư điện tử" autoComplete="email"/></label><OrderAddress/>{error && <p className="form-error" role="alert">{error}</p>}<div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity)>=1&&Number(quantity)<=999&&Number.isInteger(Number(quantity))?money(selected.price*Number(quantity)):"—"}</strong></div><button className="button button-primary submit-button" disabled={busy} aria-busy={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu"}</button></form></>}</>}</div></dialog>
+    <dialog ref={dialogRef} className="order-modal premium-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();closeOrder();}} onPointerDown={e=>{backdropDown.current=e.target===e.currentTarget;}} onClick={e=>{if(backdropDown.current&&e.target===e.currentTarget)closeOrder();backdropDown.current=false;}}><div className="premium-dialog-content" key={orderSession}>{selected&&<><button ref={modalCloseRef} type="button" disabled={busy} className="modal-close" onClick={closeOrder} aria-label="Đóng"><X size={23}/></button>{sent ? <div className="success-state"><span className="success-icon"><Check size={24}/></span><div className="section-kicker">ĐÃ GỬI YÊU CẦU {receipt&&" #"+receipt}</div><h2 id="order-title" tabIndex={-1}>Cảm ơn bạn đã<br/><em>tin tưởng Ngọc Thủy Tiên.</em></h2><p>Đội ngũ chăm sóc khách hàng sẽ liên hệ để xác nhận sản phẩm, số lượng và phí vận chuyển trước khi gửi hàng COD.</p><button type="button" className="button button-primary" onClick={closeOrder}>Hoàn tất</button></div> : <><div className="section-kicker">CHÚNG TÔI SẼ GỌI XÁC NHẬN</div><h2 id="order-title" className="order-form-title">Nhập thông tin đặt hàng</h2><div className="selected-product"><div className="selected-thumb" style={{ backgroundImage: `url("${selected.image}")` }}/><div><small>SẢN PHẨM BẠN CHỌN</small><strong>{selected.name}</strong><span>{money(selected.price)} / thùng</span></div></div><form onSubmit={submitOrder}><label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name"/></label><div className="form-row"><label>Số điện thoại (bắt buộc)<input name="phone" required type="tel" minLength={9} maxLength={18} placeholder="09xx xxx xxx" autoComplete="tel"/></label><label>Số thùng<input name="quantity" inputMode="numeric" type="number" min="1" max="999" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label></div><label>Email <span className="optional">(không bắt buộc)</span><input name="email" type="email" maxLength={254} placeholder="Địa chỉ thư điện tử" autoComplete="email"/></label><OrderAddress/>{error && <p className="form-error" role="alert">{error}</p>}<div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity)>=1&&Number(quantity)<=999&&Number.isInteger(Number(quantity))?money(selected.price*Number(quantity)):"—"}</strong></div><button className="button button-primary submit-button" disabled={busy} aria-busy={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu"}</button></form></>}</>}</div></dialog>
   </div>;
 }

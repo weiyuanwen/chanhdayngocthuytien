@@ -1,5 +1,6 @@
 "use client";
 
+import { getPublicJson } from "@/lib/public-json";
 import { useCallback, useEffect, useState } from "react";
 
 type Place = { code: string; label: string };
@@ -15,10 +16,9 @@ function PlaceSelect({ label, query, onSelect, onError }: {
   useEffect(() => {
     const controller = new AbortController();
     const timer=setTimeout(()=>{controller.abort();onError();},8000);
-    fetch("/api/address" + query, { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error();
-        const rows: Place[] = await response.json();
+    getPublicJson("/api/address" + query, 7000, controller.signal)
+      .then(data => {
+        const rows=data as Place[];
         if (!Array.isArray(rows) || !rows.length || !rows.every(p=>typeof p.code==="string"&&typeof p.label==="string")) throw new Error();
         setPlaces(rows);
       })
@@ -59,9 +59,9 @@ export function OrderAddress() {
       }}/>}
       {district && <PlaceSelect key={district.code} label="Xã/phường" query={`?district=${district.code}`} onError={showManualEntry} onSelect={setWard}/>}
     </>}
-    {!failed && <button type="button" className="premium-link" onClick={() => {
-      setManual(!manual); setProvince(undefined); setDistrict(undefined); setWard(undefined);
-    }}>{manual ? "Chọn theo danh sách" : "Nhập địa chỉ đầy đủ"}</button>}
+    <button type="button" className="premium-link" onClick={() => {
+      setManual(!(manual||failed)); setFailed(false); setProvince(undefined); setDistrict(undefined); setWard(undefined);
+    }}>{manual||failed ? "Chọn theo danh sách" : "Nhập địa chỉ đầy đủ"}</button>
     {(manual || failed || ward) && <label>{manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
       <input name="address" required maxLength={800} autoComplete="street-address"/>
     </label>}

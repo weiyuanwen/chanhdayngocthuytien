@@ -1,9 +1,32 @@
-// Reuse an opaque request id for retries of the same payload in the current form.
-// Do not persist customer contact information to browser storage.
+// Session-scoped opaque retry keys survive reloads. Never persist raw customer data.
 export type OrderAttempt={fingerprint:string;id:string};
-export function orderAttempt(previous:OrderAttempt|null,payload:object):OrderAttempt {
+const storageKey="ntt-order-attempts-v2";
+const ttl=24*60*60*1000;
+type Stored={salt:string;entries:{digest:string;id:string;expires:number}[]};
+function readStored():Stored{
+  try{
+    const v=JSON.parse(sessionStorage.getItem(storageKey)||"null") as Stored|null;
+    if(v&&typeof v.salt==="string"&&Array.isArray(v.entries))return {...v,entries:v.entries.filter(e=>e&&typeof e.digest==="string"&&typeof e.id==="string"&&e.expires>Date.now()).slice(-8)};
+  }catch{}
+  return {salt:crypto.randomUUID(),entries:[]};
+}
+function saveStored(v:Stored){try{sessionStorage.setItem(storageKey,JSON.stringify(v));}catch{}}
+export async function orderAttempt(previous:OrderAttempt|null,payload:object):Promise<OrderAttempt> {
   const fingerprint=JSON.stringify(payload);
-  return previous?.fingerprint===fingerprint?previous:{fingerprint,id:crypto.randomUUID()};
+  if(previous?.fingerprint===fingerprint)return previous;
+  const stored=readStored();
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(stored.salt+":"+fingerprint))),b=>b.toString(16).padStart(2,"0")).join("");
+  const existing=stored.entries.find(e=>e.digest===digest);
+  if(existing)return {fingerprint,id:existing.id};
+  const id=crypto.randomUUID();
+  stored.entries=[...stored.entries,{digest,id,expires:Date.now()+ttl}].slice(-8);
+  saveStored(stored);
+  return {fingerprint,id};
+}
+export function completeOrderAttempt(attempt:OrderAttempt){
+  const stored=readStored();
+  stored.entries=stored.entries.filter(e=>e.id!==attempt.id);
+  saveStored(stored);
 }
 export async function sendOrder(payload:object,attempt:OrderAttempt) {
   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...payload,request_id:attempt.id}),signal:AbortSignal.timeout(15000)});
