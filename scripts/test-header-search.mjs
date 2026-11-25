@@ -3,12 +3,19 @@ import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import path from "node:path";
+import {mkdir} from "node:fs/promises";
 import {createRequire} from "node:module";
 const requirePlaywright=createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json",import.meta.url));
 const {chromium}=requirePlaywright("playwright");
 
 const base="http://127.0.0.1:19797";
-const processServer=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19797"],{cwd:path.resolve("frontend"),stdio:"ignore"});
+// On Linux GitHub Actions node binary can be resolved through the PATH after setup-node.
+// Spawn via the portable executable name; avoid embedding hostedtoolcache paths.
+const frontendPath=path.resolve(import.meta.dirname,"../frontend");
+const screenshotDir=path.resolve(import.meta.dirname,"../.qa");
+await mkdir(screenshotDir,{recursive:true});
+const processServer=spawn(process.platform==="win32"?"node.exe":"node",["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19797"],{cwd:frontendPath,stdio:"ignore"});
+processServer.on("error",error=>{console.error("Next server spawn failed:",error);});
 let browser;
 try {
   let ready=false;
