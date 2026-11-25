@@ -1,10 +1,14 @@
 "use client";
 
 import { CartLink } from "@/components/cart-link";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X, Phone, Search, MapPin, Calculator, Headphones } from "lucide-react";
+
+// Keep the heavier search UI outside the initial header hydration bundle.
+const HeaderSearch = dynamic(()=>import("@/components/header-search").then(module=>module.HeaderSearch), {ssr:false, loading:()=> <p className="premium-search-loading" role="status">Đang mở tìm kiếm…</p>});
 
 const groups = [
   { label: "Cây giống", links: [["NTT ONE", "/giong-chanh-day-ntt-one"], ["NTT GOLD", "/giong-chanh-day-ntt-gold"], ["Đài Nông 1", "/giong-chanh-day-dai-nong-1"], ["SUMMIT", "/giong-chanh-day-summit"]], extra: [["Tất cả cây giống", "/cua-hang"], ["Thông tin 4 dòng giống", "/landing-page-4-loai-giong"], ["Giỏ hàng", "/gio-hang"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
@@ -19,11 +23,15 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const [mobile, setMobile] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<number | null>(null);
   const [discoveryReady, setDiscoveryReady] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const expanded = mobile || active !== null;
-  const desktopOpen = active !== null && !mobile;
+  const expanded = mobile || active !== null || searchOpen;
+  const desktopOpen = active !== null && !mobile && !searchOpen;
 
   function cancelHover() {
     if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
@@ -31,11 +39,11 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   }
   function close(restore = false) {
     cancelHover();
-    setActive(null); setMobile(false);
-    if (restore) trigger.current?.focus({preventScroll:true});
+    setActive(null); setMobile(false); setSearchOpen(false);
+    if (restore) (searchOpen ? searchTrigger.current : trigger.current)?.focus({preventScroll:true});
   }
   function selectDesktop(index: number) {
-    cancelHover(); setLastDesktop(index); setActive(index);
+    cancelHover(); setSearchOpen(false); setMobile(false); setLastDesktop(index); setActive(index);
   }
   function route(href: string) {
     return !home && href.startsWith("#") ? "/" + href : href;
@@ -61,38 +69,41 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   }
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1200px)");
-    const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); setMobileGroup(null); };
+    const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); setMobileGroup(null); setSearchOpen(false); };
     mq.addEventListener("change", reset);
     return () => { mq.removeEventListener("change", reset); if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); };
   }, []);
   useLayoutEffect(() => {
-    if (!mobile || !header.current) return;
+    if (!(mobile || (searchOpen && window.matchMedia("(max-width: 1200px)").matches)) || !header.current) return;
     const element=header.current;
     const siblings=Array.from(element.parentElement?.children??[]).filter((node):node is HTMLElement=>node instanceof HTMLElement&&node!==element&&!node.classList.contains("premium-nav-shade"));
     const previous=siblings.map(node=>[node,node.inert] as const);
     for(const node of siblings)node.inert=true;
-    trigger.current?.focus({preventScroll:true});
+    if (mobile) trigger.current?.focus({preventScroll:true});
     return()=>{for(const [node,inert] of previous)node.inert=inert;};
-  }, [mobile]);
+  }, [mobile,searchOpen]);
+  useEffect(() => {
+    if (searchOpen) requestAnimationFrame(()=>searchInput.current?.focus({preventScroll:true}));
+  }, [searchOpen]);
   useEffect(() => {
     if (!expanded) return;
     function key(e: KeyboardEvent) {
-      if(mobile&&e.key==="Tab"&&header.current){
+      if((mobile||searchOpen)&&e.key==="Tab"&&header.current){
         const items=Array.from(header.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")).filter(node=>!node.closest("[inert]")&&node.getClientRects().length>0&&getComputedStyle(node).visibility==="visible");
         const first=items[0],last=items.at(-1);
         if(first&&last&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();return;}
       }
       if (e.key === "Escape") {
-        e.preventDefault(); setActive(null); setMobile(false); trigger.current?.focus({preventScroll:true});
+        e.preventDefault(); setActive(null); setMobile(false); setSearchOpen(false); (searchOpen?searchTrigger.current:trigger.current)?.focus({preventScroll:true});
       }
     }
     function outside(e: PointerEvent) {
       if (!header.current?.contains(e.target as Node)) {
-        setActive(null); setMobile(false);
+        setActive(null); setMobile(false); setSearchOpen(false);
       }
     }
     function focus(e: FocusEvent) {
-      if (!header.current?.contains(e.target as Node)) { setActive(null); setMobile(false); }
+      if (!header.current?.contains(e.target as Node)) { setActive(null); setMobile(false); setSearchOpen(false); }
     }
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", outside);
@@ -102,11 +113,11 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", focus);
     };
-  }, [expanded,mobile]);
+  }, [expanded,mobile,searchOpen]);
   const group=groups[lastDesktop];
   return <>
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
-    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")} onPointerLeave={cancelHover}>
+    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerLeave={cancelHover}>
       <div className="container premium-nav">
         <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
@@ -114,15 +125,16 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
           <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
-          <Link prefetch={false} className="premium-icon" href="/cua-hang" aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"/cua-hang")}><Search size={21}/></Link>
+          <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onClick={()=>{cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}>{searchOpen?<X size={21}/>:<Search size={21}/>}</button>
           <CartLink onNavigate={()=>close()}/>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
-          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
+          <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setSearchOpen(false);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
       </div>
       <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
         <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
       </div></div>
+      <div id="premium-search-panel" role="region" aria-label="Tìm kiếm toàn website" className={"premium-mega premium-search-panel" + (searchOpen ? " is-expanded" : "")} inert={!searchOpen}><div className="premium-mega-clip">{searchReady&&<HeaderSearch open={searchOpen} inputRef={searchInput} onClose={()=>close(true)} onNavigate={()=>close()}/>}</div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
         {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
         <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
