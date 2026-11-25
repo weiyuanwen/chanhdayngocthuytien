@@ -78,7 +78,7 @@ try {
         const text=page.getByRole("searchbox",{name:"Tìm cây giống, bài viết và kỹ thuật"});
         await text.fill("NTT ONE");
         await page.locator(".premium-search-result").first().waitFor();
-        await page.screenshot({path:path.resolve(".qa","search-panel-"+width+".png"),animations:"disabled"});
+        await page.screenshot({path:path.join(screenshotDir,"search-panel-"+width+".png"),animations:"disabled"});
         await text.press("Enter");
         await page.waitForURL(/\/giong-chanh-day-ntt-one/,{timeout:10000});
       }
