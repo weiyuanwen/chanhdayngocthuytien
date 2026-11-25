@@ -33,6 +33,10 @@ jobs:
         run: docker compose -f compose.gateway-qa.yaml build api_a
       - name: Install isolated QA PHP vendor dependencies
         run: docker compose -f compose.gateway-qa.yaml run --rm api_a composer install --no-scripts --no-interaction --prefer-dist --no-progress
+      - name: Initialize isolated SQLite schema for QA API replicas
+        run: |
+          docker compose -f compose.gateway-qa.yaml run --rm api_a php -r 'touch("/app/storage/app/private/gateway-qa.sqlite");'
+          docker compose -f compose.gateway-qa.yaml run --rm api_a php artisan migrate --force
       - name: Run Nginx, two Laravel replicas and isolated Redis
         run: docker compose -f compose.gateway-qa.yaml up -d --wait
       - name: Allow PHP services to boot (do not hide startup failures)

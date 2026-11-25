@@ -24,6 +24,8 @@
 /storage/*.key
 /storage/pail
 /vendor
+/storage/app/private/gateway-qa.sqlite
+/storage/app/private/gateway-qa.sqlite-*
 _ide_helper.php
 Homestead.json
 Homestead.yaml
