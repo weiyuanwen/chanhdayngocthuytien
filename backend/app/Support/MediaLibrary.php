@@ -22,22 +22,27 @@ final class MediaLibrary
         }
         $digest = hash_file('sha256', $file->getRealPath());
         $existing = MediaAsset::query()->where('sha256', $digest)->first();
+        $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
+        $disk = Storage::disk('public');
+        if (! $disk->exists($path)) {
+            $stream = fopen($file->getRealPath(), 'rb');
+            try {
+                if (! $disk->put($path, $stream)) {
+                    throw new \RuntimeException('Không thể lưu ảnh đã kiểm tra.');
+                }
+            } finally {
+                fclose($stream);
+            }
+        }
+        if (hash_file('sha256', $disk->path($path)) !== $digest) {
+            throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
+        }
         if ($existing) {
             if ($existing->archived_at) {
                 $existing->update(['archived_at' => null]);
             }
 
             return $existing;
-        }
-
-        $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
-        if (! Storage::disk('public')->exists($path)) {
-            $stream = fopen($file->getRealPath(), 'rb');
-            try {
-                Storage::disk('public')->put($path, $stream);
-            } finally {
-                fclose($stream);
-            }
         }
 
         return MediaAsset::firstOrCreate(['sha256' => $digest], [
@@ -66,14 +71,6 @@ final class MediaLibrary
         $digest = hash_file('sha256', $fullPath);
         $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
         $existing = MediaAsset::query()->where('sha256', $digest)->first();
-        if ($existing) {
-            $disk->delete($source);
-            if ($existing->archived_at) {
-                $existing->update(['archived_at' => null]);
-            }
-
-            return $existing;
-        }
         if (! $disk->exists($path)) {
             $disk->makeDirectory(dirname($path));
             if (! $disk->move($source, $path)) {
@@ -81,6 +78,16 @@ final class MediaLibrary
             }
         } else {
             $disk->delete($source);
+        }
+        if (hash_file('sha256', $disk->path($path)) !== $digest) {
+            throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
+        }
+        if ($existing) {
+            if ($existing->archived_at) {
+                $existing->update(['archived_at' => null]);
+            }
+
+            return $existing;
         }
 
         return MediaAsset::firstOrCreate(['sha256' => $digest], [

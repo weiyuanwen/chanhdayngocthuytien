@@ -93,6 +93,27 @@ class AdminMediaLibraryTest extends TestCase
         }
     }
 
+    public function test_duplicate_upload_restores_missing_file_and_rejects_corruption(): void
+    {
+        Storage::fake('public');
+        $asset = MediaLibrary::register($this->validImage());
+        $disk = Storage::disk('public');
+        $disk->delete($asset->path);
+        $this->assertSame($asset->id, MediaLibrary::register($this->validImage())->id);
+        $disk->assertExists($asset->path);
+
+        $bytes = $disk->get($asset->path);
+        $disk->delete($asset->path);
+        $disk->put('editorial/incoming/fruit.png', $bytes);
+        $this->assertSame($asset->id, MediaLibrary::registerStored('editorial/incoming/fruit.png')->id);
+        $disk->assertExists($asset->path);
+        $this->assertSame($asset->sha256, hash_file('sha256', $disk->path($asset->path)));
+
+        $disk->put($asset->path, 'corrupt bytes');
+        $this->expectException(\RuntimeException::class);
+        MediaLibrary::register($this->validImage());
+    }
+
     public function test_svg_and_invalid_files_are_rejected(): void
     {
         Storage::fake('public');
