@@ -12,9 +12,11 @@ const dir=path.join(root,".qa/admin-ux");
 await fs.mkdir(dir,{recursive:true});
 let failures=0;
 for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
+  if(process.env.ADMIN_QA_BROWSER && name!==process.env.ADMIN_QA_BROWSER)continue;
   const browser=await driver.launch(name==="chromium"?{headless:true,channel:"chrome"}:{headless:true});
   try{
     for(const width of [390,768,1440]){
+      if(process.env.ADMIN_QA_WIDTH && width!==Number(process.env.ADMIN_QA_WIDTH))continue;
       const ctx=await browser.newContext({viewport:{width,height:860}});
       const page=await ctx.newPage();
       const errors=[];
@@ -50,7 +52,7 @@ for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
           const violations=a11y.violations.filter(x=>["critical","serious"].includes(x.impact));
           const pass=response.status()===200 && new URL(page.url()).pathname===route && !overflow && !errors.length && !violations.length;
           await page.screenshot({path:path.join(dir,name+"-"+width+"-"+route.replaceAll("/","-")+".png"),fullPage:true});
-          console.log(JSON.stringify({name,width,route,status:response.status(),pass,overflow,errors,serious:violations.map(x=>({id:x.id,nodes:x.nodes.length}))}));
+          console.log(JSON.stringify({name,width,route,status:response.status(),pass,overflow,errors,serious:violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary}))}))}));
           if(!pass)failures++;
         }
       }
