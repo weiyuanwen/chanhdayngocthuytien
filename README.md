@@ -4,7 +4,7 @@ Monorepo giới thiệu nhà vườn và cây giống chanh dây, nhận yêu c�
 
 ## Cấu trúc
 
-- `frontend/` — Next.js, TypeScript, CSS thiết kế riêng (các gói Tailwind vẫn có trong tooling nhưng storefront không sử dụng utility classes)
+- `frontend/` — Next.js, TypeScript, CSS thiết kế riêng (không cần Tailwind utility compiler; build production dùng Webpack đã kiểm thử Lighthouse)
 - `backend/` — Laravel API, Filament Admin, MySQL
 
 ## Chạy local

@@ -412,3 +412,29 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
 .premium-journey-video .premium-journey-media video[data-ready="true"] {
   opacity: 1;
 }
+
+/* Mobile readability: upgrade functional labels from legacy 9-11px while
+   preserving larger headings and existing touch/scroll behaviors. */
+@media (max-width: 767px) {
+  .premium-home .premium-brand strong { font-size: 12px; }
+  .premium-home .premium-brand small { font-size: 10px; }
+  .premium-home .premium-kicker,
+  .premium-home .premium-hero-note,
+  .premium-home .premium-photo-label,
+  .premium-home .premium-video-link,
+  .premium-home .premium-proof-grid :is(span, a),
+  .premium-home .premium-product-tag,
+  .premium-home .old-price,
+  .premium-home .price-row small,
+  .premium-home .store-kicker,
+  .premium-home .store-search span,
+  .premium-home .store-product-card small,
+  .premium-home .footer-company,
+  .premium-home .footer-tax,
+  .premium-home .footer-main h3,
+  .premium-home .footer-bottom,
+  .premium-home .footer-bottom :is(span, a),
+  .premium-home .footer-main a {
+    font-size: 12px;
+  }
+}

@@ -8,7 +8,7 @@ import { TechnicalVideos } from "@/components/technical-videos";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Check } from "lucide-react";
-import { PremiumHero, NurseryJourney, PlantCalculator } from "@/components/premium-home";
+import { PlantCalculator } from "@/components/premium-home";
 import { PremiumHeader } from "@/components/premium-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactFloat } from "@/components/contact-float";
@@ -60,8 +60,6 @@ type ApiProduct = { slug: string; name: string; category: string; description: s
 
 const formatMoney = new Intl.NumberFormat("vi-VN");
 const money = (value: number) => formatMoney.format(value) + " ₫";
-const StableHero = memo(PremiumHero);
-const StableJourney = memo(NurseryJourney);
 const StableVideos = memo(TechnicalVideos);
 const StableFooter = memo(SiteFooter);
 const StableContact = memo(ContactFloat);
@@ -74,7 +72,7 @@ const productImageSizes = (image: string) => {
 };
 const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g,"d");
 
-export default function Home({articles}:{articles:HomeArticle[]}) {
+export default function Home({articles,hero,journey}:{articles:HomeArticle[];hero:React.ReactNode;journey:React.ReactNode}) {
   const [visibleProducts, setVisibleProducts] = useState(products);
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<string[]>([]);
@@ -180,7 +178,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
   return <div className="premium-home">
     <PremiumHeader onCatalogNavigate={href=>{setQuery("");if(href==="#compare")setCompare(seedlingProducts.map(p=>p.name));}}/>
     <main>
-    <StableHero />
+    {hero}
 
     <section className="products section-pad" id="products">
       <div className="container">
@@ -198,7 +196,7 @@ export default function Home({articles}:{articles:HomeArticle[]}) {
       </div>
     </section>
 
-    <StableJourney />
+    {journey}
     <StableCalculator onConsult={callConsultant}/>
     <section className="premium-assurance container"><div><p className="premium-kicker">AN TÂM ĐẦU TƯ</p><h2>Đồng hành cả sau khi xuống giống.</h2></div><div><h3>Hỗ trợ kỹ thuật</h3><p>Trao đổi điều kiện đất, nguồn nước và cách chăm sóc với đội ngũ kỹ thuật.</p><a className="premium-link" href="tel:0966926778">0966 92 6778</a></div><div><h3>Chính sách giao nhận</h3><p>Kiểm tra cây khi nhận và thông báo hư hại trong vòng 24 giờ theo điều kiện công bố.</p><Link prefetch={false} className="premium-link" href="/chinh-sach-doi-tra-hang">Xem điều kiện đổi trả</Link></div></section>
 
