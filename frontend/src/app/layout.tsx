@@ -8,7 +8,7 @@ import "./contact.css";
 import "./storefront.css";
 import { Be_Vietnam_Pro } from "next/font/google";
 
-const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "600", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
+const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f7f1" };
 

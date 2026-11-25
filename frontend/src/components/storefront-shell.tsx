@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PremiumHeader } from "./premium-home";
+import { PremiumHeader } from "./premium-header";
 import { SiteFooter } from "./site-footer";
 import { ContactFloat } from "./contact-float";
 export function StorefrontShell({children}:{children:React.ReactNode}){return <div className="premium-home storefront-page"><PremiumHeader home={false}/><main id="article-content" tabIndex={-1}>{children}</main><SiteFooter/><ContactFloat/></div>;}
