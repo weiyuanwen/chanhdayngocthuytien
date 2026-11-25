@@ -358,12 +358,14 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
   }
 
   .premium-header .premium-brand img {
-    width: 62px;
-    height: 62px;
+    width: 102px;
+    height: 102px;
     position: absolute;
     inset-inline-start: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
+    /* Center the N within the original artwork and hide its wordmark. */
+    clip-path: inset(16% 30% 36% 30%);
+    transform: translate(-48.7%, -40.2%);
   }
 
   .premium-header .premium-brand span {
