@@ -44,6 +44,7 @@ jobs:
           npx playwright install --with-deps chromium
           node ../scripts/test-header-search.mjs
           node ../scripts/test-header-consistency.mjs
+          node ../scripts/test-skeleton-navigation.mjs
 
   backend:
     name: Laravel tests

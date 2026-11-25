@@ -34,7 +34,7 @@ try {
       await page.goto(base+pathname,{waitUntil:"domcontentloaded"});
       // Next streams part of its page tree. Wait until the layout stabilizes
       // before measuring scroll; test Search, not a late image/content shift.
-      await page.locator("main").waitFor();
+      await page.locator("main:not(.page-skeleton-main)").first().waitFor();
       await page.evaluate(async()=>{await document.fonts.ready;});
       await page.evaluate(()=>window.scrollTo(0, Math.min(900,document.body.scrollHeight-innerHeight)));
       await page.waitForTimeout(150);

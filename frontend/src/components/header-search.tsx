@@ -46,12 +46,13 @@ export function HeaderSearch({open,onClose,onNavigate,inputRef}:Props){
       <button type="button" className="premium-search-close" onClick={onClose} aria-label="Đóng bảng tìm kiếm"><X size={22}/></button>
     </div>
     <div className="premium-search-field"><Search size={22} aria-hidden="true"/>
-      <input ref={inputRef} type="search" value={query} aria-label="Tìm cây giống, bài viết và kỹ thuật" autoComplete="off" placeholder="Tên giống, kỹ thuật trồng, chăm sóc…" onChange={event=>setQuery(event.target.value)} aria-controls="premium-search-results" onKeyDown={event=>{if(event.key==="Enter"&&ranked[0]){event.preventDefault();onNavigate();router.push(ranked[0].href);}}}/>
+      <input ref={inputRef} type="search" value={query} aria-label="Tìm cây giống, bài viết và kỹ thuật" autoComplete="off" placeholder="Tên giống, kỹ thuật trồng, chăm sóc…" onChange={event=>setQuery(event.target.value)} aria-controls="premium-search-results" onKeyDown={event=>{if(event.key==="Enter"&&ranked[0]){event.preventDefault();window.dispatchEvent(new CustomEvent("storefront:navigation-start",{detail:{href:ranked[0].href}}));onNavigate();router.push(ranked[0].href);}}}/>
       {query&&<button type="button" onClick={()=>choose("")} aria-label="Xóa từ khóa"><X size={18}/></button>}
     </div>
     {!query&&<div className="premium-search-suggestions"><p><Lightbulb size={15} aria-hidden="true"/> Gợi ý từ nhà vườn</p><div>{suggestions.map(item=><button type="button" key={item} onClick={()=>choose(item)}>{item}</button>)}</div></div>}
     <div className="premium-search-results" id="premium-search-results">
       <div className="premium-search-result-heading"><strong>{query?"Kết quả tìm kiếm":"Khám phá nổi bật"}</strong><span role="status" aria-live="polite">{results===null?(error?"Không khả dụng":"Đang tải…"):`${ranked.length} kết quả`}</span></div>
+      {!error&&results===null&&<div className="premium-search-loading-rows" aria-hidden="true">{Array.from({length:4},(_,index)=><span className="page-skeleton-shape" key={index} style={{animationDelay:index*75+"ms"}}/>)}</div>}
       {error&&<p role="status" className="premium-search-empty">Không tải được kết quả. <button type="button" className="premium-link" onClick={()=>setError(false)}>Thử lại</button> hoặc xem <Link href="/cua-hang" onClick={onNavigate}>danh mục cây giống</Link> và <Link href="/kien-thuc" onClick={onNavigate}>bài viết</Link>.</p>}
       {results!==null&&ranked.length===0&&<p className="premium-search-empty">Chưa tìm thấy nội dung phù hợp. Hãy thử tên giống hoặc từ khóa khác.</p>}
       {ranked.length>0&&<ul className="premium-search-list">{ranked.map(item=><li key={item.href}><Link prefetch={false} href={item.href} onClick={onNavigate} className="premium-search-result">
