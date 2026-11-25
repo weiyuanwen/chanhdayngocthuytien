@@ -21,7 +21,7 @@ function backendOrigin(): URL | null {
 
 async function proxy(request: Request, context: Context, method: "GET" | "POST") {
   const { resource } = await context.params;
-  if ((method === "GET" && resource !== "products") || (method === "POST" && resource !== "orders")) {
+  if ((method === "GET" && resource !== "products") || (method === "POST" && !["orders","consultations"].includes(resource))) {
     return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
   const origin = backendOrigin();

@@ -17,10 +17,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            ['name' => 'Chanh dây NTT One', 'slug' => 'chanh-day-ntt-one', 'category' => 'seedlings', 'description' => 'Giống chanh dây NTT One từ nhà vườn Ngọc Thủy Tiên.', 'price' => 2250000, 'compare_price' => 2700000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/giong-chanh-day-NTT-ONE-300x300.jpg', 'tag' => 'Được nhà vườn tin chọn'],
-            ['name' => 'Chanh dây NTT Gold', 'slug' => 'chanh-day-ntt-gold', 'category' => 'seedlings', 'description' => 'Giống chanh dây NTT Gold.', 'price' => 2600000, 'compare_price' => 3000000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-ntt-gold-ngoc-thuy-tien-300x300.jpg', 'tag' => 'Giống vàng'],
-            ['name' => 'Chanh dây Đài Nông 1', 'slug' => 'chanh-day-dai-nong-1', 'category' => 'seedlings', 'description' => 'Giống chanh dây Đài Nông 1.', 'price' => 2000000, 'compare_price' => 2300000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-dai-nong-1-ngoc-thuy-tien-300x300.jpg', 'tag' => 'Sinh trưởng khỏe'],
-            ['name' => 'Chanh dây SUMMIT', 'slug' => 'chanh-day-summit', 'category' => 'seedlings', 'description' => 'Giống chanh dây SUMMIT.', 'price' => 2200000, 'compare_price' => 2400000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-summit-ngoc-thuy-tien-300x300.jpg', 'tag' => 'Chất lượng cao'],
+            ['name' => 'Chanh dây NTT One', 'slug' => 'chanh-day-ntt-one', 'category' => 'seedlings', 'description' => 'Giống chanh dây NTT One từ nhà vườn Ngọc Thủy Tiên.', 'price' => 2250000, 'compare_price' => 2700000, 'image_url' => '/images/nursery/ntt-one.jpg', 'tag' => 'Được nhà vườn tin chọn'],
+            ['name' => 'Chanh dây NTT Gold', 'slug' => 'chanh-day-ntt-gold', 'category' => 'seedlings', 'description' => 'Giống chanh dây NTT Gold.', 'price' => 2600000, 'compare_price' => 3000000, 'image_url' => '/images/nursery/ntt-gold.jpg', 'tag' => 'Giống vàng'],
+            ['name' => 'Chanh dây Đài Nông 1', 'slug' => 'chanh-day-dai-nong-1', 'category' => 'seedlings', 'description' => 'Giống chanh dây Đài Nông 1.', 'price' => 2000000, 'compare_price' => 2300000, 'image_url' => '/images/nursery/dai-nong.jpg', 'tag' => 'Sinh trưởng khỏe'],
+            ['name' => 'Chanh dây SUMMIT', 'slug' => 'chanh-day-summit', 'category' => 'seedlings', 'description' => 'Giống chanh dây SUMMIT.', 'price' => 2200000, 'compare_price' => 2400000, 'image_url' => '/images/nursery/summit.jpg', 'tag' => 'Chất lượng cao'],
         ] as $index => $product) {
             Product::updateOrCreate(['slug' => $product['slug']], [...$product, 'is_active' => true, 'sort_order' => $index]);
         }

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
 
-const source = "https://chanhdayngocthuytien.vn";
+const source = "";
 const groups = [
-  { label: "Cây giống", links: [["NTT ONE", "#product-ntt-one"], ["NTT GOLD", "#product-ntt-gold"], ["Đài Nông 1", "#product-dai-nong-1"], ["SUMMIT", "#product-summit"]], extra: [["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
-  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", source + "/gioi-thieu/"], ["Địa chỉ vườn ươm", "#contact"]] },
-  { label: "Kỹ thuật", links: [["Video kỹ thuật", "#videos"], ["Kiến thức nhà vườn", "#journal"]], extra: [["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
-  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "#contact"]], extra: [["Vận chuyển", source + "/giao-hang-van-chuyen/"], ["Đổi trả", source + "/chinh-sach-doi-tra-hang/"]] },
+  { label: "Cây giống", links: [["NTT ONE", "/giong-chanh-day-ntt-one"], ["NTT GOLD", "/giong-chanh-day-ntt-gold"], ["Đài Nông 1", "/giong-chanh-day-dai-nong-1"], ["SUMMIT", "/giong-chanh-day-summit"]], extra: [["Tất cả cây giống", "/cua-hang"], ["Thông tin 4 dòng giống", "/landing-page-4-loai-giong"], ["Giỏ hàng", "/gio-hang"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
+  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", source + "/gioi-thieu/"], ["Địa chỉ vườn ươm", "/lien-he"], ["Khu vực cung ứng", "/khu-vuc"]] },
+  { label: "Kỹ thuật", links: [["Video kỹ thuật", "/video-ky-thuat"], ["Kiến thức nhà vườn", "/kien-thuc"]], extra: [["Bán giống theo khu vực", "/category/ban-giong-chanh-day"], ["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
+  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", source + "/giao-hang-van-chuyen/"], ["Đổi trả", source + "/chinh-sach-doi-tra-hang/"], ["Hỗ trợ đơn hàng", "/tai-khoan"]] },
 ];
 
 export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
@@ -108,31 +108,31 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")} onPointerLeave={cancelHover}>
       <div className="container premium-nav">
-        <Link href={route("#home")} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 62px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
+        <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 62px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
           {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
+          <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
-          <Link className="premium-icon" href={route("#products")} aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"#products")}><Search size={21}/></Link>
+          <Link prefetch={false} className="premium-icon" href="/cua-hang" aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"/cua-hang")}><Search size={21}/></Link>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
           <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
       </div>
       <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
-        <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
+        <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
       </div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
-        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
-        <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
+        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
+        <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         <section className="menu-discovery" aria-label="Khám phá và tiện ích nhà vườn">
           <p className="menu-discovery-kicker">BẮT ĐẦU MÙA VỤ MỚI</p>
-          <Link className="menu-discovery-feature" href={route("#products")} onClick={e=>navigateAnchor(e,"#products")}>
+          <Link prefetch={false} className="menu-discovery-feature" href="/cua-hang" onClick={e=>navigateAnchor(e,"/cua-hang")}>
             <span className="menu-discovery-photo">{discoveryReady&&<Image src="/images/nursery/nursery-800.webp" alt="" fill unoptimized sizes="(max-width: 640px) 90vw, 55vw" loading="lazy"/>}</span>
             <span className="menu-discovery-copy"><strong>Khởi đầu tốt từ giống tốt.</strong><span>Khám phá những giống chanh dây phù hợp với điều kiện canh tác của bạn.</span><span className="menu-discovery-cta">Khám phá cây giống <ArrowRight size={17} aria-hidden="true"/></span></span>
           </Link>
           <div className="menu-discovery-tools">
-            <Link href={route("#calculator")} onClick={e=>navigateAnchor(e,"#calculator")}><Calculator size={23} aria-hidden="true"/><span><strong>Tính số lượng cây</strong><small>Dự tính cho vườn của bạn</small></span></Link>
+            <Link prefetch={false} href={route("#calculator")} onClick={e=>navigateAnchor(e,"#calculator")}><Calculator size={23} aria-hidden="true"/><span><strong>Tính số lượng cây</strong><small>Dự tính cho vườn của bạn</small></span></Link>
             <a href="tel:0987358181" onClick={()=>close(true)}><Headphones size={23} aria-hidden="true"/><span><strong>Tư vấn chọn giống</strong><small>0987 35 81 81</small></span></a>
           </div>
           <p className="menu-discovery-location"><MapPin size={16} aria-hidden="true"/> Chư Sê, Gia Lai — Việt Nam</p>
@@ -151,14 +151,14 @@ export function PremiumHero() {
         <h1>Giống tốt.<br/><span>Vững mùa vụ.</span></h1>
         <p className="premium-hero-lead">Chọn cây giống chanh dây phù hợp với đất, khí hậu và mục tiêu của vườn bạn. Từ vườn ươm Ngọc Thủy Tiên đến ngày xuống giống.</p>
         <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
-        <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <a href={source+"/chinh-sach-doi-tra-hang/"}>Chính sách đổi trả</a></p>
+        <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Chính sách đổi trả</Link></p>
       </div>
       <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
         <picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
         <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
-      <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
+      <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
       <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
       <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><a href={source+"/chinh-sach-doi-tra-hang/"}>Xem điều kiện</a></div>
       <div><strong>Hỗ trợ kỹ thuật</strong><span>Trước và sau khi trồng</span><a href="tel:0966926778">0966 92 6778</a></div>

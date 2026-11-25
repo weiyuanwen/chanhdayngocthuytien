@@ -3,6 +3,7 @@ import "./globals.css";
 import "./premium.css";
 import "./motion.css";
 import "./contact.css";
+import "./storefront.css";
 import { Be_Vietnam_Pro } from "next/font/google";
 
 const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "600", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
@@ -10,7 +11,7 @@ const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f7f1" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://chanhdayngocthuytien.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://chanhdayngocthuytien.com"),
   title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
   description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
   openGraph: {
