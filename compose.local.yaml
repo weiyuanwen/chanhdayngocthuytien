@@ -30,6 +30,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Development-only artisan server is single-threaded under this
+    # Windows/Docker setup. Load tests must not represent production capacity.
     command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
 volumes:
   db:

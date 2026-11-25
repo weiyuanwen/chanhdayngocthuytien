@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 
 // Only proxy public catalog and order endpoints. The origin is deployment
 // configuration, never supplied by a browser. No credentials or cookies forwarded.
@@ -19,6 +20,29 @@ function backendOrigin(): URL | null {
   } catch { return null; }
 }
 
+// Catalog prices need freshness, but not a database hit on every browser visit.
+// Cache only successful JSON responses for a short window. Orders always POST
+// through the uncached path and validate prices against the authoritative DB.
+// Next's cache is per deployment unless a shared cache handler is configured.
+const readCatalog = unstable_cache(
+  async (origin: string) => {
+    const upstream = await fetch(new URL("/api/products", origin), {
+      headers: {Accept: "application/json"},
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!upstream.ok || !upstream.headers.get("content-type")?.includes("application/json")) {
+      throw Error("Catalog unavailable");
+    }
+    const data: unknown = await upstream.json();
+    if (!Array.isArray(data)) throw Error("Catalog invalid");
+    return data;
+  },
+  ["public-product-catalog-v1"],
+  {revalidate: 20}
+);
+
 async function proxy(request: Request, context: Context, method: "GET" | "POST") {
   const { resource } = await context.params;
   if ((method === "GET" && resource !== "products") || (method === "POST" && !["orders","consultations"].includes(resource))) {
@@ -26,9 +50,17 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
   }
   const origin = backendOrigin();
   if (!origin || origin.origin === new URL(request.url).origin) return unavailable();
+  if (method === "GET") {
+    try {
+      return NextResponse.json(await readCatalog(origin.origin), {
+        // Never let a browser/CDN extend the server's 20-second cache window.
+        headers: {"Cache-Control": "no-store"},
+      });
+    } catch { return unavailable(); }
+  }
   let body: string | undefined;
   if (method === "POST") {
-    if (!request.headers.get("content-type")?.includes("application/json")) return NextResponse.json({message:"JSON required."},{status:415});
+    if (!/^application\/json\s*(?:;|$)/i.test(request.headers.get("content-type") ?? "")) return NextResponse.json({message:"JSON required."},{status:415});
     const declaredLength = Number(request.headers.get("content-length") ?? 0);
     if (declaredLength > 16384) return NextResponse.json({message:"Request too large."},{status:413});
     const reader = request.body?.getReader();
@@ -36,12 +68,25 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
     const decoder = new TextDecoder();
     let size = 0;
     body = "";
-    while (true) {
-      const {done,value} = await reader.read();
-      if(done) break;
-      size += value.byteLength;
-      if(size > 16384) { await reader.cancel(); return NextResponse.json({message:"Request too large."},{status:413}); }
-      body += decoder.decode(value,{stream:true});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const abort = () => reader.cancel().catch(()=>{});
+    controller.signal.addEventListener("abort", abort, {once: true});
+    try {
+      while (true) {
+        if(controller.signal.aborted) return NextResponse.json({message:"Request body timeout."},{status:408});
+        const {done,value} = await reader.read();
+        if(done) break;
+        size += value.byteLength;
+        if(size > 16384) { await reader.cancel(); return NextResponse.json({message:"Request too large."},{status:413}); }
+        body += decoder.decode(value,{stream:true});
+      }
+      if(controller.signal.aborted) return NextResponse.json({message:"Request body timeout."},{status:408});
+    } catch {
+      return NextResponse.json({message:"Request body timeout."},{status:408});
+    } finally {
+      clearTimeout(timeout);
+      controller.signal.removeEventListener("abort", abort);
     }
     body += decoder.decode();
     try { JSON.parse(body); } catch { return NextResponse.json({message:"Invalid JSON."},{status:400}); }

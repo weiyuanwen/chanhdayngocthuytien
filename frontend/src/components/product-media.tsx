@@ -9,5 +9,5 @@ export function ProductMedia({src,alt,sizes,eager=false,thumbnail=false}:{src:st
  const source=variants.find(v=>v.width>=(thumbnail?128:384))??variants.at(-1);
  // Static, pre-generated responsive WebP: no runtime image optimization.
  // eslint-disable-next-line @next/next/no-img-element
- return <img src={source?.url??src} srcSet={variants.map(v=>v.url+" "+v.width+"w").join(", ")} sizes={sizes} alt={alt} width={item.width} height={item.height} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":"auto"} decoding="async" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"contain"}}/>;
+ return <img src={source?.url??src} srcSet={variants.map(v=>v.url+" "+v.width+"w").join(", ")} sizes={sizes} alt={alt} width={item.width} height={item.height} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":"auto"} decoding={eager?"sync":"async"} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"contain"}}/>;
 }
