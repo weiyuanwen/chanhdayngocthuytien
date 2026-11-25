@@ -1,10 +1,3 @@
 import type { MetadataRoute } from "next";
-import { articles } from "@/data/articles";
-import { siteUrl } from "@/lib/site-seo";
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: siteUrl("/") },
-    ...articles.map(({ slug }) => ({ url: siteUrl(`/bai-viet/${slug}`) })),
-  ];
-}
+import { records,categories,canonicalOrigin } from "@/data/storefront";
+export default function sitemap():MetadataRoute.Sitemap{const excluded=new Set(["trang-chu","trang-chu-ntt-v4","video-kinh-nghiem-trong-chanh-day","tai-khoan","gio-hang","thanh-toan"]);return [{url:canonicalOrigin+"/"},{url:canonicalOrigin+"/kien-thuc"},{url:canonicalOrigin+"/khu-vuc"},...records.filter(r=>!excluded.has(r.slug)).map(r=>({url:canonicalOrigin+(r.kind==="post"?"/bai-viet/":"/")+r.slug,...(r.modified?{lastModified:new Date(r.modified)}:{})})),...categories.filter(c=>c.count>0).map(c=>({url:canonicalOrigin+"/category/"+c.slug}))];}

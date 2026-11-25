@@ -4,12 +4,12 @@ Monorepo giới thiệu nhà vườn và cây giống chanh dây, nhận yêu c�
 
 ## Cấu trúc
 
-- `frontend/` — Next.js, TypeScript, Tailwind CSS
+- `frontend/` — Next.js, TypeScript, CSS thiết kế riêng (không cần Tailwind utility compiler; build production dùng Webpack đã kiểm thử Lighthouse)
 - `backend/` — Laravel API, Filament Admin, MySQL
 
 ## Chạy local
 
-Yêu cầu Node.js 22+, PHP 8.3+, Composer 2+, MySQL 8+, npm.
+Yêu cầu Node.js 22+, PHP 8.4+, Composer 2+, MySQL 8+, npm.
 
 ```sh
 # Backend
@@ -25,6 +25,8 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 # Tạo tài khoản quản trị một lần
 php artisan make:filament-user
+# Cấp quyền admin rõ ràng cho email vừa tạo
+php artisan admin:access admin@example.com grant
 
 # Frontend (terminal khác)
 cd frontend
@@ -43,7 +45,7 @@ Danh mục trong Filament có **Cây giống**, **Phân bón** và **Vật tư**
 
 ## Thông tin và hình ảnh tham khảo
 
-Thông tin thương hiệu, liên hệ, danh mục giống, giá tham khảo, tiêu đề bài viết và ảnh đang được dẫn trực tiếp từ website chính thức [chanhdayngocthuytien.vn](https://chanhdayngocthuytien.vn/). Ảnh được tham chiếu bằng URL gốc, không sao chép vào repository. Giá có thể thay đổi; hãy xác nhận quy cách, số lượng và phí vận chuyển với CSKH. Trước khi triển khai công khai, xác nhận quyền sử dụng nội dung và ảnh với chủ website.
+Thông tin thương hiệu, liên hệ, danh mục giống, giá tham khảo, tiêu đề bài viết và ảnh đang được dẫn trực tiếp từ website chính thức [chanhdayngocthuytien.vn](https://chanhdayngocthuytien.vn/). Ảnh nội dung công khai đã được migrate vào repository; nguồn gốc được ghi trong inventory. Giá có thể thay đổi; hãy xác nhận quy cách, số lượng và phí vận chuyển với CSKH. Trước khi triển khai công khai, xác nhận quyền sử dụng nội dung và ảnh với chủ website.
 
 ## Ghi chú bảo mật
 

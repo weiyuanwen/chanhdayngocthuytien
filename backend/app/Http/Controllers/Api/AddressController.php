@@ -7,6 +7,16 @@ use Illuminate\Support\Facades\DB;
 
 class AddressController
 {
+    public function currentProvinces(): JsonResponse
+    {
+        return response()->json(DB::table('current_provinces')->orderBy('label')->get(['code', 'label']));
+    }
+
+    public function currentWards(string $province): JsonResponse
+    {
+        return response()->json(DB::table('current_wards')->where('province_code', $province)->orderBy('label')->get(['code', 'label']));
+    }
+
     public function provinces(): JsonResponse
     {
         return response()->json(DB::table('provinces')->orderBy('label')->get(['code', 'label']));

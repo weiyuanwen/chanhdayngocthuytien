@@ -6,13 +6,18 @@ use App\Models\Order;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrdersTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn(Builder $query) => $query->with('items'))
+            ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('id')->label('Mã đơn')->prefix('#')->searchable()->sortable(),
                 TextColumn::make('customer_name')
                     ->label('Khách hàng')
                     ->searchable(),
@@ -50,7 +55,10 @@ class OrdersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('status')->label('Trạng thái')->options([
+                    'pending_confirmation'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','preparing'=>'Đang chuẩn bị',
+                    'shipping'=>'Đang giao','completed'=>'Hoàn tất','cancelled'=>'Đã hủy',
+                ]),
             ])
             ->recordActions([
                 EditAction::make(),
