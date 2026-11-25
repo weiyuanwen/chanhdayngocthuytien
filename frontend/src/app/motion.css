@@ -1236,8 +1236,10 @@ html:has(.premium-order-dialog[open]) {
 }
 
 @media (max-width: 375px) {
-  .premium-header .container.premium-nav {
-    width: calc(100% - 16px);
+  .premium-header .container.premium-nav,
+  .premium-header .container.premium-mobile-list,
+  .premium-header .container.premium-search-content {
+    width: calc(100% - 32px);
   }
 }
 

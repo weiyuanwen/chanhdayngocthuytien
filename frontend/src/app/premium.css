@@ -63,6 +63,23 @@
 .premium-header.is-open {
   backdrop-filter: none;
 }
+/* One full-width header grid across home, articles and storefront routes.
+   Editorial/body containers retain their own reading widths. */
+.premium-header .container.premium-nav,
+.premium-header .container.premium-mobile-list,
+.premium-header .container.premium-mega-content,
+.premium-header .container.premium-search-content {
+  width: min(100% - 40px, 1240px);
+  margin-inline: auto;
+}
+@media (max-width: 767px) {
+  .premium-header .container.premium-nav,
+  .premium-header .container.premium-mobile-list,
+  .premium-header .container.premium-mega-content,
+  .premium-header .container.premium-search-content {
+    width: calc(100% - 32px);
+  }
+}
 .premium-nav {
   min-height: 74px;
   display: flex;
@@ -979,8 +996,12 @@ body:has(.order-modal[open]) .contact-float {
     min-height: 48px;
     font-size: 23px;
     font-weight: 650;
+    color: #193327;
+    -webkit-text-fill-color: #193327;
   }
   .premium-mobile-list > div > button svg {
+    color: inherit;
+    stroke: currentColor;
     transition: transform 0.25s;
   }
   .premium-mobile-list > div > button[aria-expanded="true"] svg {
