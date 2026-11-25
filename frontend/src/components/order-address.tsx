@@ -1,0 +1,69 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+type Place = { code: string; label: string };
+
+function PlaceSelect({ label, query, onSelect, onError }: {
+  label: string;
+  query: string;
+  onSelect: (place?: Place) => void;
+  onError: () => void;
+}) {
+  const [places, setPlaces] = useState<Place[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/address" + query, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error();
+        const rows: Place[] = await response.json();
+        if (!rows.length) throw new Error();
+        setPlaces(rows);
+      })
+      .catch(() => { if (!controller.signal.aborted) onError(); });
+    return () => controller.abort();
+  }, [query, onError]);
+
+  return <label>{label}
+    <select required defaultValue="" onChange={event => {
+      const code = event.currentTarget.value;
+      onSelect(places.find(place => place.code === code));
+    }}>
+      <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : "Đang tải…"}</option>
+      {places.map(place => <option key={place.code} value={place.code}>{place.label}</option>)}
+    </select>
+  </label>;
+}
+
+export function OrderAddress() {
+  const [province, setProvince] = useState<Place>();
+  const [district, setDistrict] = useState<Place>();
+  const [ward, setWard] = useState<Place>();
+  const [manual, setManual] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const showManualEntry = useCallback(() => setFailed(true), []);
+  const suffix = manual || failed ? "" : [ward, district, province].map(place => place?.label).filter(Boolean).join(", ");
+
+  return <fieldset className="order-address">
+    <legend>Địa chỉ nhận hàng</legend>
+    {failed && <p role="status">Chưa tải được danh sách. Bạn nhập địa chỉ bên dưới nhé.</p>}
+    {!manual && !failed && <>
+      <small>Chọn theo địa chỉ cũ · <a href="https://tinhthanhpho.com/api-docs" target="_blank" rel="noreferrer">Nguồn dữ liệu</a></small>
+      <PlaceSelect label="Tỉnh/thành phố" query="" onError={showManualEntry} onSelect={place => {
+        setProvince(place); setDistrict(undefined); setWard(undefined);
+      }}/>
+      {province && <PlaceSelect key={province.code} label="Quận/huyện" query={`?province=${province.code}`} onError={showManualEntry} onSelect={place => {
+        setDistrict(place); setWard(undefined);
+      }}/>}
+      {district && <PlaceSelect key={district.code} label="Xã/phường" query={`?district=${district.code}`} onError={showManualEntry} onSelect={setWard}/>}
+    </>}
+    {!failed && <button type="button" className="premium-link" onClick={() => {
+      setManual(!manual); setProvince(undefined); setDistrict(undefined); setWard(undefined);
+    }}>{manual ? "Chọn theo danh sách" : "Nhập địa chỉ đầy đủ"}</button>}
+    {(manual || failed || ward) && <label>{manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
+      <input name="address" required maxLength={800} autoComplete="street-address"/>
+    </label>}
+    <input type="hidden" name="address_area" value={suffix}/>
+  </fieldset>;
+}
