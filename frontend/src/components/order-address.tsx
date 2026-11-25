@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Place = { code: string; label: string };
 
@@ -42,6 +42,7 @@ export function OrderAddress() {
   const [ward, setWard] = useState<Place>();
   const [manual, setManual] = useState(false);
   const [failed, setFailed] = useState(false);
+  const showManualEntry = useCallback(() => setFailed(true), []);
   const suffix = manual || failed ? "" : [ward, district, province].map(place => place?.label).filter(Boolean).join(", ");
 
   return <fieldset className="order-address">
@@ -49,13 +50,13 @@ export function OrderAddress() {
     {failed && <p role="status">Chưa tải được danh sách. Bạn nhập địa chỉ bên dưới nhé.</p>}
     {!manual && !failed && <>
       <small>Chọn theo địa chỉ cũ · <a href="https://tinhthanhpho.com/api-docs" target="_blank" rel="noreferrer">Nguồn dữ liệu</a></small>
-      <PlaceSelect label="Tỉnh/thành phố" query="" onError={() => setFailed(true)} onSelect={place => {
+      <PlaceSelect label="Tỉnh/thành phố" query="" onError={showManualEntry} onSelect={place => {
         setProvince(place); setDistrict(undefined); setWard(undefined);
       }}/>
-      {province && <PlaceSelect key={province.code} label="Quận/huyện" query={`?province=${province.code}`} onError={() => setFailed(true)} onSelect={place => {
+      {province && <PlaceSelect key={province.code} label="Quận/huyện" query={`?province=${province.code}`} onError={showManualEntry} onSelect={place => {
         setDistrict(place); setWard(undefined);
       }}/>}
-      {district && <PlaceSelect key={district.code} label="Xã/phường" query={`?district=${district.code}`} onError={() => setFailed(true)} onSelect={setWard}/>}
+      {district && <PlaceSelect key={district.code} label="Xã/phường" query={`?district=${district.code}`} onError={showManualEntry} onSelect={setWard}/>}
     </>}
     {!failed && <button type="button" className="premium-link" onClick={() => {
       setManual(!manual); setProvince(undefined); setDistrict(undefined); setWard(undefined);
