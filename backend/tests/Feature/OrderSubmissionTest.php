@@ -89,5 +89,9 @@ class OrderSubmissionTest extends TestCase
         $this->postJson('/api/orders',[...$payload,'items'=>[$payload['items'][0],['product_slug'=>'missing','quantity'=>1]]])->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->assertDatabaseCount('orders',0);
         $this->assertDatabaseCount('order_items',0);
+        // A rejected attempt does not consume the key; a corrected request can succeed.
+        $this->postJson('/api/orders',$payload)->assertCreated();
+        $this->assertDatabaseCount('orders',1);
+        $this->assertDatabaseCount('order_items',1);
     }
 }

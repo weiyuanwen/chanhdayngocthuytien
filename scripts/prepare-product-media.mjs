@@ -5,14 +5,17 @@ import {createRequire} from "node:module";
 const require=createRequire(new URL("../frontend/package.json",import.meta.url));
 const sharp=require("sharp");
 const snapshot=JSON.parse(await fs.readFile("frontend/src/data/migrated-content.json","utf8"));
-const urls=new Set(snapshot.records.filter(r=>r.kind==="product").flatMap(r=>[r.image,...r.gallery.map(i=>i.url)]).filter(Boolean));
+const products=snapshot.records.filter(r=>r.kind==="product");
+const editorialUrls=new Set(products.flatMap(r=>[...r.html.matchAll(/<img\b[^>]*?\ssrc="(\/images\/migrated\/[a-f0-9]+\.webp)"/gi)].map(m=>m[1])));
+const urls=new Set([...products.flatMap(r=>[r.image,...r.gallery.map(i=>i.url)]),...editorialUrls].filter(Boolean));
 const manifest={};
 for(const url of urls){
   if(!/^\/images\/migrated\/[a-f0-9]+\.webp$/.test(url))continue;
   const file=path.join("frontend/public",url.slice(1));
   const meta=await sharp(file).metadata();
   const variants=[];
-  for(const width of [128,384,640,1000].filter(w=>w<meta.width)){
+  const widths=editorialUrls.has(url)?[128,384,640,768,1000]:[128,384,640,1000];
+  for(const width of widths.filter(w=>w<meta.width)){
     const dest=url.replace(".webp","-"+width+".webp");
     await sharp(file).resize({width,withoutEnlargement:true}).webp({quality:72}).toFile(path.join("frontend/public",dest.slice(1)));
     variants.push({url:dest,width});

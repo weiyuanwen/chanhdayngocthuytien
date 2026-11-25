@@ -42,14 +42,13 @@ class OrderController extends Controller
             return $this->replay($existing, $hash);
         }
         try {
+            // Retry transient deadlocks only; all work is transactional, with no external side effects.
             $order = DB::transaction(function () use ($payload, $key, $hash): Order {
-                $order = Order::create([
-                    ...collect($payload)->except('items')->all(),
-                    'request_id'=>$key, 'request_hash'=>$key ? $hash : null,
-                    'status'=>'pending_confirmation', 'payment_method'=>'cod', 'subtotal'=>0,
-                ]);
+                // Resolve every line before claiming the unique request ID. Invalid
+                // requests should never insert an order or contend on its unique key.
                 $subtotal = 0;
                 $seen = [];
+                $lines = [];
                 foreach ($payload['items'] as $item) {
                     $query = Product::query()->where('is_active', true);
                     $product = $item['product_slug']
@@ -63,14 +62,19 @@ class OrderController extends Controller
                     }
                     $seen[$product->id] = true;
                     $subtotal += $product->price * $item['quantity'];
-                    $order->items()->create([
+                    $lines[] = [
                         'product_id'=>$product->id, 'product_name'=>$product->name,
                         'unit_price'=>$product->price, 'quantity'=>$item['quantity'],
-                    ]);
+                    ];
                 }
-                $order->update(['subtotal'=>$subtotal]);
+                $order = Order::create([
+                    ...collect($payload)->except('items')->all(),
+                    'request_id'=>$key, 'request_hash'=>$key ? $hash : null,
+                    'status'=>'pending_confirmation', 'payment_method'=>'cod', 'subtotal'=>$subtotal,
+                ]);
+                $order->items()->createMany($lines);
                 return $order;
-            });
+            }, 5);
         } catch (UniqueConstraintViolationException $e) {
             // Concurrent retries can race the initial lookup; the DB unique index arbitrates.
             if ($key && ($existing = Order::where('request_id', $key)->first())) {
