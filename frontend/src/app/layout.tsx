@@ -1,3 +1,5 @@
+import { GoogleAnalytics } from "@/components/google-analytics";
+import { siteOrigin } from "@/lib/site-seo";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./premium.css";
@@ -11,7 +13,7 @@ const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f7f1" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://chanhdayngocthuytien.com"),
+  metadataBase: new URL(siteOrigin),
   title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
   description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
   openGraph: {
@@ -74,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={beVietnamPro.variable}>
       <head><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
-      <body>{children}</body>
+      <body>{children}<GoogleAnalytics /></body>
     </html>
   );
 }

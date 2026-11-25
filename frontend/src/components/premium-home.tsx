@@ -1,16 +1,16 @@
 "use client";
 
+import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
 
-const source = "";
 const groups = [
   { label: "Cây giống", links: [["NTT ONE", "/giong-chanh-day-ntt-one"], ["NTT GOLD", "/giong-chanh-day-ntt-gold"], ["Đài Nông 1", "/giong-chanh-day-dai-nong-1"], ["SUMMIT", "/giong-chanh-day-summit"]], extra: [["Tất cả cây giống", "/cua-hang"], ["Thông tin 4 dòng giống", "/landing-page-4-loai-giong"], ["Giỏ hàng", "/gio-hang"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
-  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", source + "/gioi-thieu/"], ["Địa chỉ vườn ươm", "/lien-he"], ["Khu vực cung ứng", "/khu-vuc"]] },
+  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", "/gioi-thieu"], ["Địa chỉ vườn ươm", "/lien-he"], ["Khu vực cung ứng", "/khu-vuc"]] },
   { label: "Kỹ thuật", links: [["Video kỹ thuật", "/video-ky-thuat"], ["Kiến thức nhà vườn", "/kien-thuc"]], extra: [["Bán giống theo khu vực", "/category/ban-giong-chanh-day"], ["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
-  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", source + "/giao-hang-van-chuyen/"], ["Đổi trả", source + "/chinh-sach-doi-tra-hang/"], ["Hỗ trợ đơn hàng", "/tai-khoan"]] },
+  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", "/giao-hang-van-chuyen"], ["Đổi trả", "/chinh-sach-doi-tra-hang"], ["Hỗ trợ đơn hàng", "/tai-khoan"]] },
 ];
 
 export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
@@ -155,7 +155,7 @@ export function PremiumHero() {
       </div>
       <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
         <picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
-        <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
+        <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><HeroBackgroundVideo/><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
@@ -166,81 +166,23 @@ export function PremiumHero() {
   </>;
 }
 
-const chapters = [
-  {title:"Từ vườn ươm",copy:"Tham khảo nguồn giống và điều kiện canh tác trước khi đặt cây.",image:"nursery.jpg",alt:"Các luống cây giống tại vườn ươm"},
-  {title:"Chọn cây phù hợp",copy:"Đối chiếu đặc điểm giống với thổ nhưỡng, khí hậu và mục tiêu của nhà vườn.",image:"ntt-one.jpg",alt:"Cây giống NTT ONE"},
-  {title:"Đồng hành tại vườn",copy:"Đội ngũ kỹ thuật hỗ trợ nhà vườn chuẩn bị đất, chăm sóc và theo dõi cây.",image:"support.jpg",alt:"Tư liệu hỗ trợ nhà vườn do doanh nghiệp công bố"},
-];
-
 export function NurseryJourney() {
-  const [chapter,setChapter]=useState(0);
-  const [videoReady,setVideoReady]=useState(false);
-  const area=useRef<HTMLElement>(null);
-  const track=useRef<HTMLDivElement>(null);
-  const video=useRef<HTMLVideoElement>(null);
-  const current=useRef(0);
-  const desiredTime=useRef(0);
-  const videoUrl=process.env.NEXT_PUBLIC_NURSERY_VIDEO_URL;
-
-  function choose(index: number) {
-    const next=Math.max(0,Math.min(chapters.length-1,index));
-    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (matchMedia("(max-width: 900px)").matches || reduced) {
-      track.current?.scrollTo({left:next*track.current.clientWidth,behavior:reduced?"instant":"smooth"});
-    } else if(area.current) {
-      const stage=area.current.querySelector<HTMLElement>(".premium-journey-stage");
-      const top=stage?parseFloat(getComputedStyle(stage).top)||0:0;
-      const range=Math.max(1,area.current.offsetHeight-(stage?.offsetHeight??innerHeight));
-      const start=area.current.getBoundingClientRect().top+scrollY-top;
-      window.scrollTo({top:start+range*next/(chapters.length-1),behavior:"smooth"});
-    }
-  }
-
-  useEffect(()=>{
-    const element=area.current, media=track.current;
-    if(!element||!media)return;
-    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop=matchMedia("(min-width: 901px)");
-    let frame=0;
-    let visible=false;
-    const seek=()=>{
-      const v=video.current;
-      if(!v||v.seeking||!Number.isFinite(v.duration)||v.duration<=0)return;
-      const time=desiredTime.current*Math.max(0,v.duration-.05);
-      if(Math.abs(v.currentTime-time)>.045)v.currentTime=time;
-    };
-    const update=()=>{
-      frame=0;
-      if(!visible)return;
-      let progress=0;
-      if(desktop.matches&&!reduced.matches) {
-        const rect=element.getBoundingClientRect();
-        const stage=element.querySelector<HTMLElement>(".premium-journey-stage");
-        const top=stage?parseFloat(getComputedStyle(stage).top)||0:0;
-        progress=Math.min(1,Math.max(0,(top-rect.top)/Math.max(1,rect.height-(stage?.offsetHeight??innerHeight))));
-        desiredTime.current=progress;seek();
-      }else{
-        progress=Math.max(0,Math.min(1,media.scrollLeft/Math.max(1,media.scrollWidth-media.clientWidth)));
-      }
-      const next=Math.round(progress*(chapters.length-1));
-      if(next!==current.current){current.current=next;setChapter(next);}
-      element.style.setProperty("--journey-progress",String(progress));
-    };
-    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;const v=video.current;if(visible&&desktop.matches&&!reduced.matches&&v&&v.preload==="none"){v.preload="metadata";v.load();}schedule();},{rootMargin:"250px"});
-    observer.observe(element);
-    const v=video.current;
-    v?.addEventListener("seeked",seek);v?.addEventListener("loadedmetadata",schedule);
-    window.addEventListener("scroll",schedule,{passive:true});
-    window.addEventListener("resize",schedule,{passive:true});
-    media.addEventListener("scroll",schedule,{passive:true});
-    desktop.addEventListener("change",schedule);reduced.addEventListener("change",schedule);
-    return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);media.removeEventListener("scroll",schedule);desktop.removeEventListener("change",schedule);reduced.removeEventListener("change",schedule);v?.removeEventListener("seeked",seek);v?.removeEventListener("loadedmetadata",schedule);};
-  },[]);
-  return <section className="premium-journey" id="journey" ref={area}><div className="premium-journey-stage container">
-    <div className="premium-journey-copy"><p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p><div className="premium-chapter-text" aria-live="off">{chapters.map((c,i)=><div key={c.title} className={chapter===i?"is-active":""} inert={chapter!==i}><h2>{c.title}.</h2><p>{c.copy}</p></div>)}</div><div className="premium-chapters" role="group" aria-label="Các bước"><button type="button" aria-label="Cảnh trước" disabled={chapter===0} onClick={()=>choose(chapter-1)}><ArrowLeft size={20}/></button><span aria-live="polite">0{chapter+1} / 0{chapters.length}</span><button type="button" aria-label="Cảnh tiếp" disabled={chapter===chapters.length-1} onClick={()=>choose(chapter+1)}><ArrowRight size={20}/></button></div><div className="premium-journey-progress" aria-hidden="true"><span/></div><a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a></div>
-    <div className="premium-journey-media" ref={track} tabIndex={0} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();choose(chapter+(e.key==="ArrowRight"?1:-1));}}} aria-label="Hình ảnh hành trình cây giống">{chapters.map((c,i)=><div key={c.image} className={"premium-journey-slide "+(chapter===i?"is-active":"")}><Image src={"/images/nursery/"+c.image} fill sizes="(max-width: 900px) 100vw, 58vw" alt={c.alt}/></div>)}{videoUrl&&<video ref={video} src={videoUrl} className={videoReady?"is-ready":""} onLoadedData={()=>setVideoReady(true)} onError={()=>setVideoReady(false)} muted playsInline preload="none" aria-label="Hành trình cây giống"/>}</div>
-  </div></section>;
+  return (
+    <section className="premium-journey premium-journey-video" id="journey">
+      <div className="premium-journey-stage container">
+        <div className="premium-journey-copy">
+          <p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p>
+          <h2>Từ vườn ươm.</h2>
+          <p>Tham khảo nguồn giống và điều kiện canh tác trước khi đặt cây.</p>
+          <a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a>
+        </div>
+        <div className="premium-journey-media">
+          <Image src="/images/nursery/nursery.jpg" fill sizes="(max-width: 900px) 100vw, 58vw" alt="Các luống cây giống tại vườn ươm" />
+          <HeroBackgroundVideo src="/videos/tu-vuon-uom.mp4" />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function PlantCalculator({onConsult}:{onConsult:()=>void}) {

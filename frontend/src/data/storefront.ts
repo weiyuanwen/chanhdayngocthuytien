@@ -1,4 +1,5 @@
 import "server-only";
+import { siteOrigin } from "@/lib/site-seo";
 import data from "./migrated-content.json";
 export type RecordItem={kind:string;id:number;slug:string;url:string;title:string;summary:string;html:string;date:string;modified:string;categories:number[];image:string;gallery:{url:string;alt:string}[];extraImages:string[];videos:{id:string;title:string}[];sku?:string;price?:number;regularPrice?:number;};
 export const records=data.records as RecordItem[];
@@ -12,4 +13,4 @@ export const getPage=(slug:string)=>pages.find(r=>r.slug===slug);
 export const getProduct=(slug:string)=>products.find(r=>r.slug===slug);
 export const description=(r:RecordItem)=>r.summary.slice(0,155)||r.title;
 export const articleCard=(r:RecordItem)=>({slug:r.slug,title:r.title,summary:r.summary.slice(0,220),image:r.image,date:r.date,category:categories.find(c=>r.categories.includes(c.id))?.name||"Kiến thức nhà vườn"});
-export const canonicalOrigin=process.env.NEXT_PUBLIC_SITE_URL||"https://chanhdayngocthuytien.com";
+export const canonicalOrigin=siteOrigin;
