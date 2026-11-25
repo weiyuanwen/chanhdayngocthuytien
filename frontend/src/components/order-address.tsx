@@ -1,7 +1,7 @@
 "use client";
 
 import { getPublicJson } from "@/lib/public-json";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Place = { code: string; label: string };
 
@@ -41,14 +41,19 @@ export function OrderAddress() {
   const [province, setProvince] = useState<Place>();
   const [district, setDistrict] = useState<Place>();
   const [ward, setWard] = useState<Place>();
-  const [manual, setManual] = useState(false);
+  // The imported selector uses pre-2025 province/district/ward boundaries.
+  // Prefer an address written in current administrative terms at checkout.
+  const [manual, setManual] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [street, setStreet] = useState("");
+  const streetInput = useRef<HTMLInputElement>(null);
   const showManualEntry = useCallback(() => setFailed(true), []);
   const suffix = manual || failed ? "" : [ward, district, province].map(place => place?.label).filter(Boolean).join(", ");
 
   return <fieldset className="order-address">
     <legend>Địa chỉ nhận hàng</legend>
     {failed && <p role="status">Chưa tải được danh sách. Bạn nhập địa chỉ bên dưới nhé.</p>}
+    {manual && <p className="store-muted">Nhập địa chỉ theo đơn vị hành chính hiện tại. Nhân viên CSKH sẽ xác nhận địa chỉ trước khi giao hàng.</p>}
     {!manual && !failed && <>
       <small>Chọn theo địa chỉ cũ · <a href="https://tinhthanhpho.com/api-docs" target="_blank" rel="noreferrer">Nguồn dữ liệu</a></small>
       <PlaceSelect label="Tỉnh/thành phố" query="" onError={showManualEntry} onSelect={place => {
@@ -60,10 +65,13 @@ export function OrderAddress() {
       {district && <PlaceSelect key={district.code} label="Xã/phường" query={`?district=${district.code}`} onError={showManualEntry} onSelect={setWard}/>}
     </>}
     <button type="button" className="premium-link" onClick={() => {
+      // Keep user-entered text when switching to the optional legacy selectors.
+      // Reading the DOM also preserves keystrokes entered before hydration.
+      if (streetInput.current) setStreet(streetInput.current.value);
       setManual(!(manual||failed)); setFailed(false); setProvince(undefined); setDistrict(undefined); setWard(undefined);
     }}>{manual||failed ? "Chọn theo danh sách" : "Nhập địa chỉ đầy đủ"}</button>
     {(manual || failed || ward) && <label>{manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
-      <input name="address" required maxLength={800} autoComplete="street-address"/>
+      <input ref={streetInput} name="address" required maxLength={800} autoComplete="street-address" defaultValue={street}/>
     </label>}
     <input type="hidden" name="address_area" value={suffix}/>
   </fieldset>;

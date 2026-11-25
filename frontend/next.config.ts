@@ -8,6 +8,24 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [{source: '/blocks/header', destination: '/', permanent: true},{source: '/blocks/footer', destination: '/lien-he', permanent: true}]; },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {key: "X-Content-Type-Options", value: "nosniff"},
+          {key: "Referrer-Policy", value: "strict-origin-when-cross-origin"},
+          {key: "X-Frame-Options", value: "DENY"},
+          {key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()"},
+        ],
+      },
+      // Assets here have content-derived names; safe to cache across releases.
+      {
+        source: "/images/migrated/:path*",
+        headers: [{key: "Cache-Control", value: "public, max-age=31536000, immutable"}],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

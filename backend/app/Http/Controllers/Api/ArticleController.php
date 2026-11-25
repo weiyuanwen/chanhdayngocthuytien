@@ -10,6 +10,10 @@ class ArticleController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Article::query()->where('is_published', true)->orderByDesc('published_at')->get());
+        // Limit public fields; editorial source URLs and admin flags stay internal.
+        return response()->json(Article::query()
+            ->where('is_published', true)
+            ->orderByDesc('published_at')
+            ->get(['id', 'title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'published_at']));
     }
 }

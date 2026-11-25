@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
+import { backendOrigin } from "@/lib/backend-origin";
 
 // Only proxy public catalog and order endpoints. The origin is deployment
 // configuration, never supplied by a browser. No credentials or cookies forwarded.
@@ -7,19 +8,6 @@ type Context = { params: Promise<{ resource: string }> };
 function unavailable() {
   return NextResponse.json({ message: "Ordering service is unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
 }
-function backendOrigin(): URL | null {
-  const value = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL;
-  if (!value) return null;
-  try {
-    const origin = new URL(value);
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
-    // The local production build uses .env.local; hosted production must use HTTPS.
-    if (process.env.VERCEL && (loopback || origin.protocol !== "https:")) return null;
-    if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
-    return origin;
-  } catch { return null; }
-}
-
 // Catalog prices need freshness, but not a database hit on every browser visit.
 // Cache only successful JSON responses for a short window. Orders always POST
 // through the uncached path and validate prices against the authoritative DB.
