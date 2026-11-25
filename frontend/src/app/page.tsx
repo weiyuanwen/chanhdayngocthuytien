@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Home from "@/components/home-page";
+import { posts, articleCard } from "@/data/storefront";
 import { JsonLd } from "@/components/json-ld";
 import { organizationId, siteUrl } from "@/lib/site-seo";
 
@@ -17,6 +18,6 @@ export default function Page() {
       telephone: "+84987358181",
       address: { "@type": "PostalAddress", streetAddress: "Thôn Hăngring, Xã Chư Sê", addressRegion: "Gia Lai", addressCountry: "VN" },
     }} />
-    <Home />
+    <Home articles={posts.slice(0,3).map(articleCard)} />
   </>;
 }

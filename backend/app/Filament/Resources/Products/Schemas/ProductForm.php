@@ -35,7 +35,7 @@ class ProductForm
                 TextInput::make('compare_price')
                     ->label('Giá niêm yết (₫)')
                     ->numeric(),
-                TextInput::make('image_url')->label('URL hình ảnh')->url(),
+                TextInput::make('image_url')->label('Ảnh sản phẩm')->helperText('Ưu tiên đường dẫn nội bộ /images/...')->maxLength(255),
                 TextInput::make('tag')->label('Nhãn sản phẩm'),
                 Toggle::make('is_active')
                     ->label('Đang hiển thị')

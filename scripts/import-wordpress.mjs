@@ -36,6 +36,11 @@ for(const row of all){
  const clean=await tab.evaluate(({raw,title,summary})=>{
   const parse=s=>new DOMParser().parseFromString(s,'text/html').body;
   const body=parse(raw);
+  // Remove internal editorial comments, not visible article text.
+  const walker=body.ownerDocument.createTreeWalker(body,128);
+  const comments=[];while(walker.nextNode())comments.push(walker.currentNode);comments.forEach(n=>n.remove());
+  const words=body.ownerDocument.createTreeWalker(body,4);
+  while(words.nextNode()){const n=words.currentNode;n.nodeValue=n.nodeValue.replace(/(?:www\.)?chanhdayngocthuytien\.vn\b/gi,'chanhdayngocthuytien.com');}
   const extraImages=[];
   // Keep background photos from original landing pages, not theme CSS.
   for(const style of body.querySelectorAll('style'))for(const m of style.textContent.matchAll(/url\(["']?(https?:\/\/[^)'"]+\.(?:jpg|jpeg|png|webp|gif|avif))["']?\)/gi))extraImages.push(m[1]);

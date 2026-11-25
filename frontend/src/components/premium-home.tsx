@@ -159,8 +159,8 @@ export function PremiumHero() {
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
-      <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
-      <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><a href={source+"/chinh-sach-doi-tra-hang/"}>Xem điều kiện</a></div>
+      <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
+      <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem điều kiện</Link></div>
       <div><strong>Hỗ trợ kỹ thuật</strong><span>Trước và sau khi trồng</span><a href="tel:0966926778">0966 92 6778</a></div>
     </div></section>
   </>;

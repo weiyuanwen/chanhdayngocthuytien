@@ -3,7 +3,7 @@ import { siteOrigin } from "@/lib/site-seo";
 import data from "./migrated-content.json";
 export type RecordItem={kind:string;id:number;slug:string;url:string;title:string;summary:string;html:string;date:string;modified:string;categories:number[];image:string;gallery:{url:string;alt:string}[];extraImages:string[];videos:{id:string;title:string}[];sku?:string;price?:number;regularPrice?:number;};
 export const records=data.records as RecordItem[];
-export const posts=records.filter(r=>r.kind==="post");
+export const posts=records.filter(r=>r.kind==="post").sort((a,b)=>b.date.localeCompare(a.date));
 export const pages=records.filter(r=>r.kind==="page");
 export const products=records.filter(r=>r.kind==="product");
 export const categories=data.categories;

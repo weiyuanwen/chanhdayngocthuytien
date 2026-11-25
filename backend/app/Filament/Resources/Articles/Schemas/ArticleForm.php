@@ -25,7 +25,7 @@ class ArticleForm
                 Textarea::make('body')
                     ->label('Nội dung')
                     ->columnSpanFull(),
-                TextInput::make('image_url')->label('URL hình ảnh')->url(),
+                TextInput::make('image_url')->label('Ảnh nội bộ')->helperText('Đường dẫn /images/... của storefront.')->maxLength(255),
                 TextInput::make('source_url')->label('URL nguồn')
                     ->url(),
                 Toggle::make('is_published')
