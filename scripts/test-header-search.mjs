@@ -4,8 +4,8 @@ import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import path from "node:path";
 import {createRequire} from "node:module";
-const require=createRequire(new URL("../.qa/package.json",import.meta.url));
-const {chromium}=require("playwright");
+const requirePlaywright=createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json",import.meta.url));
+const {chromium}=requirePlaywright("playwright");
 
 const base="http://127.0.0.1:19797";
 const processServer=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19797"],{cwd:path.resolve("frontend"),stdio:"ignore"});
@@ -18,7 +18,7 @@ try {
     await delay(200);
   }
   assert(ready,"production server did not start");
-  browser=await chromium.launch({headless:true,channel:"chrome"});
+  browser=await chromium.launch({headless:true,...(process.env.CI ? {} : {channel:"chrome"})});
   const paths=["/","/giong-chanh-day-ntt-one"];
   let passed=0;
   for(const width of [320,390,1440]) {
