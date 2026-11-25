@@ -34,7 +34,9 @@ try {
       await page.goto(base+pathname,{waitUntil:"domcontentloaded"});
       await page.evaluate(()=>window.scrollTo(0, Math.min(900,document.body.scrollHeight-innerHeight)));
       const initialScroll=await page.evaluate(()=>window.scrollY);
-      await page.getByRole("button",{name:"Mở tìm kiếm"}).click();
+      // Click the already-visible sticky icon without Playwright auto-scroll.
+      // This isolates genuine app navigation/scroll changes from test-driver scrolling.
+      await page.getByRole("button",{name:"Mở tìm kiếm"}).evaluate(element=>element.click());
       const input=page.getByRole("searchbox",{name:"Tìm cây giống, bài viết và kỹ thuật"});
       await input.waitFor({state:"visible",timeout:15000});
       await page.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Tìm cây giống, bài viết và kỹ thuật");
