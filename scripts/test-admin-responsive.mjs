@@ -35,6 +35,25 @@ for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
       const ok=res.status()===200&&!state.overflow&&state.email&&state.password&&state.hasSubmit&&!errors.length&&!serious.length;
       console.log(JSON.stringify({name,width,status:res.status(),ok,errors,serious:serious.map(x=>({id:x.id,nodes:x.nodes.length})),...state}));
       if(!ok)failures++;
+      if(process.env.ADMIN_QA_EMAIL && process.env.ADMIN_QA_PASSWORD){
+        await page.locator('input[type="email"]').fill(process.env.ADMIN_QA_EMAIL);
+        await page.locator('input[type="password"]').fill(process.env.ADMIN_QA_PASSWORD);
+        await page.locator('button[type="submit"]').click();
+        await page.waitForURL(u=>u.pathname==="/admin"||u.pathname==="/admin/",{timeout:15000});
+        for(const route of ["/admin","/admin/articles","/admin/products","/admin/orders","/admin/media-assets","/admin/media-assets/create","/admin/publications","/admin/publications/create"]){
+          errors.length=0;
+          const response=await page.goto(base+route,{waitUntil:"networkidle",timeout:25000});
+          const main=page.locator("main");
+          await main.waitFor({timeout:15000});
+          const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+          const a11y=await new AxeBuilder({page}).analyze();
+          const violations=a11y.violations.filter(x=>["critical","serious"].includes(x.impact));
+          const pass=response.status()===200 && new URL(page.url()).pathname===route && !overflow && !errors.length && !violations.length;
+          await page.screenshot({path:path.join(dir,name+"-"+width+"-"+route.replaceAll("/","-")+".png"),fullPage:true});
+          console.log(JSON.stringify({name,width,route,status:response.status(),pass,overflow,errors,serious:violations.map(x=>({id:x.id,nodes:x.nodes.length}))}));
+          if(!pass)failures++;
+        }
+      }
       await ctx.close();
     }
   }finally{await browser.close();}
