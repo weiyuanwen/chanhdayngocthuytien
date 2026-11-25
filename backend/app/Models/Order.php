@@ -17,4 +17,9 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function statusEvents()
+    {
+        return $this->hasMany(OrderStatusEvent::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
 }

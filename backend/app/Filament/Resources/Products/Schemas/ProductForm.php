@@ -16,10 +16,13 @@ class ProductForm
             ->components([
                 TextInput::make('name')
                     ->label('Tên sản phẩm')
-                    ->required(),
+                    ->required()->maxLength(255),
                 TextInput::make('slug')
                     ->label('Đường dẫn')
-                    ->required(),
+                    ->required()->maxLength(160)
+                    ->regex('/^[a-z0-9-]+$/D')
+                    ->unique(ignoreRecord:true)
+                    ->helperText('Dùng chữ thường, số, dấu gạch ngang. Giữ nguyên sau khi công khai URL.'),
                 Select::make('category')->label('Danh mục')->options([
                     'seedlings' => 'Cây giống',
                     'fertilizer' => 'Phân bón',
@@ -31,11 +34,12 @@ class ProductForm
                 TextInput::make('price')
                     ->label('Giá tham khảo (₫)')
                     ->required()
-                    ->numeric(),
+                    ->integer()->minValue(0),
                 TextInput::make('compare_price')
                     ->label('Giá niêm yết (₫)')
-                    ->numeric(),
-                TextInput::make('image_url')->label('Ảnh sản phẩm')->helperText('Ưu tiên đường dẫn nội bộ /images/...')->maxLength(255),
+                    ->integer()->minValue(0)
+                    ->gte('price'),
+                TextInput::make('image_url')->label('Ảnh sản phẩm')->helperText('Đường dẫn nội bộ /images/... (được kiểm tra khi xuất bản).')->maxLength(255)->regex('~^/images/[a-zA-Z0-9/_-]+\.[a-zA-Z0-9]+$~D'),
                 TextInput::make('tag')->label('Nhãn sản phẩm'),
                 Toggle::make('is_active')
                     ->label('Đang hiển thị')
@@ -43,7 +47,7 @@ class ProductForm
                 TextInput::make('sort_order')
                     ->label('Thứ tự hiển thị')
                     ->required()
-                    ->numeric()
+                    ->integer()->minValue(0)
                     ->default(0),
             ]);
     }

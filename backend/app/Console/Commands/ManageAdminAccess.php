@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class ManageAdminAccess extends Command
 {
-    protected $signature = 'admin:access {email} {action : grant or revoke}';
+    protected $signature = 'admin:access {email} {action : grant or revoke} {--role= : Optional editor, sales or support role when granting}';
     protected $description = 'Explicitly grant or revoke access to the administrative panel';
 
     public function handle(): int
@@ -18,7 +18,12 @@ class ManageAdminAccess extends Command
             $this->error('Use grant or revoke.');
             return self::FAILURE;
         }
-        return DB::transaction(function () use ($action) {
+        $role = $this->option('role');
+        if ($role !== null && ! in_array($role, ['editor','sales','support'], true)) {
+            $this->error('Use editor, sales or support for --role.');
+            return self::FAILURE;
+        }
+        return DB::transaction(function () use ($action, $role) {
             // Lock existing admin rows so simultaneous revocations cannot remove every admin.
             $admins = User::where('is_admin', true)->orderBy('id')->lockForUpdate()->get(['id']);
             $user = User::where('email', $this->argument('email'))->lockForUpdate()->first();
@@ -27,7 +32,10 @@ class ManageAdminAccess extends Command
                 $this->error('Cannot revoke the last administrator.');
                 return self::FAILURE;
             }
-            $user->forceFill(['is_admin'=>$action === 'grant'])->save();
+            $user->forceFill([
+                'is_admin'=>$action === 'grant' && $role === null,
+                'admin_role'=>$action === 'grant' ? $role : null,
+            ])->save();
             $this->info('Administrative access updated.');
             return self::SUCCESS;
         }, 3);

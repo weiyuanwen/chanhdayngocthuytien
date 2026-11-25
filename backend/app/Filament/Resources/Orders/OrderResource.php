@@ -24,6 +24,12 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    public static function canCreate(): bool { return false; }
+    public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'orders'); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
     public static function form(Schema $schema): Schema
     {
         return OrderForm::configure($schema);

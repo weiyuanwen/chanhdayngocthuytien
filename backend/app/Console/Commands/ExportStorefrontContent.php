@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 use App\Models\Article;
 use App\Models\Product;
 use App\Models\StorefrontEntry;
+use App\Support\ProductEditorial;
 use Illuminate\Console\Command;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
@@ -23,6 +24,8 @@ class ExportStorefrontContent extends Command {
         $original=collect($data['records']);
         $categories=collect($data['categories']);
         $sourceUrls=$original->where('kind','post')->pluck('url')->all();
+        $originalByKey=$original->keyBy(fn($r)=>$r['kind'].':'.$r['slug']);
+        $originalSlugs=$original->pluck('slug')->all();
         // Fail closed if the CMS has not been fully imported; avoid dropping pages.
         foreach ($original as $r) {
             if ($r['kind']==='post' ? !$articles->has($r['slug']) : !$entries->has($r['kind'].':'.$r['slug'])) {
@@ -44,10 +47,11 @@ class ExportStorefrontContent extends Command {
         };
         try {
             foreach ($articles as $a) {
-                if (!$a->is_published) continue;
-                $r=$original->first(fn($x)=>$x['kind']==='post'&&$x['slug']===$a->slug);
+                if (!$a->is_published || ($a->published_at && $a->published_at->isFuture())) continue;
+                $r=$originalByKey->get('post:'.$a->slug);
                 // Do not publish historical aliases/seed stubs as duplicate articles.
                 if (!$r && in_array($a->source_url,$sourceUrls,true)) continue;
+                if (!$r && in_array($a->slug,$originalSlugs,true)) throw new \RuntimeException('Article slug collides with an existing page: '.$a->slug);
                 if (blank($a->body)) throw new \RuntimeException('Empty published article: '.$a->slug);
                 if (!preg_match('/^[a-z0-9-]+$/D',$a->slug)) throw new \RuntimeException('Invalid article slug: '.$a->slug);
                 $cat=$categories->first(fn($c)=>mb_strtolower($c['name'])===mb_strtolower((string)$a->category));
@@ -61,13 +65,37 @@ class ExportStorefrontContent extends Command {
             foreach ($entries as $entry) {
                 if (!$entry->is_published) continue;
                 $r=$entry->source_metadata;
-                if (!$r || !in_array($entry->kind,['page','product'],true)) throw new \RuntimeException('Invalid entry metadata: '.$entry->slug);
+                if (!in_array($entry->kind,['page','product'],true)) throw new \RuntimeException('Invalid entry kind: '.$entry->slug);
+                if (!$r && $entry->kind === 'product') {
+                    $r = ['kind'=>'product','id'=>$entry->id,'slug'=>$entry->slug,'url'=>'',
+                        'categories'=>[], 'gallery'=>[], 'extraImages'=>[], 'videos'=>[],
+                        'sku'=>'', 'date'=>now()->toIso8601String(), 'modified'=>now()->toIso8601String()];
+                }
+                if (!$r) throw new \RuntimeException('Invalid entry metadata: '.$entry->slug);
                 $r['title']=$entry->title; $r['summary']=$entry->summary??''; $r['html']=$safeBody($entry->body??''); $r['image']=$localImage($entry->image_url);
                 if ($entry->kind==='product') {
                     $product=$catalog->get(preg_replace('/^giong-/','',$entry->slug));
-                    if ($product) { $r['price']=$product->price; $r['regularPrice']=$product->compare_price??$product->price; }
+                    if (! $product || ! $product->is_active) continue;
+                    ProductEditorial::validateForRelease($product,$entry);
+                    $r['sku']=$product->slug;
+                    $r['price']=$product->price;
+                    $r['regularPrice']=$product->compare_price??$product->price;
+                    $r['slug']=$entry->slug;
+                    $r['kind']='product';
+                    $r['id']=$r['id']??$product->id;
+                    $r['gallery']=$r['gallery']??[];
+                    $r['extraImages']=$r['extraImages']??[];
+                    $r['videos']=$r['videos']??[];
+                    $r['categories']=$r['categories']??[];
                 }
                 $records[]=$r;
+            }
+            // Normalize the publishing result, never create duplicate routes.
+            $publishedKeys=[];
+            foreach ($records as $record) {
+                $key=$record['kind'].':'.$record['slug'];
+                if (isset($publishedKeys[$key])) throw new \RuntimeException('Duplicate published content: '.$key);
+                $publishedKeys[$key]=true;
             }
             $data['records']=$records;
             $data['categories']=$categories->map(function($c) use ($records) { $c['count']=count(array_filter($records,fn($r)=>$r['kind']==='post'&&in_array($c['id'],$r['categories'],true))); return $c; })->values()->all();

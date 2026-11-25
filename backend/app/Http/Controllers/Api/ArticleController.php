@@ -6,16 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 class ArticleController extends Controller
 {
+    private function publicArticles(): Builder
+    {
+        return Article::query()->where('is_published', true)
+            ->where(fn(Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
     public function index(): JsonResponse
     {
         // Legacy array contract kept for existing clients. Prefer /api/v2/articles.
-        return response()->json(Article::query()
-            ->where('is_published', true)
+        return response()->json($this->publicArticles()
             ->orderByDesc('published_at')
             ->get(['id', 'title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'published_at']));
     }
@@ -28,7 +34,7 @@ class ArticleController extends Controller
         ]);
         $page = (int) ($data['page'] ?? 1);
         $perPage = (int) ($data['per_page'] ?? 12);
-        $items = Article::query()->where('is_published', true)
+        $items = $this->publicArticles()
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate($perPage, ['id', 'title', 'slug', 'category', 'excerpt', 'image_url', 'published_at'], 'page', $page);
         return response()->json([
@@ -40,7 +46,7 @@ class ArticleController extends Controller
 
     public function show(string $slug): JsonResponse
     {
-        $article = Article::query()->where('is_published', true)->where('slug', $slug)
+        $article = $this->publicArticles()->where('slug', $slug)
             ->firstOrFail(['id', 'title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'published_at']);
 
         // Admin-edited HTML must be sanitized when exposed to API clients, too.

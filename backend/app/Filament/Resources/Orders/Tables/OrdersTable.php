@@ -15,6 +15,7 @@ class OrdersTable
     {
         return $table
             ->modifyQueryUsing(fn(Builder $query) => $query->with('items'))
+            ->defaultPaginationPageOption(25)
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('id')->label('Mã đơn')->prefix('#')->searchable()->sortable(),

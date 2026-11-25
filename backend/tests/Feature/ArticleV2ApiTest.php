@@ -47,5 +47,10 @@ class ArticleV2ApiTest extends TestCase
         $this->assertStringNotContainsString('onerror', $html);
         $this->getJson('/api/v2/articles/private')->assertNotFound();
         $this->getJson('/api/v2/articles/unknown')->assertNotFound();
+        Article::create(['title'=>'Scheduled','slug'=>'scheduled',
+            'is_published'=>true,'published_at'=>now()->addDays(3),'body'=>'<p>Not live yet</p>']);
+        $this->getJson('/api/v2/articles/scheduled')->assertNotFound();
+        $this->getJson('/api/articles')->assertDontSee('scheduled');
+        $this->getJson('/api/v2/articles')->assertJsonMissing(['slug'=>'scheduled']);
     }
 }
