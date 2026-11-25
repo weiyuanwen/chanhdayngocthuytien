@@ -341,3 +341,44 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
   justify-self: start;
   min-height: 44px;
 }
+
+@media (max-width: 767px) {
+  .premium-header .container.premium-nav {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+    gap: 0 8px;
+  }
+
+  .premium-header .premium-brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .premium-header .premium-brand img {
+    width: 62px;
+    height: 62px;
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .premium-header .premium-brand span {
+    min-width: 0;
+  }
+
+  .premium-header .premium-nav-actions {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 375px) {
+  .premium-header .container.premium-nav {
+    width: calc(100% - 16px);
+  }
+}
