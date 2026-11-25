@@ -1,6 +1,8 @@
 # Header Global Search — UX / implementation / QA
 
-Date: 2026-11-25 · Branch `feat/full-storefront-migration` · PR #7.
+Date: 2026-11-25 · Branch `feat/full-storefront-migration`.
+
+**GitHub status:** PR #7 was already merged at commit `1c3f6e8` before this change. Global Search was committed afterwards (`5731707`), so this feature is on the branch and **not part of the merged PR #7 or `main`**. A separate approved integration step is required.
 
 ## Goal
 
