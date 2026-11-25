@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation } from "lucide-react";
 
 const source = "https://chanhdayngocthuytien.vn";
 const groups = [
@@ -17,6 +17,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const [active, setActive] = useState<number | null>(null);
   const [lastDesktop, setLastDesktop] = useState(0);
   const [mobile, setMobile] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<number | null>(null);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,13 +60,27 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   }
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1200px)");
-    const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); };
+    const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); setMobileGroup(null); };
     mq.addEventListener("change", reset);
     return () => { mq.removeEventListener("change", reset); if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); };
   }, []);
+  useLayoutEffect(() => {
+    if (!mobile || !header.current) return;
+    const element=header.current;
+    const siblings=Array.from(element.parentElement?.children??[]).filter((node):node is HTMLElement=>node instanceof HTMLElement&&node!==element&&!node.classList.contains("premium-nav-shade"));
+    const previous=siblings.map(node=>[node,node.inert] as const);
+    for(const node of siblings)node.inert=true;
+    trigger.current?.focus({preventScroll:true});
+    return()=>{for(const [node,inert] of previous)node.inert=inert;};
+  }, [mobile]);
   useEffect(() => {
     if (!expanded) return;
     function key(e: KeyboardEvent) {
+      if(mobile&&e.key==="Tab"&&header.current){
+        const items=Array.from(header.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")).filter(node=>!node.closest("[inert]")&&node.getClientRects().length>0&&getComputedStyle(node).visibility==="visible");
+        const first=items[0],last=items.at(-1);
+        if(first&&last&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();return;}
+      }
       if (e.key === "Escape") {
         e.preventDefault(); setActive(null); setMobile(false); trigger.current?.focus({preventScroll:true});
       }
@@ -86,7 +101,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", focus);
     };
-  }, [expanded]);
+  }, [expanded,mobile]);
   const group=groups[lastDesktop];
   return <>
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
@@ -107,7 +122,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
         <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
       </div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
-        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={active===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setActive(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(active===i?" is-expanded":"")} inert={active!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
+        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
         <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
       </nav></div></div>
     </header>
@@ -229,7 +244,30 @@ export function PlantCalculator({onConsult}:{onConsult:()=>void}) {
 }
 
 export function CompanyMap({src}:{src:string}) {
-  const [open,setOpen]=useState(false);
-  const url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Công ty TNHH SX & TM Ngọc Thủy Tiên Chư Sê Gia Lai");
-  return <div className="premium-map"><div className="premium-map-frame">{open?<iframe src={src} title="Bản đồ vị trí Công ty TNHH SX & TM Ngọc Thủy Tiên" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div><MapPin size={25}/><b>Vườn ươm tại Chư Sê</b><span>Thôn Hăngring, Gia Lai</span><button onClick={()=>setOpen(true)}>Hiện Google Maps</button></div>}</div><a href={url} target="_blank" rel="noreferrer">Mở Google Maps</a><p className="premium-map-hint">Nếu bản đồ tải chậm, mở Google Maps để xem vị trí công ty.</p></div>;
+  const [requested,setRequested]=useState(false);
+  const [loaded,setLoaded]=useState(false);
+  const frame=useRef<HTMLDivElement>(null);
+  const url="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent("Công ty TNHH SX & TM Ngọc Thủy Tiên, Chư Sê, Gia Lai");
+  useEffect(()=>{
+    const element=frame.current;
+    if(!element)return;
+    if(!("IntersectionObserver" in window)){const task=requestAnimationFrame(()=>setRequested(true));return()=>cancelAnimationFrame(task);}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){setRequested(true);observer.disconnect();}
+    },{rootMargin:"1000px 0px",threshold:0});
+    observer.observe(element);
+    return()=>observer.disconnect();
+  },[]);
+  return <section className="nursery-location" aria-labelledby="nursery-location-title">
+    <div className="nursery-location-copy">
+      <span className="nursery-location-kicker"><MapPin size={17} aria-hidden="true"/> GHÉ THĂM VƯỜN ƯƠM</span>
+      <h3 id="nursery-location-title">Gặp chúng tôi tại Gia Lai.</h3>
+      <p>Thôn Hăngring, xã Chư Sê, tỉnh Gia Lai</p>
+      <a className="nursery-directions" href={url} target="_blank" rel="noopener noreferrer"><Navigation size={18} aria-hidden="true"/> Chỉ đường đến vườn ươm</a>
+    </div>
+    <div ref={frame} className="nursery-location-map">
+      {!loaded&&<div className="nursery-map-placeholder" aria-hidden="true"><MapPin size={26}/><span>Vườn ươm Ngọc Thủy Tiên</span><small>{requested?"Đang tải bản đồ…":"Chư Sê, Gia Lai"}</small></div>}
+      {requested&&<iframe src={src} className={loaded?"is-loaded":""} title="Bản đồ vị trí Công ty TNHH SX & TM Ngọc Thủy Tiên" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>setLoaded(true)}/>}
+    </div>
+  </section>;
 }
