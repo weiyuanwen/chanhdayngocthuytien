@@ -19,10 +19,15 @@
 
 ## Operating cautions / outstanding acceptance work
 - Production publish depends on a secure shared storage and deployment runner. The local worker uses Docker's `ntt-next-local-api-1`; **this is not a production deploy agent**. A true production one-click publish is not enabled and must not be represented as such.
-- The browser-driven Admin review is **login screen only**. Authenticating a test account on the isolated QA runtime was blocked by access policy; full authenticated visual review, focus order, image upload control and forms across 390/768/1440 remain to be completed before declaring final UX approval. Filament Livewire feature tests exist.
+- Authenticated browser QA ran on the isolated SQLite runtime using a temporary QA account (removed after execution): 8 admin routes × 3 viewports (390/768/1440) × 2 engines (Chromium/WebKit). All 48 returned HTTP 200 with no page errors or document overflow; 20/48 passed the serious/critical axe gate, 28/48 failed. Article/product/order lists report `label-content-name-mismatch`; desktop routes report `color-contrast`. A subsequent attempt to provision a QA account for diagnostic rerun was blocked. Do not declare UX acceptance: fix both issues and rerun the full matrix with an authorized QA account. Actual upload workflow, seeded table content, keyboard/focus order and visual screenshot review remain pending.
 - The production canonical domain, staging topology, MySQL concurrent throughput and live rollback of deployed frontend still need independent verification.
 - The candidate exported from the local existing DB shows updates to 202 snapshot items; **never auto-apply** this candidate without content review.
 - No merge, deploy or Vercel configuration change is included in this branch. Source remains on the feature branch until review.
+
+## Follow-up verification (26/11/2026)
+- Worker `--once` exits nonzero when an approved job fails. Duplicate media uploads restore missing files and reject corrupted cached bytes; regression test added. Sanitizer and media release regressions added to CI.
+- Local Laravel suite: 38 passed, 475 assertions. ESLint and Next production build (413/413 pages) passed. Sanitizer (10 attacks) and media release/checksum/cleanup regressions passed. Login axe matrix passed 6/6. Authenticated matrix remains gated as described above; screenshots under `.qa/admin-ux/` are local-only.
+- `ADMIN_QA_EMAIL` and `ADMIN_QA_PASSWORD` optionally enable authenticated checks in `scripts/test-admin-responsive.mjs`; use an authorized isolated account only. `ADMIN_QA_BROWSER` and `ADMIN_QA_WIDTH` optionally narrow diagnostics; unset for full acceptance runs.
 
 ## Quality gates
 - `docker exec ntt-next-local-api-1 php artisan test`
