@@ -109,7 +109,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")} onPointerLeave={cancelHover}>
       <div className="container premium-nav">
-        <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 62px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
+        <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
           {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
           <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>

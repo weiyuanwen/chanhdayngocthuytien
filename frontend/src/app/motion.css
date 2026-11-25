@@ -346,7 +346,7 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
   .premium-header .container.premium-nav {
     display: grid;
     position: relative;
-    grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
     gap: 0 8px;
   }
 
@@ -357,14 +357,17 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
     min-width: 0;
   }
 
-  .premium-header .premium-brand img {
-    width: 62px;
-    height: 62px;
+  .premium-header .premium-brand .premium-brand-mobile {
+    display: block;
+    width: 38px;
+    height: 38px;
     position: absolute;
     inset-inline-start: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
+    object-fit: contain;
   }
+  .premium-header .premium-brand .premium-brand-desktop { display: none; }
 
   .premium-header .premium-brand span {
     min-width: 0;
