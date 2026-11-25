@@ -261,3 +261,29 @@ html:has(.premium-header.is-mobile-open),html:has(.premium-order-dialog[open]) {
 .order-modal h2.order-form-title {
   font-size: clamp(20px, 2.4vw, 26px);
 }
+
+.order-address {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.order-address legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.order-address select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #b9c5b9;
+  background: #fff;
+  color: var(--forest);
+  font: inherit;
+  font-size: 16px;
+}
+.order-address .premium-link {
+  justify-self: start;
+  min-height: 44px;
+}
