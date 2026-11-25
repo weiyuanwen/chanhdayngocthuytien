@@ -1,0 +1,35 @@
+.site-status {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f5f3e9;
+  color: #24583e;
+}
+
+.site-status section {
+  width: min(100%, 34rem);
+  border-top: 4px solid #7d9c54;
+  padding-top: 24px;
+}
+
+.site-status h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
+.site-status p { font-size: 17px; line-height: 1.6; }
+.site-status nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.site-status a,
+.site-status button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #24583e;
+  padding: 8px 16px;
+  color: #24583e;
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+}
+
+.site-status .site-status-primary { background: #24583e; color: #fff; }
+.site-status :focus-visible { outline: 3px solid #24583e; outline-offset: 3px; }
