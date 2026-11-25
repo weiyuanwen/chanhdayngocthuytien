@@ -22,7 +22,7 @@ Replace the header Search icon's direct navigation to the catalog/product discov
 - Next.js production build passed, TypeScript and ESLint passed; CSS formatter/structure checks passed.
 - Dedicated `node scripts/test-header-search.mjs`: **6/6** browser cases across 320, 390 and 1440px on homepage and product page: no URL/scroll jump, auto focus, accented/unaccented search results, suggestions, clear input, ESC focus restoration, mobile Menu↔Search mutual exclusion, desktop Mega Menu↔Search mutual exclusion, keyboard Enter routing.
 - Additional 390, 768, 1024 and 1440px Chromium + axe scan: no Search panel accessibility violations, no horizontal overflow or scroll-position shift, focus enters the search field. Mobile/tablet background scroll is locked while Search is open.
-- Full storefront QA: Chrome **32/32**, WebKit **32/32**, motion/accessibility **24/24**.
+- Full storefront QA: Chrome **32/32**, WebKit **32/32**, motion/accessibility **24/24**. Dedicated search smoke checks also run through the quality workflow in GitHub Actions (Chromium on Linux); CI must finish green after each commit.
 - Mobile Lighthouse 12 local production build spot check after change: home **91/100** (LCP 3314ms), product **92/100** (LCP 3064ms). This is one simulated run each, not proof of field performance or achievement of the older >95 target.
 
 ## Known release considerations
