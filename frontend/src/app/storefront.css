@@ -501,6 +501,14 @@
   font: inherit;
   color: #193327;
 }
+.store-search:focus-within,
+.shop-sort:focus-within {
+  background-color: #e1ead9;
+}
+.store-search input:focus,
+.shop-sort select:focus {
+  background: transparent;
+}
 .store-search > span {
   font-size: 12px;
   color: #526057;
@@ -896,7 +904,15 @@
 .store-asset-grid img {
   object-fit: contain;
 }
-.storefront-page :where(a, button, input, select, textarea):focus-visible {
+.storefront-page
+  :where(
+    a,
+    button,
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"],
+    input[type="file"]
+  ):focus-visible {
   outline: 2px solid #426b3e;
   outline-offset: 3px;
 }
