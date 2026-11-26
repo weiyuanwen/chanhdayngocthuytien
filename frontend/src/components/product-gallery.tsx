@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function ProductGallery({ images, title }: { images: { url: string; alt: string }[]; title: string }) {
   const [active, setActive] = useState(0);
+  const [visited, setVisited] = useState(() => new Set([0]));
   const rail = useRef<HTMLDivElement>(null);
   const thumbs = useRef<HTMLDivElement>(null);
   const requested = useRef<number | null>(null);
@@ -21,6 +22,7 @@ export function ProductGallery({ images, title }: { images: { url: string; alt: 
         Math.min(images.length - 1, Math.round(element.scrollLeft / (element.clientWidth || 1))),
       );
       setActive(index);
+      setVisited((previous) => previous.has(index) ? previous : new Set([...previous, index]));
       const strip = thumbs.current,
         thumb = strip?.children[index] as HTMLElement | undefined;
       if (strip && thumb) {
@@ -60,6 +62,7 @@ export function ProductGallery({ images, title }: { images: { url: string; alt: 
     if (!element || !images.length) return;
     const next = Math.max(0, Math.min(images.length - 1, index));
     requested.current = next;
+    setVisited((previous) => previous.has(next) ? previous : new Set([...previous, next]));
     element.scrollTo({
       left: element.clientWidth * next,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -92,12 +95,13 @@ export function ProductGallery({ images, title }: { images: { url: string; alt: 
           }}
         >
           {images.map((item, index) => (
-            <div key={item.url} className="store-gallery-image" aria-hidden={index !== active}>
+            <div key={item.url} className="store-gallery-image" aria-hidden={index !== active} data-full-image={visited.has(index)}>
               <ProductMedia
                 src={item.url}
                 alt={item.alt || title}
                 eager={index === 0}
-                sizes="(max-width:767px) calc(100vw - 32px), 48vw"
+                thumbnail={!visited.has(index)}
+                sizes={visited.has(index) ? "(max-width:767px) calc(100vw - 32px), 48vw" : "(max-width:767px) 64px, 76px"}
               />
             </div>
           ))}

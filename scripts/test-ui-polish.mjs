@@ -16,6 +16,9 @@ try{
    const browser=await engine.launch({headless:true,...(engine===chromium&&!process.env.CI?{channel:"chrome"}:{})});
    try{
      const page=await browser.newPage(options);page.setDefaultTimeout(15000);const errors=[];page.on("pageerror",e=>errors.push(e.message));
+     // This rapid route sweep isolates UI from speculative background requests.
+     // Default-network search warmup and normal video playback have dedicated regression suites.
+     await page.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
      await page.route(/^https:\/\//,r=>r.abort());
      await page.route("**/api/products",r=>r.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{slug:"chanh-day-ntt-one",name:"Chanh dây NTT One",category:"seedlings",price:2250000,compare_price:null}])}));
      const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();};
@@ -35,7 +38,9 @@ try{
        await goto("/giong-chanh-day-ntt-one");const gallery=page.locator(".store-gallery");const thumbs=gallery.locator(".store-thumbnails button");assert(await thumbs.count()>1);
        const rail=gallery.locator(".store-gallery-main");
        const waitActive=async(n)=>{await page.waitForFunction(n=>document.querySelectorAll(".store-thumbnails button")[n]?.getAttribute("aria-pressed")==="true",n);await page.waitForFunction(n=>{const e=document.querySelector(".store-gallery-main");return Math.abs(e.scrollLeft-e.clientWidth*n)<2;},n);};
+       assert.equal(await rail.locator('[data-full-image="true"]').count(),1,"Only the first full-size gallery image should be requested initially");
        await thumbs.nth(1).click();await waitActive(1);
+       assert.equal(await rail.locator('[data-full-image="true"]').count(),2,"Load full resolution when selected");
        await rail.focus();await page.keyboard.press("ArrowLeft");await waitActive(0);
        await gallery.getByRole("button",{name:"Ảnh tiếp theo",exact:true}).click();await waitActive(1);
        await rail.evaluate(el=>el.scrollTo({left:0,behavior:"instant"}));await waitActive(0);
