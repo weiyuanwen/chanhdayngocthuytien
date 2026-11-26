@@ -295,6 +295,19 @@ body:has(.premium-order-dialog[open]) .contact-hub-panel {
     height: 300px;
   }
 }
+@media (max-width: 1200px) {
+  .premium-home .footer-group > a {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .premium-home .footer-legal a {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
 @media (max-width: 767px) {
   .premium-home {
     --contact-dock: 68px;

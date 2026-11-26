@@ -49,6 +49,7 @@ jobs:
           node ../scripts/test-header-consistency.mjs
           node ../scripts/test-skeleton-navigation.mjs
           node ../scripts/test-desktop-header-focus.mjs
+          node ../scripts/test-ui-polish.mjs
 
   backend:
     name: Laravel tests

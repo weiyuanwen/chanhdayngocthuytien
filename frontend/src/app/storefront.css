@@ -441,6 +441,7 @@
   font-size: clamp(33px, 5vw, 60px);
   font-weight: 700;
   letter-spacing: -0.045em;
+  text-wrap: balance;
   line-height: 1.14;
   margin: 0 0 16px;
   color: #193327;
@@ -486,7 +487,7 @@
   border: 1px solid #bfcabc;
   background: white;
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 6px 12px;
   margin-bottom: 24px;
 }
 .store-search label {
@@ -497,7 +498,7 @@
   width: 100%;
   border: 0;
   background: transparent;
-  min-height: 36px;
+  min-height: 44px;
   font: inherit;
   color: #193327;
 }
@@ -507,7 +508,24 @@
 }
 .store-search input:focus,
 .shop-sort select:focus {
+  background-color: transparent;
+}
+.store-search > svg {
+  flex-shrink: 0;
+}
+.store-search-clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
+  color: inherit;
+}
+.store-search input::placeholder {
+  color: #667363;
+  opacity: 1;
 }
 .store-search > span {
   font-size: 12px;
@@ -602,10 +620,6 @@
   border-radius: 10px;
   background: white;
   font-weight: 600;
-}
-.store-pagination button[aria-current="page"] {
-  background: #193327;
-  color: white;
 }
 .store-pagination button:disabled {
   opacity: 0.5;
@@ -742,18 +756,68 @@
   align-items: start;
   margin-bottom: 64px;
 }
-.store-gallery-main {
+.store-gallery-stage {
   position: relative;
+  min-width: 0;
+}
+.store-gallery-main {
+  display: flex;
   aspect-ratio: 1;
   background: #e8ede2;
   border-radius: 18px;
-  overflow: hidden;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
+.store-gallery-image {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.store-gallery-prev,
+.store-gallery-next,
+.store-gallery-count {
+  position: absolute;
+  background: #f8f7f1;
+  color: #193327;
+  border-radius: 999px;
+}
+.store-gallery-prev,
+.store-gallery-next {
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border: 0;
+  width: 44px;
+  height: 44px;
+}
+.store-gallery-prev {
+  left: 8px;
+}
+.store-gallery-next {
+  right: 8px;
+}
+.store-gallery-prev:disabled,
+.store-gallery-next:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.store-gallery-count {
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
 .store-gallery-main img,
 .store-thumbnails img {
   object-fit: contain;
 }
 .store-thumbnails {
+  position: relative;
   display: flex;
   gap: 8px;
   padding: 12px 0;
@@ -935,6 +999,9 @@
     padding-bottom: 45px;
   }
   .store-breadcrumb {
+    margin-bottom: 18px;
+  }
+  .store-intro {
     margin-bottom: 24px;
   }
   .store-product-detail,
@@ -960,7 +1027,7 @@
   }
   .store-search {
     gap: 8px;
-    padding: 8px 12px;
+    padding: 4px 10px;
   }
   .store-search > span {
     font-size: 11px;
@@ -1083,10 +1150,11 @@
   min-height: 52px;
 }
 .shop-sort select {
-  background: transparent;
+  background-color: transparent;
   border: 0;
   min-height: 46px;
-  font-size: 14px;
+  font: inherit;
+  color: inherit;
 }
 .shop-catalog-status {
   font-size: 13px;
@@ -1316,5 +1384,22 @@
   }
   .store-purchase-actions .premium-primary {
     font-size: 12px;
+  }
+}
+
+/* Preserve native select semantics, without the platform's inset chrome. */
+.premium-home :where(.shop-sort, .store-checkout, .premium-calc-grid, .order-address) select {
+  appearance: none;
+  font-family: inherit;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23193327' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+@media (max-width: 1200px) {
+  .premium-home
+    :where(.store-purchase, .store-cart-line, .store-checkout, .shop-sort, .order-address)
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
   }
 }

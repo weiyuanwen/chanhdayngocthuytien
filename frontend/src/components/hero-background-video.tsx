@@ -2,41 +2,53 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function HeroBackgroundVideo({
-  src = "/videos/vuon-uom-hero.mp4",
-}: { src?: string }) {
+export function HeroBackgroundVideo({ src = "/videos/vuon-uom-hero.mp4" }: { src?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [requested, setRequested] = useState(false);
   const [inView, setInView] = useState(false);
   const [ready, setReady] = useState(false);
+  const [foreground, setForeground] = useState(true);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (
+      navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string } }
+    ).connection;
     const update = () => {
-      setEnabled(document.readyState === "complete" && !preference.matches);
-      if (preference.matches) {
+      const constrained = connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? "");
+      setEnabled(document.readyState === "complete" && !preference.matches && !constrained);
+      if (preference.matches || constrained) {
         setRequested(false);
         setReady(false);
       }
     };
     if (document.readyState === "complete") update();
     else window.addEventListener("load", update, { once: true });
+    const visibility = () => setForeground(!document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    connection?.addEventListener?.("change", update);
     preference.addEventListener("change", update);
 
     return () => {
       window.removeEventListener("load", update);
       preference.removeEventListener("change", update);
+      connection?.removeEventListener?.("change", update);
+      document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
 
   useEffect(() => {
     if (!enabled || !video.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      const visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
-      setInView(visible);
-      if (visible) setRequested(true);
-    }, { threshold: 0.1 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
+        setInView(visible);
+        if (visible) setRequested(true);
+      },
+      { threshold: 0.1 },
+    );
     observer.observe(video.current);
     return () => observer.disconnect();
   }, [enabled]);
@@ -44,9 +56,9 @@ export function HeroBackgroundVideo({
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    if (enabled && requested && inView) void player.play().catch(() => {});
+    if (enabled && requested && inView && foreground) void player.play().catch(() => {});
     else player.pause();
-  }, [enabled, inView, requested, src]);
+  }, [enabled, inView, requested, foreground, src]);
 
   return (
     <video
