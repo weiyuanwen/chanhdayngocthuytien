@@ -72,6 +72,7 @@ try{
        }
        const hub=page.locator(".contact-hub-trigger");
        await hub.click();await page.locator(".contact-hub-panel.is-open").waitFor({state:"visible"});
+       await page.waitForFunction(()=>document.activeElement?.closest(".contact-hub-panel")!==null);
        await page.keyboard.press("Escape");await page.waitForFunction(()=>document.querySelector(".contact-hub-panel")?.inert);
        if(!process.env.CI&&["iphone","desktop"].includes(name))await page.screenshot({path:path.join(dir,name+"-footer.jpg"),type:"jpeg",quality:65,animations:"disabled"});
        if(name==="small"){
