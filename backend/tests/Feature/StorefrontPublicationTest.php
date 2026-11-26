@@ -23,6 +23,8 @@ class StorefrontPublicationTest extends TestCase {
             $this->artisan('content:import-storefront',['file'=>$input,'--apply'=>true])->assertSuccessful();
             $this->assertDatabaseCount('articles',1);
             $this->assertDatabaseCount('storefront_entries',2);
+            \App\Models\Product::create(['name'=>'Test seedling','slug'=>'chanh-day-ntt-one','price'=>100000,'is_active'=>true]);
+            StorefrontEntry::where('kind','product')->update(['body'=>'<p>Approved product</p>','image_url'=>'/images/test.webp']);
             Article::where('slug','article')->update(['title'=>'Edited','body'=>'<p>Edited <a href="/cua-hang">Shop</a></p><script>alert(1)</script>']);
             StorefrontEntry::where('slug','about')->update(['title'=>'Edited page']);
             $this->artisan('content:import-storefront',['file'=>$input,'--apply'=>true])->assertSuccessful();

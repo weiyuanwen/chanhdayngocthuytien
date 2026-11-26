@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Orders\Tables;
 use App\Models\Order;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class OrdersTable
@@ -14,7 +14,8 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->with('items'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('items'))
+            ->defaultPaginationPageOption(25)
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('id')->label('Mã đơn')->prefix('#')->searchable()->sortable(),
@@ -23,7 +24,7 @@ class OrdersTable
                     ->searchable(),
                 TextColumn::make('items')
                     ->label('Sản phẩm')
-                    ->getStateUsing(fn (Order $record): string => $record->items->map(fn ($item): string => $item->product_name.' ×'.$item->quantity)->implode(', ')),
+                    ->getStateUsing(fn (Order $record): string => $record->items->map(fn ($item): string => $item->product_name.' ×'.$item->quantity)->implode(', '))->limit(70)->wrap(),
                 TextColumn::make('phone')
                     ->label('Điện thoại')
                     ->searchable(),
@@ -39,12 +40,9 @@ class OrdersTable
                     ->sortable(),
                 TextColumn::make('payment_method')
                     ->label('Thanh toán')
-                    ->formatStateUsing(fn () => 'COD')
-                    ->searchable(),
+                    ->formatStateUsing(fn () => 'COD')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('confirmed_at')
-                    ->label('Xác nhận lúc')
-                    ->dateTime()
-                    ->sortable(),
+                    ->label('Xác nhận lúc')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -54,10 +52,11 @@ class OrdersTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
             ->filters([
                 SelectFilter::make('status')->label('Trạng thái')->options([
-                    'pending_confirmation'=>'Chờ xác nhận','confirmed'=>'Đã xác nhận','preparing'=>'Đang chuẩn bị',
-                    'shipping'=>'Đang giao','completed'=>'Hoàn tất','cancelled'=>'Đã hủy',
+                    'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
+                    'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy',
                 ]),
             ])
             ->recordActions([

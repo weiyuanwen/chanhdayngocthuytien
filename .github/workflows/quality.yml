@@ -16,7 +16,8 @@ concurrency:
 jobs:
   frontend:
     name: Frontend build and lint
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 browser installation supports Ubuntu 24.04, not 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
       run:
@@ -37,6 +38,15 @@ jobs:
       - run: npm run lint:css
       - run: npm run build
       - run: node ../scripts/test-asset-aliases.mjs
+      - run: node ../scripts/test-sanitizer-security.mjs
+      - run: node ../scripts/test-publication-media.mjs
+      - name: Browser smoke — Global Search
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node ../scripts/test-header-search.mjs
+          node ../scripts/test-header-consistency.mjs
+          node ../scripts/test-skeleton-navigation.mjs
 
   backend:
     name: Laravel tests

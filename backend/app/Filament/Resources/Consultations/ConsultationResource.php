@@ -17,6 +17,11 @@ class ConsultationResource extends Resource {
     protected static ?string $navigationLabel='Yêu cầu tư vấn';
     protected static string|UnitEnum|null $navigationGroup='Khách hàng';
     public static function canCreate(): bool { return false; }
+    public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'consultations'); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
     public static function form(Schema $schema): Schema {
         return $schema->components([
             TextInput::make('customer_name')->label('Khách hàng')->disabled(),

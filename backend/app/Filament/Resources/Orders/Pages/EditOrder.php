@@ -3,7 +3,11 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
+use App\Support\OrderWorkflow;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class EditOrder extends EditRecord
 {
@@ -11,9 +15,32 @@ class EditOrder extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (in_array($data['status'] ?? '', ['confirmed','preparing','shipping','completed'], true) && !$this->record->confirmed_at && empty($data['confirmed_at'])) {
-            $data['confirmed_at'] = now();
-        }
+        unset($data['confirmed_at']);
+
         return $data;
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data): Model {
+            /** @var Order $fresh */
+            $fresh = Order::query()->lockForUpdate()->findOrFail($record->getKey());
+            $from = $fresh->status;
+            $to = $data['status'] ?? $from;
+            OrderWorkflow::validate($from, $to);
+            if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
+                $data['confirmed_at'] = now();
+            }
+            $fresh->update($data);
+            if ($from !== $to) {
+                $fresh->statusEvents()->create([
+                    'previous_status' => $from,
+                    'next_status' => $to,
+                    'user_id' => auth()->id(),
+                ]);
+            }
+
+            return $fresh;
+        }, 3);
     }
 }

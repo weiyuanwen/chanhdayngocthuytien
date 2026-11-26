@@ -3,17 +3,55 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
-use Filament\Actions\DeleteAction;
+use App\Models\StorefrontEntry;
+use App\Support\ProductEditorial;
+use App\Support\RedirectManager;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class EditProduct extends EditRecord
 {
     protected static string $resource = ProductResource::class;
 
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data): Model {
+            $fresh = $record->newQuery()->lockForUpdate()->findOrFail($record->getKey());
+            $oldSlug = $fresh->slug;
+            $newSlug = $data['slug'] ?? $oldSlug;
+            if ($oldSlug !== $newSlug) {
+                RedirectManager::record('/giong-'.$oldSlug, '/giong-'.$newSlug, auth()->id());
+                $editorial = ProductEditorial::ensure($fresh);
+                if (StorefrontEntry::where('kind', 'product')->where('slug', 'giong-'.$newSlug)->exists()) {
+                    throw ValidationException::withMessages(['data.slug' => 'Đường dẫn sản phẩm đã được sử dụng.']);
+                }
+                $metadata = $editorial->source_metadata ?? [];
+                $metadata['slug'] = 'giong-'.$newSlug;
+                $editorial->update(['slug' => 'giong-'.$newSlug, 'source_metadata' => $metadata]);
+                // Slug is canonical, never silently change publicly deployed URL until release is reviewed.
+            }
+            $fresh->update($data);
+
+            return $fresh;
+        }, 3);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            Action::make('editEditorial')
+                ->label('Biên tập trang sản phẩm')
+                ->icon('heroicon-o-document-text')
+                ->url(fn () => route('filament.admin.resources.storefront-entries.edit', ['record' => ProductEditorial::ensure($this->record)->id])),
+            Action::make('releaseInstructions')
+                ->label('Cách đưa sản phẩm lên website')
+                ->icon('heroicon-o-information-circle')
+                ->modalHeading('Quy trình xuất bản có kiểm duyệt')
+                ->modalDescription('1. Lưu sản phẩm và biên tập trang chi tiết. 2. Bật xuất bản. 3. Xuất bản nháp bằng lệnh release, kiểm tra nội dung, media và URL. 4. Chỉ áp dụng snapshot đã được duyệt và build Next.js. Thao tác lưu trong Admin không tự deploy website.')
+                ->modalSubmitAction(false),
         ];
     }
 }
