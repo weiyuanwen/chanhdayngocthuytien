@@ -6,9 +6,9 @@ import Image from "next/image";
 import { ArrowRight, Search, X, Lightbulb } from "lucide-react";
 
 const fold=(value:string)=>value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim();
-type Props={open:boolean;onClose:()=>void;onNavigate:()=>void;inputRef:React.RefObject<HTMLInputElement|null>};
+type Props={open:boolean;onNavigate:()=>void;inputRef:React.RefObject<HTMLInputElement|null>};
 const suggestions=["NTT ONE","Đài Nông 1","Kỹ thuật trồng","Bệnh cây chanh dây"];
-export function HeaderSearch({open,onClose,onNavigate,inputRef}:Props){
+export function HeaderSearch({open,onNavigate,inputRef}:Props){
   const router=useRouter();
   const [query,setQuery]=useState("");
   const [results,setResults]=useState<SearchResult[]|null>(null);
@@ -42,8 +42,7 @@ export function HeaderSearch({open,onClose,onNavigate,inputRef}:Props){
   const choose=(value:string)=>{setQuery(value);inputRef.current?.focus({preventScroll:true});};
   return <div className="container premium-search-content">
     <div className="premium-search-head">
-      <div><p className="premium-search-kicker">TÌM KIẾM NHANH</p><h2 id="premium-search-title">Bạn đang tìm gì?</h2></div>
-      <button type="button" className="premium-search-close" onClick={onClose} aria-label="Đóng bảng tìm kiếm"><X size={22}/></button>
+      <p className="premium-search-kicker">TÌM KIẾM NHANH</p><h2 id="premium-search-title">Bạn đang tìm gì?</h2>
     </div>
     <div className="premium-search-field"><Search size={22} aria-hidden="true"/>
       <input ref={inputRef} type="search" value={query} aria-label="Tìm cây giống, bài viết và kỹ thuật" autoComplete="off" placeholder="Tên giống, kỹ thuật trồng, chăm sóc…" onChange={event=>setQuery(event.target.value)} aria-controls="premium-search-results" onKeyDown={event=>{if(event.key==="Enter"&&ranked[0]){event.preventDefault();window.dispatchEvent(new CustomEvent("storefront:navigation-start",{detail:{href:ranked[0].href}}));onNavigate();router.push(ranked[0].href);}}}/>

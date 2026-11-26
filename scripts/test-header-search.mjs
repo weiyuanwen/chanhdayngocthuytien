@@ -44,6 +44,11 @@ try {
       await page.getByRole("button",{name:"Mở tìm kiếm"}).evaluate(element=>element.click());
       const input=page.getByRole("searchbox",{name:"Tìm cây giống, bài viết và kỹ thuật"});
       await input.waitFor({state:"visible",timeout:15000});
+      assert.equal(await page.getByRole("button",{name:/^Đóng (bảng )?tìm kiếm$/}).count(),1,"Only one accessible search close button");
+      assert.equal(await page.locator("#premium-search-panel .premium-search-close").count(),0,"No duplicate close button in the panel");
+      const close=page.getByRole("button",{name:"Đóng tìm kiếm",exact:true});
+      assert.equal(await close.getAttribute("aria-controls"),"premium-search-panel");
+      assert.equal(await close.getAttribute("aria-expanded"),"true");
       await page.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Tìm cây giống, bài viết và kỹ thuật");
       assert.equal(await page.evaluate(()=>window.scrollY),initialScroll,"Search must not jump to product section");
       assert.equal(new URL(page.url()).pathname,pathname,"Search must not navigate when opening");
@@ -57,6 +62,7 @@ try {
       assert((await page.locator(".premium-search-result").first().getAttribute("href"))?.includes("giong"),"Relevant product should be first");
       await page.getByRole("button",{name:"Xóa từ khóa"}).click();
       assert.equal(await input.inputValue(),"");
+      assert.equal(await page.getByRole("button",{name:"Đóng tìm kiếm",exact:true}).count(),1,"Clearing query must not close the panel");
       await page.getByRole("button",{name:"Đài Nông 1"}).click();
       assert.equal(await input.inputValue(),"Đài Nông 1");
       const sizes=await page.evaluate(()=>({vw:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:getComputedStyle(document.documentElement).overflow}));
