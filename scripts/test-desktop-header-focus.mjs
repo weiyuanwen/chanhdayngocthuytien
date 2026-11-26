@@ -23,7 +23,11 @@ try{
         const page=await browser.newPage({viewport:{width,height}});
         const errors=[];
         page.on("pageerror",e=>errors.push(e.message));
-        await page.goto(base,{waitUntil:"networkidle"});
+        page.setDefaultTimeout(15000);
+        console.log(JSON.stringify({name,width,height,phase:"desktop-start"}));
+        await page.goto(base,{waitUntil:"domcontentloaded",timeout:15000});
+        // Analytics, images and media need not finish to test a hydrated header.
+        await page.locator('.premium-header[data-header-ready="true"]').waitFor({state:"visible"});
         const menu=page.locator("#premium-mega");
         const buttons=page.locator(".premium-nav-links button");
         await buttons.first().hover();
@@ -76,7 +80,8 @@ try{
           assert.equal(style.outline,"none","Form outline still present");
           assert.equal(style.shadow,"none","Form shadow still present");
         }
-        await page.goto(base+"/cua-hang",{waitUntil:"networkidle"});
+        await page.goto(base+"/cua-hang",{waitUntil:"domcontentloaded",timeout:15000});
+        await page.locator(".store-search input:enabled").waitFor({state:"visible"});
         for(const locator of [page.locator(".store-search input"),page.locator(".shop-sort select")]){
           await locator.focus();
           assert.equal(await locator.evaluate(el=>getComputedStyle(el).outlineStyle),"none");

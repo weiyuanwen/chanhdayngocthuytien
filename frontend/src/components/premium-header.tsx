@@ -87,7 +87,13 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     const mq = window.matchMedia("(max-width: 1200px)");
     const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); setMobileGroup(null); setSearchOpen(false); };
     mq.addEventListener("change", reset);
-    return () => { mq.removeEventListener("change", reset); if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); };
+    const element=header.current;
+    if(element)element.dataset.headerReady="true";
+    return () => {
+      if(element)delete element.dataset.headerReady;
+      mq.removeEventListener("change", reset);
+      if(hoverTimer.current!==null)clearTimeout(hoverTimer.current);
+    };
   }, []);
   useLayoutEffect(() => {
     if (!(mobile || searchOpen) || !header.current) return;
