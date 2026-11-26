@@ -1,17 +1,16 @@
-import type { SearchResult } from "@/lib/search-index";
+import { getCachedSearchIndex, loadSearchIndex, rankSearchIndex } from "@/lib/search-index";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Search, X, Lightbulb } from "lucide-react";
 
-const fold=(value:string)=>value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim();
 type Props={open:boolean;onNavigate:()=>void;inputRef:React.RefObject<HTMLInputElement|null>};
 const suggestions=["NTT ONE","Đài Nông 1","Kỹ thuật trồng","Bệnh cây chanh dây"];
 export function HeaderSearch({open,onNavigate,inputRef}:Props){
   const router=useRouter();
   const [query,setQuery]=useState("");
-  const [results,setResults]=useState<SearchResult[]|null>(null);
+  const [results,setResults]=useState(getCachedSearchIndex);
   const [error,setError]=useState(false);
   useEffect(()=>{
     if(!open)return;
@@ -20,32 +19,19 @@ export function HeaderSearch({open,onNavigate,inputRef}:Props){
   },[open,inputRef]);
   useEffect(()=>{
     if(!open || results!==null || error)return;
-    const controller=new AbortController();
-    fetch("/api/search-index",{signal:controller.signal}).then(async response=>{
-      if(!response.ok)throw Error("Search index unavailable");
-      const data:unknown=await response.json();
-      if(!Array.isArray(data)||!data.every(item=>item&&typeof item==="object"&&typeof item.href==="string"&&typeof item.title==="string"&&typeof item.category==="string"&&typeof item.kind==="string"))
-        throw Error("Invalid search index");
-      setResults(data as SearchResult[]);
-    }).catch(()=>{if(!controller.signal.aborted)setError(true);});
-    return ()=>controller.abort();
+    let subscribed=true;
+    loadSearchIndex().then(data=>{if(subscribed)setResults(data);})
+      .catch(()=>{if(subscribed)setError(true);});
+    return ()=>{subscribed=false;};
   },[open,results,error]);
-  const words=fold(query).split(/\s+/).filter(Boolean);
-  const ranked=(results??[]).filter(item=>{
-    if(!words.length)return item.featured;
-    const hay=fold(item.title+" "+item.description+" "+item.category);
-    return words.every(word=>hay.includes(word));
-  }).sort((a,b)=>{
-    const score=(item:SearchResult)=> (item.kind==="product"?12:0)+(item.featured?5:0)+(words.length?(fold(item.title).startsWith(words[0])?10:0):0);
-    return score(b)-score(a);
-  }).slice(0,8);
+  const ranked=useMemo(()=>rankSearchIndex(results,query),[results,query]);
   const choose=(value:string)=>{setQuery(value);inputRef.current?.focus({preventScroll:true});};
   return <div className="container premium-search-content">
     <div className="premium-search-head">
       <p className="premium-search-kicker">TÌM KIẾM NHANH</p><h2 id="premium-search-title">Bạn đang tìm gì?</h2>
     </div>
     <div className="premium-search-field"><Search size={22} aria-hidden="true"/>
-      <input ref={inputRef} type="search" value={query} aria-label="Tìm cây giống, bài viết và kỹ thuật" autoComplete="off" placeholder="Tên giống, kỹ thuật trồng, chăm sóc…" onChange={event=>setQuery(event.target.value)} aria-controls="premium-search-results" onKeyDown={event=>{if(event.key==="Enter"&&ranked[0]){event.preventDefault();window.dispatchEvent(new CustomEvent("storefront:navigation-start",{detail:{href:ranked[0].href}}));onNavigate();router.push(ranked[0].href);}}}/>
+      <input ref={inputRef} type="text" role="searchbox" inputMode="search" enterKeyHint="search" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={query} aria-label="Tìm cây giống, bài viết và kỹ thuật" autoComplete="off" placeholder="Tên giống, kỹ thuật trồng, chăm sóc…" onChange={event=>setQuery(event.target.value)} aria-controls="premium-search-results" onKeyDown={event=>{if(event.key==="Enter"&&ranked[0]){event.preventDefault();window.dispatchEvent(new CustomEvent("storefront:navigation-start",{detail:{href:ranked[0].href}}));onNavigate();router.push(ranked[0].href);}}}/>
       {query&&<button type="button" onClick={()=>choose("")} aria-label="Xóa từ khóa"><X size={18}/></button>}
     </div>
     {!query&&<div className="premium-search-suggestions"><p><Lightbulb size={15} aria-hidden="true"/> Gợi ý từ nhà vườn</p><div>{suggestions.map(item=><button type="button" key={item} onClick={()=>choose(item)}>{item}</button>)}</div></div>}
