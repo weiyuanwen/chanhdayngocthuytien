@@ -38,6 +38,12 @@ try {
       const errors=[];
       page.on("pageerror",error=>errors.push(error.message));
       await page.goto(base+scenario.from,{waitUntil:"domcontentloaded"});
+      // Server HTML can expose links before React's navigation listener and
+      // client catalog/journal links have hydrated. Test the hydrated SPA path.
+      await page.waitForFunction(()=>document.documentElement.dataset.navigationReady==="true",null,{timeout:14000});
+      if(scenario.from==="/cua-hang"||scenario.from==="/kien-thuc"){
+        await page.locator(".store-search input:enabled").waitFor({state:"visible",timeout:14000});
+      }
       const link=page.locator(scenario.selector).first();
       await link.waitFor({state:"visible",timeout:14000});
       const target=new URL(await link.getAttribute("href"),base);

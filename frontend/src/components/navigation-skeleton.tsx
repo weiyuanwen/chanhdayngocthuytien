@@ -86,7 +86,9 @@ export function NavigationSkeleton() {
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("storefront:navigation-start", onProgrammatic);
     window.addEventListener("popstate", onBack);
+    document.documentElement.dataset.navigationReady = "true";
     return () => {
+      delete document.documentElement.dataset.navigationReady;
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("storefront:navigation-start", onProgrammatic);
       window.removeEventListener("popstate", onBack);
