@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Order;
+use App\Models\ConsultationRequest;
 use App\Models\Product;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -36,11 +37,13 @@ check(getenv('NTT_ORDER_RACE') === '1' && app()->environment('testing')
 
 if (($argv[1] ?? '') === 'worker') {
     [$directory, $index, $payload] = [$argv[2], $argv[3], json_decode(base64_decode($argv[4], true), true, 512, JSON_THROW_ON_ERROR)];
+    $resource = ($argv[5] ?? 'orders') === 'consultations' ? 'consultations' : 'orders';
+    $table = $resource === 'consultations' ? 'consultation_requests' : 'orders';
     // Pause every worker AFTER its first idempotency lookup. This proves
     // actual overlapping misses, not merely concurrent process startup.
     $miss = false;
-    DB::listen(function (QueryExecuted $query) use ($directory, $index, &$miss): void {
-        if ($miss || !preg_match('/^select .*from [`"]?orders[`"]? .*request_id/i', $query->sql)) {
+    DB::listen(function (QueryExecuted $query) use ($directory, $index, &$miss, $table): void {
+        if ($miss || !preg_match('/^select .*from [`"]?'.$table.'[`"]? .*request_id/i', $query->sql)) {
             return;
         }
         $miss = true;
@@ -51,7 +54,7 @@ if (($argv[1] ?? '') === 'worker') {
             usleep(1000);
         }
     });
-    $request = Request::create('/api/orders', 'POST', [], [], [], [
+    $request = Request::create('/api/'.$resource, 'POST', [], [], [], [
         'CONTENT_TYPE'=>'application/json', 'HTTP_ACCEPT'=>'application/json',
     ], json_encode($payload, JSON_THROW_ON_ERROR));
     $kernel = app(HttpKernel::class);
@@ -62,14 +65,14 @@ if (($argv[1] ?? '') === 'worker') {
     exit;
 }
 
-function race(array $payloads): array
+function race(array $payloads, string $resource = 'orders'): array
 {
     $directory = sys_get_temp_dir().'/ntt-race-'.Str::uuid();
     check(mkdir($directory, 0700), 'Cannot create barrier directory');
     $processes = [];
     try {
         foreach ($payloads as $index => $payload) {
-            $process = proc_open([PHP_BINARY, __FILE__, 'worker', $directory, (string)$index, base64_encode(json_encode($payload, JSON_THROW_ON_ERROR))],
+            $process = proc_open([PHP_BINARY, __FILE__, 'worker', $directory, (string)$index, base64_encode(json_encode($payload, JSON_THROW_ON_ERROR)), $resource],
                 [0=>['pipe','r'], 1=>['file',"$directory/out-$index",'w'], 2=>['file',"$directory/err-$index",'w']], $pipes);
             check(is_resource($process), 'Cannot start worker');
             fclose($pipes[0]);
@@ -155,3 +158,12 @@ statuses(race(array_fill(0,4,$invalid)), array_fill(0,4,422));
 check(Order::count() === 10 && DB::table('order_items')->count() === 10, 'Invalid request leaked partial rows');
 echo "PASS invalid payload: 4 simultaneous misses -> 4 validation failures, no partial rows\n";
 echo "PASS all 22 requests; 10 committed orders and 10 lines in disposable MySQL\n";
+
+$consult = ['request_id'=>(string)Str::uuid(),'customer_name'=>'Synthetic QA','phone'=>'0900000000','topic'=>'technical','message'=>'QA consultation only'];
+$sameConsult = race(array_fill(0, 4, $consult), 'consultations');
+statuses($sameConsult, [201,200,200,200]);
+check(count(array_unique(array_map(fn($r)=>$r['body']['request_number'], $sameConsult))) === 1 && ConsultationRequest::count() === 1, 'Duplicate consultation created');
+$conflictConsult = [...$consult, 'request_id'=>(string)Str::uuid()];
+statuses(race([$conflictConsult,[...$conflictConsult,'message'=>'Other payload']], 'consultations'), [201,409]);
+check(ConsultationRequest::count() === 2, 'Conflicting consultation created a second row');
+echo "PASS 6 concurrent consultation requests; 2 committed rows, no duplicates\n";

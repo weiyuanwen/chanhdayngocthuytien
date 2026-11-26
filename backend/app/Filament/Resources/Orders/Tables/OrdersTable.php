@@ -18,7 +18,12 @@ class OrdersTable
             ->defaultPaginationPageOption(25)
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('id')->label('Mã đơn')->prefix('#')->searchable()->sortable(),
+                TextColumn::make('id')->label('Mã đơn')->prefix('#')->sortable()
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        $number = ltrim(trim($search), '#');
+                        return ctype_digit($number) && strlen($number) <= 18
+                            ? $query->whereKey($number) : $query->whereRaw('1 = 0');
+                    }),
                 TextColumn::make('customer_name')
                     ->label('Khách hàng')
                     ->searchable(),

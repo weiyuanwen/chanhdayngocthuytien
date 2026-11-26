@@ -62,6 +62,35 @@ class AdminWorkflowHardeningTest extends TestCase
         $this->get('/admin/orders')->assertForbidden();
     }
 
+    public function test_sales_can_find_order_by_receipt_number(): void
+    {
+        $sales = User::factory()->create();
+        $sales->forceFill(['admin_role'=>'sales'])->save();
+        $first = Order::create(['customer_name'=>'Alpha','phone'=>'0900000000','address'=>'QA','subtotal'=>100000]);
+        $second = Order::create(['customer_name'=>'Beta','phone'=>'0900000001','address'=>'QA','subtotal'=>100000]);
+        $this->actingAs($sales);
+        Livewire::test(\App\Filament\Resources\Orders\Pages\ListOrders::class)
+            ->searchTable('#'.$first->id)
+            ->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second]);
+    }
+
+    public function test_support_can_find_consultation_receipt_and_filter_status(): void
+    {
+        $support = User::factory()->create();
+        $support->forceFill(['admin_role'=>'support'])->save();
+        $first = \App\Models\ConsultationRequest::create(['customer_name'=>'Alpha','phone'=>'0900000000','topic'=>'technical','message'=>'QA first','status'=>'new']);
+        $second = \App\Models\ConsultationRequest::create(['customer_name'=>'Beta','phone'=>'0900000001','topic'=>'seedling','message'=>'QA second','status'=>'closed']);
+        $this->actingAs($support);
+        $this->get('/admin/consultations/'.$first->id.'/edit')->assertOk()->assertSee('Mã yêu cầu');
+        Livewire::test(\App\Filament\Resources\Consultations\Pages\ListConsultations::class)
+            ->assertCanSeeTableRecords([$first, $second])
+            ->searchTable('#'.$first->id)
+            ->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second]);
+        Livewire::test(\App\Filament\Resources\Consultations\Pages\ListConsultations::class)
+            ->filterTable('status', 'closed')
+            ->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$first]);
+    }
+
     public function test_new_catalog_product_gets_an_unpublished_editorial_record(): void
     {
         $product = Product::create([

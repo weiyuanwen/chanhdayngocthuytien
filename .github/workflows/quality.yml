@@ -46,6 +46,7 @@ jobs:
           npx playwright install --with-deps chromium webkit
           node ../scripts/test-header-search.mjs
           node ../scripts/test-search-performance.mjs
+          node ../scripts/test-commerce-recovery.mjs
           node ../scripts/test-header-consistency.mjs
           node ../scripts/test-skeleton-navigation.mjs
           node ../scripts/test-desktop-header-focus.mjs

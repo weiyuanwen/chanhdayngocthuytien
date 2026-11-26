@@ -91,7 +91,10 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
     if (!upstream.headers.get("content-type")?.includes("application/json")) return unavailable();
     if (upstream.status >= 500) return unavailable();
     const data = await upstream.json();
-    return NextResponse.json(data,{status:upstream.status,headers:{"Cache-Control":"no-store"}});
+    const headers:Record<string,string>={"Cache-Control":"no-store"};
+    const retryAfter=upstream.headers.get("Retry-After");
+    if(upstream.status===429&&retryAfter&&/^\d{1,8}$/.test(retryAfter))headers["Retry-After"]=retryAfter;
+    return NextResponse.json(data,{status:upstream.status,headers});
   } catch { return unavailable(); }
 }
 
