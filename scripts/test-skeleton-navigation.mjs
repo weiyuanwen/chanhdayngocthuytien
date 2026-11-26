@@ -38,7 +38,12 @@ try {
       const errors=[];
       page.on("pageerror",error=>errors.push(error.message));
       await page.goto(base+scenario.from,{waitUntil:"domcontentloaded"});
-      await page.locator(scenario.selector).first().waitFor({state:"visible",timeout:14000});
+      const link=page.locator(scenario.selector).first();
+      await link.waitFor({state:"visible",timeout:14000});
+      const target=new URL(await link.getAttribute("href"),base);
+      if(scenario.dest)assert.equal(target.pathname,scenario.dest,"Unexpected destination in "+scenario.from);
+      else assert(target.pathname.startsWith("/bai-viet/"),"Expected article destination");
+      console.log(JSON.stringify({width,from:scenario.from,to:target.pathname}));
       let delayed=0;
       await page.route("**/*",async route=>{
         const request=route.request(),headers=request.headers();
@@ -48,7 +53,7 @@ try {
         }
         await route.continue();
       });
-      await page.locator(scenario.selector).first().click();
+      await link.click();
       const overlay=page.locator("[data-navigation-skeleton]");
       await overlay.waitFor({state:"visible",timeout:3000});
       assert.equal(await overlay.getAttribute("data-navigation-skeleton"),scenario.variant);
@@ -67,9 +72,19 @@ try {
         const animation=await overlay.locator(".page-skeleton-shape").first().evaluate(el=>getComputedStyle(el).animationName);
         assert.equal(animation,"none","Reduced-motion should disable shimmer");
       }
-      if(scenario.dest)await page.waitForURL(new RegExp(scenario.dest.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:\\?|$)"),{timeout:15000});
-      else await page.waitForURL(/\/bai-viet\//,{timeout:15000});
+      // App Router navigation commits the pathname before all images and
+      // third-party resources finish loading. Verify the exact route, the
+      // real interactive content, and skeleton teardown independently.
+      await page.waitForURL(url=>url.pathname===target.pathname,{waitUntil:"commit",timeout:15000});
       await overlay.waitFor({state:"detached",timeout:7000});
+      await page.waitForFunction(()=>{
+        const mains=[...document.querySelectorAll("main:not(.page-skeleton-main):not([inert])")].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
+        return mains.length===1&&!!mains[0].querySelector("h1")?.textContent?.trim();
+      },null,{timeout:7000});
+      const main=page.locator("main:not(.page-skeleton-main):not([inert]):visible");
+      const destinationHeading=main.locator("h1").first();
+      await destinationHeading.waitFor({state:"visible",timeout:7000});
+      assert((await destinationHeading.innerText()).trim(),"Destination heading is empty");
       assert(delayed>0,"RSC network throttling did not run");
       assert.equal(errors.length,0,"Client errors: "+errors.join(", "));
       passed++;
