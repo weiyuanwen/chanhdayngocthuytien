@@ -30,20 +30,65 @@ try{
         await page.locator('.premium-header[data-header-ready="true"]').waitFor({state:"visible"});
         const menu=page.locator("#premium-mega");
         const buttons=page.locator(".premium-nav-links button");
+        // A pointer that merely crosses the trigger must not open a panel.
+        const firstBox=await buttons.first().boundingBox();
+        await page.evaluate(({x,y})=>{
+          const el=document.elementFromPoint(x,y);
+          el.dispatchEvent(new PointerEvent("pointerover",{bubbles:true,pointerType:"mouse"}));
+          el.dispatchEvent(new PointerEvent("pointerout",{bubbles:true,pointerType:"mouse",relatedTarget:document.body}));
+        },{x:firstBox.x+firstBox.width/2,y:firstBox.y+firstBox.height/2});
+        await page.waitForTimeout(140);
+        assert.equal(await buttons.first().getAttribute("aria-expanded"),"false","Transient hover must not open menu");
         await buttons.first().hover();
         await page.waitForFunction(()=>document.querySelector("#premium-mega")?.classList.contains("is-expanded"));
-        await page.waitForTimeout(450);
-        const link=menu.locator("a").first();
+        // Sample real rendered frames, not just class changes or final screenshots.
+        const frames=()=>page.evaluate(async()=>{
+          const panel=document.querySelector("#premium-mega"),samples=[];
+          const start=performance.now();
+          while(performance.now()-start<410){
+            const layer=panel.querySelector('[data-mega-current="true"]');
+            samples.push({height:panel.getBoundingClientRect().height,opacity:Number(getComputedStyle(layer).opacity)});
+            await new Promise(requestAnimationFrame);
+          }
+          return samples;
+        });
+        const opening=await frames();
+        const full=opening.at(-1).height;
+        assert(full>100,"Mega menu did not expand");
+        assert(opening.some(f=>f.height>2&&f.height<full-2),"Opening must interpolate actual panel height");
+        assert(opening.some(f=>f.opacity>0&&f.opacity<0.99),"Opening must fade content");
+        const link=menu.locator('[data-mega-current="true"] a').first();
         await link.hover();
         assert.equal(await buttons.first().getAttribute("aria-expanded"),"true","Moving into panel should keep it open");
-        for(let i=1;i<4;i++){
+        await buttons.nth(1).hover();
+        await page.waitForFunction(()=>document.querySelectorAll(".premium-nav-links button")[1]?.getAttribute("aria-expanded")==="true");
+        const switching=await frames(),nextHeight=switching.at(-1).height;
+        assert(nextHeight<full-20,"Nursery panel should be shorter");
+        assert(switching.some(f=>f.height>nextHeight+2&&f.height<full-2),"Switch must interpolate height instead of snapping");
+        assert(switching.some(f=>f.opacity>0&&f.opacity<0.99),"Incoming group must fade");
+        assert.equal(await menu.locator(".premium-mega-layer:not([inert])").count(),1,"Only current group may be interactive");
+        for(const i of [2,0,3]){
           await buttons.nth(i).hover();
-          await page.waitForFunction(i=>document.querySelectorAll(".premium-nav-links button")[i]?.getAttribute("aria-expanded")==="true",i);
         }
-        await page.waitForTimeout(450);
+        await page.waitForFunction(()=>document.querySelectorAll(".premium-nav-links button")[3]?.getAttribute("aria-expanded")==="true");
+        await page.waitForTimeout(410);
+        assert.equal(await menu.locator('[data-mega-current="true"] p').first().innerText(),"Khám phá hỗ trợ");
+        assert.equal(await menu.locator(".premium-mega-layer:not([inert])").count(),1);
+        const beforeClose=await menu.evaluate(el=>el.getBoundingClientRect().height);
         await page.mouse.move(5,height-5);
         await page.waitForFunction(()=>!document.querySelector("#premium-mega")?.classList.contains("is-expanded"));
-        await page.waitForTimeout(450);
+        const closing=await frames();
+        assert(closing.some(f=>f.height>2&&f.height<beforeClose-2),"Closing must interpolate height");
+        assert(closing.at(-1).height<2,"Closed panel must collapse completely");
+        assert.equal(await menu.locator(".premium-mega-layer:not([inert])").count(),0);
+        await page.emulateMedia({reducedMotion:"reduce"});
+        await buttons.first().focus();
+        await page.keyboard.press("Enter");
+        // The global accessibility rule uses 0.01ms rather than literal zero.
+        const reduced=await menu.evaluate(el=>getComputedStyle(el).transitionDuration.split(",").map(v=>Number.parseFloat(v)));
+        assert(reduced.every(v=>v<=0.001),"Reduced motion must eliminate perceptible transitions");
+        await page.keyboard.press("Escape");
+        await page.emulateMedia({reducedMotion:"no-preference"});
         await buttons.first().focus();
         await page.keyboard.press("Enter");
         assert.equal(await buttons.first().getAttribute("aria-expanded"),"true");

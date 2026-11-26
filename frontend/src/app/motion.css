@@ -86,8 +86,49 @@ html {
   visibility: visible;
   transition-delay: 0s;
 }
-.premium-mega-content {
-  animation: none;
+/* Desktop: continuous panel height, independently fading inert layers. */
+@media (min-width: 1201px) {
+  #premium-mega {
+    height: var(--mega-height, 0px);
+    grid-template-rows: minmax(0, 1fr);
+    clip-path: none;
+    opacity: 1;
+    transition:
+      height var(--motion-panel) var(--motion-ease),
+      visibility 0s var(--motion-panel);
+  }
+  #premium-mega.is-expanded {
+    transition-delay: 0s;
+  }
+  #premium-mega .premium-mega-clip {
+    position: relative;
+  }
+  #premium-mega .premium-mega-layer {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      opacity 110ms ease-out,
+      transform var(--motion-fast) var(--motion-ease);
+  }
+  #premium-mega.is-expanded [data-mega-current="true"] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 260ms var(--motion-fade) 45ms,
+      transform var(--motion-standard) var(--motion-ease) 45ms;
+  }
+}
+@media (min-width: 1201px) and (prefers-reduced-motion: reduce) {
+  #premium-mega,
+  #premium-mega .premium-mega-layer,
+  #premium-mega.is-expanded [data-mega-current="true"] {
+    transition: none;
+    transform: none;
+  }
 }
 .premium-mega-clip {
   min-height: 0;

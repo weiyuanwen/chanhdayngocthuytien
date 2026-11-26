@@ -28,6 +28,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const searchInput = useRef<HTMLInputElement>(null);
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const megaPanel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expanded = mobile || active !== null || searchOpen;
@@ -50,11 +51,17 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     trigger.current = event.currentTarget;
     cancelHover();
     if (active === index) return;
-    selectDesktop(index);
+    // Ignore incidental passes across a trigger. Switching groups is quicker
+    // than opening the menu; click and keyboard activation remain immediate.
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      selectDesktop(index);
+    }, desktopOpen ? 55 : 90);
   }
   function leaveDesktop(event: React.PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse" || !desktopOpen) return;
+    if (event.pointerType !== "mouse") return;
     cancelHover();
+    if (!desktopOpen) return;
     // A small grace period lets the pointer cross the animated panel edge.
     hoverTimer.current = setTimeout(() => {
       hoverTimer.current = null;
@@ -96,6 +103,21 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     };
   }, []);
   useLayoutEffect(() => {
+    const panel = megaPanel.current;
+    if (!panel) return;
+    if (!desktopOpen) {
+      panel.style.setProperty("--mega-height", "0px");
+      return;
+    }
+    const content = panel.querySelector<HTMLElement>('[data-mega-current="true"]');
+    if (!content) return;
+    const measure = () => panel.style.setProperty("--mega-height", content.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [desktopOpen, lastDesktop]);
+  useLayoutEffect(() => {
     if (!(mobile || searchOpen) || !header.current) return;
     const element=header.current;
     const siblings=Array.from(element.parentElement?.children??[]).filter((node):node is HTMLElement=>node instanceof HTMLElement&&node!==element&&!node.classList.contains("premium-nav-shade"));
@@ -109,6 +131,10 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   }, [searchOpen]);
   useEffect(() => {
     if (!expanded) return;
+    function cancelPendingHover() {
+      if(hoverTimer.current!==null)clearTimeout(hoverTimer.current);
+      hoverTimer.current=null;
+    }
     function key(e: KeyboardEvent) {
       if((mobile||searchOpen)&&e.key==="Tab"&&header.current){
         const items=Array.from(header.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")).filter(node=>!node.closest("[inert]")&&node.getClientRects().length>0&&getComputedStyle(node).visibility==="visible");
@@ -116,16 +142,16 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
         if(first&&last&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();return;}
       }
       if (e.key === "Escape") {
-        e.preventDefault(); setActive(null); setMobile(false); setSearchOpen(false); (searchOpen?searchTrigger.current:trigger.current)?.focus({preventScroll:true});
+        e.preventDefault(); cancelPendingHover(); setActive(null); setMobile(false); setSearchOpen(false); (searchOpen?searchTrigger.current:trigger.current)?.focus({preventScroll:true});
       }
     }
     function outside(e: PointerEvent) {
       if (!header.current?.contains(e.target as Node)) {
-        setActive(null); setMobile(false); setSearchOpen(false);
+        cancelPendingHover(); setActive(null); setMobile(false); setSearchOpen(false);
       }
     }
     function focus(e: FocusEvent) {
-      if (!header.current?.contains(e.target as Node)) { setActive(null); setMobile(false); setSearchOpen(false); }
+      if (!header.current?.contains(e.target as Node)) { cancelPendingHover(); setActive(null); setMobile(false); setSearchOpen(false); }
     }
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", outside);
@@ -136,15 +162,14 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       document.removeEventListener("focusin", focus);
     };
   }, [expanded,mobile,searchOpen]);
-  const group=groups[lastDesktop];
   return <>
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
       <div className="container premium-nav">
         <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
-          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => hoverDesktop(e,i)} onClick={e => { trigger.current=e.currentTarget; if(active===i && (e.detail===0 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches))close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link prefetch={false} href="/lien-he" onPointerEnter={e=>{if(e.pointerType==="mouse")setActive(null);}} onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => hoverDesktop(e,i)} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i && (e.detail===0 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches))close();else selectDesktop(i); }}>{g.label}</button>)}
+          <Link prefetch={false} href="/lien-he" onPointerEnter={e=>{if(e.pointerType==="mouse"){cancelHover();setActive(null);}}} onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
           <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onClick={()=>{cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}><Search className="premium-search-open-icon" size={21} aria-hidden="true"/><X className="premium-search-dismiss-icon" size={21} aria-hidden="true"/></button>
@@ -153,8 +178,8 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
           <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setSearchOpen(false);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>
       </div>
-      <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
-        <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
+      <div ref={megaPanel} id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
+        {groups.map((group,index)=><div key={group.label} data-mega-current={lastDesktop===index} className="container premium-mega-content premium-mega-layer" inert={!desktopOpen||lastDesktop!==index}><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>)}
       </div></div>
       <div id="premium-search-panel" role="region" aria-label="Tìm kiếm toàn website" className={"premium-mega premium-search-panel" + (searchOpen ? " is-expanded" : "")} inert={!searchOpen}><div className="premium-mega-clip">{searchReady&&<HeaderSearch open={searchOpen} inputRef={searchInput} onNavigate={()=>close()}/>}</div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
