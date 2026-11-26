@@ -1,6 +1,7 @@
 "use client";
 
 import { CartLink } from "@/components/cart-link";
+import { loadSearchIndex } from "@/lib/search-index";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X, Phone, Search, MapPin, Calculator, Headphones } from "lucide-react";
 
 // Keep the heavier search UI outside the initial header hydration bundle.
-const HeaderSearch = dynamic(()=>import("@/components/header-search").then(module=>module.HeaderSearch), {ssr:false, loading:()=> <p className="premium-search-loading" role="status">Đang mở tìm kiếm…</p>});
+const loadHeaderSearch=()=>import("@/components/header-search").then(module=>module.HeaderSearch);
+const HeaderSearch = dynamic(loadHeaderSearch, {ssr:false, loading:()=> <p className="premium-search-loading" role="status">Đang mở tìm kiếm…</p>});
+function warmSearch(){
+  // A failed speculative request is harmless: the explicit search can retry.
+  void loadHeaderSearch().catch(()=>{});
+  void loadSearchIndex().catch(()=>{});
+}
 
 const groups = [
   { label: "Cây giống", links: [["NTT ONE", "/giong-chanh-day-ntt-one"], ["NTT GOLD", "/giong-chanh-day-ntt-gold"], ["Đài Nông 1", "/giong-chanh-day-dai-nong-1"], ["SUMMIT", "/giong-chanh-day-summit"]], extra: [["Tất cả cây giống", "/cua-hang"], ["Thông tin 4 dòng giống", "/landing-page-4-loai-giong"], ["Giỏ hàng", "/gio-hang"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
@@ -91,6 +98,20 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     }
   }
   useEffect(() => {
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+    if(connection?.saveData||/^(slow-)?2g$/.test(connection?.effectiveType??""))return;
+    let idle:number|undefined;
+    const timer=window.setTimeout(()=>{
+      if(typeof window.requestIdleCallback==="function"){
+        idle=window.requestIdleCallback(warmSearch,{timeout:1800});
+      }else warmSearch();
+    },1000);
+    return ()=>{
+      window.clearTimeout(timer);
+      if(idle!==undefined)window.cancelIdleCallback(idle);
+    };
+  }, []);
+  useEffect(() => {
     const mq = window.matchMedia("(max-width: 1200px)");
     const reset = () => { if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); setActive(null); setMobile(false); setMobileGroup(null); setSearchOpen(false); };
     mq.addEventListener("change", reset);
@@ -172,7 +193,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
           <Link prefetch={false} href="/lien-he" onPointerEnter={e=>{if(e.pointerType==="mouse"){cancelHover();setActive(null);}}} onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
-          <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onClick={()=>{cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}><Search className="premium-search-open-icon" size={21} aria-hidden="true"/><X className="premium-search-dismiss-icon" size={21} aria-hidden="true"/></button>
+          <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onPointerEnter={warmSearch} onFocus={warmSearch} onPointerDown={warmSearch} onClick={()=>{warmSearch();cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}><Search className="premium-search-open-icon" size={21} aria-hidden="true"/><X className="premium-search-dismiss-icon" size={21} aria-hidden="true"/></button>
           <CartLink onNavigate={()=>close()}/>
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
           <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setSearchOpen(false);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
