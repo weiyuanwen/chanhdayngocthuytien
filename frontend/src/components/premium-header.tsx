@@ -45,6 +45,22 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   function selectDesktop(index: number) {
     cancelHover(); setSearchOpen(false); setMobile(false); setLastDesktop(index); setActive(index);
   }
+  function hoverDesktop(event: React.PointerEvent<HTMLButtonElement>, index: number) {
+    if (event.pointerType !== "mouse" || !window.matchMedia("(min-width: 1201px) and (hover: hover) and (pointer: fine)").matches || searchOpen) return;
+    trigger.current = event.currentTarget;
+    cancelHover();
+    if (active === index) return;
+    selectDesktop(index);
+  }
+  function leaveDesktop(event: React.PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse" || !desktopOpen) return;
+    cancelHover();
+    // A small grace period lets the pointer cross the animated panel edge.
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      setActive(null);
+    }, 100);
+  }
   function route(href: string) {
     return !home && href.startsWith("#") ? "/" + href : href;
   }
@@ -74,7 +90,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     return () => { mq.removeEventListener("change", reset); if(hoverTimer.current!==null)clearTimeout(hoverTimer.current); };
   }, []);
   useLayoutEffect(() => {
-    if (!(mobile || (searchOpen && window.matchMedia("(max-width: 1200px)").matches)) || !header.current) return;
+    if (!(mobile || searchOpen) || !header.current) return;
     const element=header.current;
     const siblings=Array.from(element.parentElement?.children??[]).filter((node):node is HTMLElement=>node instanceof HTMLElement&&node!==element&&!node.classList.contains("premium-nav-shade"));
     const previous=siblings.map(node=>[node,node.inert] as const);
@@ -89,7 +105,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     if (!expanded) return;
     function key(e: KeyboardEvent) {
       if((mobile||searchOpen)&&e.key==="Tab"&&header.current){
-        const items=Array.from(header.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")).filter(node=>!node.closest("[inert]")&&node.getClientRects().length>0&&getComputedStyle(node).visibility==="visible");
+        const items=Array.from(header.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")).filter(node=>!node.closest("[inert]")&&node.getClientRects().length>0&&getComputedStyle(node).visibility==="visible");
         const first=items[0],last=items.at(-1);
         if(first&&last&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();return;}
       }
@@ -117,12 +133,12 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const group=groups[lastDesktop];
   return <>
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
-    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerLeave={cancelHover}>
+    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
       <div className="container premium-nav">
         <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
-          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => hoverDesktop(e,i)} onClick={e => { trigger.current=e.currentTarget; if(active===i && (e.detail===0 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches))close();else selectDesktop(i); }}>{g.label}</button>)}
+          <Link prefetch={false} href="/lien-he" onPointerEnter={e=>{if(e.pointerType==="mouse")setActive(null);}} onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
           <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onClick={()=>{cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}>{searchOpen?<X size={21}/>:<Search size={21}/>}</button>

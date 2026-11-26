@@ -15,7 +15,15 @@ html {
 .premium-home {
   --ease: var(--motion-ease);
 }
-.premium-home :where(button, a, input, select, textarea):focus-visible {
+.premium-home
+  :where(
+    button,
+    a,
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"],
+    input[type="file"]
+  ):focus-visible {
   outline: 2px solid #426b3e;
   outline-offset: 3px;
 }
@@ -1357,13 +1365,10 @@ html:has(.premium-order-dialog[open]) {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  transition: background-color var(--motion-fast) var(--motion-fade);
 }
 .premium-search-field:focus-within {
-  border-color: #456237;
-  box-shadow: 0 0 0 3px #45623724;
+  background: #e1ead9;
 }
 .premium-search-field input {
   flex: 1;
@@ -1374,6 +1379,9 @@ html:has(.premium-order-dialog[open]) {
   background: transparent;
   outline: 0;
   color: #193327;
+}
+.premium-search-field input:focus {
+  background: transparent;
 }
 .premium-search-field > button {
   border: 0;
@@ -1567,11 +1575,27 @@ html:has(.premium-order-dialog[open]) {
   }
 }
 
-@media (max-width: 1200px) {
-  html:has(.premium-header.is-search-open) {
-    overflow: hidden;
-    overscroll-behavior: none;
+/* Full-height desktop search, with scrolling at the viewport edge rather
+   than inside the aligned content column. */
+@media (min-width: 1201px) {
+  .premium-header .premium-search-panel {
+    width: 100vw;
+    height: calc(100dvh - 74px - env(safe-area-inset-top, 0px));
+    grid-template-rows: minmax(0, 1fr);
   }
+  .premium-header .premium-search-panel .premium-mega-clip {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .premium-search-content {
+    max-height: none;
+    overflow: visible;
+  }
+}
+html:has(.premium-header.is-search-open) {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .premium-search-loading {
