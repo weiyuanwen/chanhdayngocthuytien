@@ -436,14 +436,9 @@
   gap: 16px;
   margin-bottom: 22px;
 }
-.premium-product-tools input {
-  border: 1px solid #bcc8b9;
-  background: #f8f7f1;
-  border-radius: 999px;
-  padding: 12px 18px;
-  width: min(340px, 100%);
-  font-size: 15px;
-  min-height: 46px;
+.premium-product-tools .store-search {
+  width: min(380px, 100%);
+  margin: 0;
 }
 .premium-catalog-notice,
 .premium-order-note {
@@ -1188,12 +1183,8 @@ body:has(.order-modal[open]) .contact-float {
     gap: 6px;
     margin-bottom: 16px;
   }
-  .premium-product-tools label {
+  .premium-product-tools .store-search {
     width: 100%;
-  }
-  .premium-product-tools input {
-    width: 100%;
-    font-size: 16px;
   }
   .premium-home .product-grid {
     gap: 10px;

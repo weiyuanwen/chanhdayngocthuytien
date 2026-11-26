@@ -2,7 +2,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useMemo, useEffect, useSyncExternalStore } from "react";
-import { Search, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { StoreSearchField } from "./store-search-field";
 type Item={slug:string;title:string;summary:string;image:string;date:string;category:string};
 const fold=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
 const subscribeReady=()=>()=>{};
@@ -27,7 +28,7 @@ export function JournalBrowser({items,initialQuery="",initialPage=1}:{items:Item
  function updateQuery(value:string){setQuery(value);setPage(1);history.replaceState(null,"",urlFor(value,1));}
  function change(n:number){setPage(n);history.pushState(null,"",urlFor(query,n));requestAnimationFrame(()=>{const results=document.getElementById("journal-results");results?.focus({preventScroll:true});results?.scrollIntoView({block:"start",behavior:"auto"});});}
  function paginate(e:React.MouseEvent<HTMLAnchorElement>,n:number){if(!ready||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();change(n);}
- return <><div className="store-search"><Search size={20} aria-hidden/><label><span className="sr-only">Tìm bài viết</span><input disabled={!ready} value={query} type="search" placeholder="Tìm kiến thức theo chủ đề…" onChange={e=>updateQuery(e.target.value)}/></label><span role="status">{matches.length} bài viết</span></div>
+ return <><StoreSearchField label="Tìm bài viết" placeholder="Tìm kiến thức theo chủ đề…" value={query} onChange={updateQuery} disabled={!ready} count={matches.length+" bài viết"}/>
  <div className="store-articles" id="journal-results" tabIndex={-1} aria-label={"Kết quả bài viết, trang "+current}>{matches.slice((current-1)*12,current*12).map(i=><Link prefetch={false} className="store-article-card" href={"/bai-viet/"+i.slug} key={i.slug}><div className="store-article-photo"><Image src={i.image||"/images/nursery/nursery-800.webp"} alt="" fill sizes="(max-width:540px) 92vw,(max-width:1000px) 46vw, 360px"/></div><div className="store-article-copy"><small>{i.category}</small><h2>{i.title}</h2><p>{i.summary}</p><span>Đọc bài viết <ArrowRight size={16} aria-hidden="true"/></span></div></Link>)}</div>
  {!matches.length&&<div className="store-empty"><p>Không tìm thấy bài viết. Hãy thử từ khóa khác.</p><button className="premium-link" onClick={()=>updateQuery("")}>Xóa bộ lọc</button></div>}
  {max>1&&<nav className="store-pagination" aria-label="Phân trang bài viết">{current===1?<button type="button" disabled aria-label="Trang trước"><ArrowLeft size={18}/></button>:<a href={urlFor(query,current-1)} onClick={e=>paginate(e,current-1)} aria-label="Trang trước"><ArrowLeft size={18}/></a>}{Array.from({length:max},(_,i)=>i+1).filter(n=>n===1||n===max||Math.abs(n-current)<=2).map(n=><a href={urlFor(query,n)} key={n} aria-current={n===current?"page":undefined} onClick={e=>paginate(e,n)}>{n}</a>)}{current===max?<button type="button" disabled aria-label="Trang sau"><ArrowRight size={18}/></button>:<a href={urlFor(query,current+1)} onClick={e=>paginate(e,current+1)} aria-label="Trang sau"><ArrowRight size={18}/></a>}</nav>}
