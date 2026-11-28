@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: { qualities: [65, 75], remotePatterns: [{ protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" }] },
   /* config options here */
+  async redirects() {
+    return [{ source: "/trang/lien-he", destination: "/lien-he", permanent: true }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

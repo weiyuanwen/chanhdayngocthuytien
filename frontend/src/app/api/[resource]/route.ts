@@ -7,7 +7,7 @@ function unavailable() {
   return NextResponse.json({ message: "Ordering service is unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
 }
 function backendOrigin(): URL | null {
-  const value = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL;
+  const value = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? (process.env.VERCEL ? undefined : "http://127.0.0.1:8000");
   if (!value) return null;
   try {
     const origin = new URL(value);
@@ -21,7 +21,7 @@ function backendOrigin(): URL | null {
 
 async function proxy(request: Request, context: Context, method: "GET" | "POST") {
   const { resource } = await context.params;
-  if ((method === "GET" && resource !== "products") || (method === "POST" && resource !== "orders")) {
+  if ((method === "GET" && !["products", "homepage", "articles"].includes(resource)) || (method === "POST" && !["orders", "consultations"].includes(resource))) {
     return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
   const origin = backendOrigin();
@@ -47,7 +47,13 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
     try { JSON.parse(body); } catch { return NextResponse.json({message:"Invalid JSON."},{status:400}); }
   }
   try {
-    const upstream = await fetch(new URL("/api/" + resource, origin), {
+    const url = new URL("/api/" + resource, origin);
+    const query = new URL(request.url).searchParams;
+    for (const key of ["page", "per_page"]) {
+      const value = query.get(key);
+      if (method === "GET" && value !== null) url.searchParams.set(key, value);
+    }
+    const upstream = await fetch(url, {
       method,
       headers: { Accept: "application/json", ...(method === "POST" ? {"Content-Type":"application/json"} : {}) },
       body,

@@ -83,3 +83,9 @@
 @media(prefers-reduced-motion:reduce) {
   .contact-hub-panel,.nursery-location-map iframe,.contact-hub :where(button,a) {transition:none!important;transform:none!important;}
 }
+
+/* The shared footer owns the clearance for the fixed contact dock. */
+@media (max-width: 767px) {
+  body > .premium-home:has(+ .site-footer-shell),
+  .premium-home.site-footer-shell { padding-bottom: 0; }
+}

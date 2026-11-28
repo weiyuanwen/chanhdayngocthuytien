@@ -1,0 +1,57 @@
+.article-detail.seedling-detail {
+  width: min(1180px, calc(100% - 40px));
+  max-width: none;
+  margin-inline: auto;
+}
+
+.seedling-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  padding-block: 18px clamp(36px, 6vw, 80px);
+  border-bottom: 1px solid #d1dbce;
+}
+
+.seedling-hero-with-photo {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-areas: "photo summary";
+}
+
+.seedling-summary { grid-area: summary; min-width: 0; }
+.seedling-hero:not(.seedling-hero-with-photo) .seedling-summary { grid-area: auto; }
+.seedling-summary h1 {
+  margin: 0 0 14px;
+  color: #193327;
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.seedling-description { max-width: 48ch; font-size: 1.03rem; line-height: 1.65; }
+.seedling-photo {
+  grid-area: photo;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e8eddf;
+}
+.seedling-photo img { display: block; width: 100%; height: auto; }
+.seedling-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 20px; font-variant-numeric: tabular-nums; }
+.seedling-price strong { color: #24583e; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.seedling-price del, .seedling-help { color: #43574a; }
+.seedling-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; padding-block: 14px; border-block: 1px solid #d1dbce; margin: 16px 0 20px; }
+.seedling-facts dt { color: #43574a; font-size: .82rem; }
+.seedling-facts dd { margin: 3px 0 0; font-weight: 700; }
+.seedling-help { margin: 10px 0 0; font-size: .875rem; }
+
+.seedling-detail .article-detail-body { max-width: 72ch; margin: clamp(32px, 5vw, 60px) auto 0; }
+.seedling-detail .seedling-related { padding-left: 0; list-style: none; }
+.seedling-related li { border-bottom: 1px solid #d1dbce; }
+.seedling-related a { display: flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 740px) {
+  .article-detail.seedling-detail { width: calc(100% - 32px); }
+  .seedling-hero-with-photo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "summary" "photo"; }
+  .seedling-summary .premium-primary { display: inline-flex; min-height: 48px; }
+}

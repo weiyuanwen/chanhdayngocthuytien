@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/site-footer";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { siteOrigin } from "@/lib/site-seo";
 import type { Metadata, Viewport } from "next";
@@ -75,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={beVietnamPro.variable}>
       <head><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
-      <body>{children}<GoogleAnalytics /></body>
+      <body>{children}<SiteFooter /><GoogleAnalytics /></body>
     </html>
   );
 }

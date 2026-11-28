@@ -1,17 +1,18 @@
 "use client";
+import type { HomepageContent } from "@/lib/homepage-content";
 
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import Image from "next/image";
+import { seedlingNavigation } from "@/data/seedling-navigation";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
 
-const source = "https://chanhdayngocthuytien.vn";
 const groups = [
-  { label: "Cây giống", links: [["NTT ONE", "#product-ntt-one"], ["NTT GOLD", "#product-ntt-gold"], ["Đài Nông 1", "#product-dai-nong-1"], ["SUMMIT", "#product-summit"]], extra: [["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
-  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", source + "/gioi-thieu/"], ["Địa chỉ vườn ươm", "#contact"]] },
-  { label: "Kỹ thuật", links: [["Video kỹ thuật", "#videos"], ["Kiến thức nhà vườn", "#journal"]], extra: [["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
-  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "#contact"]], extra: [["Vận chuyển", source + "/giao-hang-van-chuyen/"], ["Đổi trả", source + "/chinh-sach-doi-tra-hang/"]] },
+  { label: "Cây giống", links: seedlingNavigation.map(({ name, slug }) => [name, `/san-pham/${slug}`]), extra: [["Xem tất cả cây giống", "#products"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
+  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", "/trang/gioi-thieu"], ["Địa chỉ vườn ươm", "/lien-he"]] },
+  { label: "Kỹ thuật", links: [["Video kỹ thuật", "/video-ky-thuat"], ["Bài viết", "/bai-viet"]], extra: [["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
+  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", "/trang/giao-hang-van-chuyen"], ["Đổi trả", "/trang/chinh-sach-doi-tra-hang"]] },
 ];
 
 export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
@@ -41,6 +42,19 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   function route(href: string) {
     return !home && href.startsWith("#") ? "/" + href : href;
   }
+  function navigateHome(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    close();
+    if (window.location.pathname !== "/") return;
+
+    event.preventDefault();
+    if (window.location.hash || window.location.search) window.history.pushState(null, "", "/");
+    requestAnimationFrame(() => {
+      document.getElementById("home")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+
   function navigateAnchor(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     close();
     if (home && href.startsWith("#") && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button===0) {
@@ -109,10 +123,10 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")} onPointerLeave={cancelHover}>
       <div className="container premium-nav">
-        <Link href={route("#home")} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 102px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
+        <Link href="/" className="premium-brand" onClick={navigateHome}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 102px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
           {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
+          <Link href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         </nav>
         <div className="premium-nav-actions">
           <Link className="premium-icon" href={route("#products")} aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"#products")}><Search size={21}/></Link>
@@ -125,7 +139,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       </div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
         {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
-        <Link href={route("#contact")} onClick={e=>navigateAnchor(e,"#contact")}>Liên hệ</Link>
+        <Link href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
         <section className="menu-discovery" aria-label="Khám phá và tiện ích nhà vườn">
           <p className="menu-discovery-kicker">BẮT ĐẦU MÙA VỤ MỚI</p>
           <Link className="menu-discovery-feature" href={route("#products")} onClick={e=>navigateAnchor(e,"#products")}>
@@ -144,37 +158,37 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   </>;
 }
 
-export function PremiumHero() {
+export function PremiumHero({content}: {content?: HomepageContent}) {
   return <>
     <section className="premium-hero" id="home" tabIndex={-1}>
       <div className="premium-hero-copy">
         <p className="premium-kicker">CÂY GIỐNG CHANH DÂY · GIA LAI</p>
-        <h1>Giống tốt.<br/><span>Vững mùa vụ.</span></h1>
-        <p className="premium-hero-lead">Chọn cây giống chanh dây phù hợp với đất, khí hậu và mục tiêu của vườn bạn. Từ vườn ươm Ngọc Thủy Tiên đến ngày xuống giống.</p>
-        <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
-        <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <a href={source+"/chinh-sach-doi-tra-hang/"}>Chính sách đổi trả</a></p>
+        <h1>{content?.hero_title ?? "Giống tốt."}<br/><span>{content?.hero_subtitle ?? "Vững mùa vụ."}</span></h1>
+        <p className="premium-hero-lead">{content?.hero_description ?? "Chọn cây giống chanh dây phù hợp với đất, khí hậu và mục tiêu của vườn bạn. Từ vườn ươm Ngọc Thủy Tiên đến ngày xuống giống."}</p>
+        <div className="premium-actions"><a className="premium-primary" href="#products">{content?.hero_button ?? "Khám phá cây giống"}</a><a className="premium-link" href={`tel:${content?.contact_phone ?? "0987358181"}`}>Tư vấn chọn giống</a></div>
+        <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <a href="/trang/chinh-sach-doi-tra-hang">Chính sách đổi trả</a></p>
       </div>
       <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
-        <picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
-        <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><HeroBackgroundVideo/><span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
+        {content?.hero_image_url ? <Image src={content.hero_image_url} alt="Vườn ươm Ngọc Thủy Tiên" width={800} height={600} unoptimized /> : <><picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
+        <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture><HeroBackgroundVideo/></>}<span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="/video-ky-thuat"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
     <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
-      <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
-      <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><a href={source+"/gioi-thieu/"}>Thông tin công ty</a></div>
-      <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><a href={source+"/chinh-sach-doi-tra-hang/"}>Xem điều kiện</a></div>
+      <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><a href="/trang/gioi-thieu">Thông tin công ty</a></div>
+      <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><a href="/trang/gioi-thieu">Thông tin công ty</a></div>
+      <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><a href="/trang/chinh-sach-doi-tra-hang">Xem điều kiện</a></div>
       <div><strong>Hỗ trợ kỹ thuật</strong><span>Trước và sau khi trồng</span><a href="tel:0966926778">0966 92 6778</a></div>
     </div></section>
   </>;
 }
 
-export function NurseryJourney() {
+export function NurseryJourney({content}: {content?: HomepageContent}) {
   return (
     <section className="premium-journey premium-journey-video" id="journey">
       <div className="premium-journey-stage container">
         <div className="premium-journey-copy">
           <p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p>
-          <h2>Từ vườn ươm.</h2>
-          <p>Tham khảo nguồn giống và điều kiện canh tác trước khi đặt cây.</p>
+          <h2>{content?.journey_title ?? "Từ vườn ươm."}</h2>
+          <p>{content?.journey_description ?? "Tham khảo nguồn giống và điều kiện canh tác trước khi đặt cây."}</p>
           <a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a>
         </div>
         <div className="premium-journey-media">
@@ -186,11 +200,11 @@ export function NurseryJourney() {
   );
 }
 
-export function PlantCalculator({onConsult}:{onConsult:()=>void}) {
+export function PlantCalculator({onConsult, content}:{onConsult:()=>void; content?: HomepageContent}) {
   const [area,setArea]=useState("1");
   const [unit,setUnit]=useState("ha");
-  const [row,setRow]=useState("3");
-  const [plant,setPlant]=useState("3");
+  const [row,setRow]=useState(String(content?.row_spacing ?? 3));
+  const [plant,setPlant]=useState(String(content?.plant_spacing ?? 3));
   const [reserve,setReserve]=useState("5");
   const valid=[area,row,plant].every(x=>Number.isFinite(Number(x))&&Number(x)>0);
   const estimate=valid?Math.ceil(Math.floor(Number(area)*(unit==="ha"?10000:1)/(Number(row)*Number(plant)))*(1+Number(reserve)/100)):0;
