@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Services\OrderCustomer;
 use App\Support\OrderWorkflow;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class EditOrder extends EditRecord
             $from = $fresh->status;
             $to = $data['status'] ?? $from;
             OrderWorkflow::validate($from, $to);
+            $data = array_replace($data, OrderCustomer::link($data));
             if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
                 $data['confirmed_at'] = now();
             }
