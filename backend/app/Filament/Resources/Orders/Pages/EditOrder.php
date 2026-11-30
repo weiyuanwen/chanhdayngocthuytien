@@ -3,31 +3,44 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
+use App\Support\OrderWorkflow;
 use Filament\Resources\Pages\EditRecord;
-use App\Services\OrderCustomer;
-use Filament\Actions\DeleteAction;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class EditOrder extends EditRecord
 {
-    protected ?bool $hasDatabaseTransactions = true;
+    protected static string $resource = OrderResource::class;
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $samePhone = \App\Models\Customer::normalizePhone($data['phone']) ===
-            \App\Models\Customer::normalizePhone($this->record->phone);
+        unset($data['confirmed_at']);
 
-        $link = OrderCustomer::link($data, $samePhone ? $this->record->customer_type : null);
-        if ($samePhone && $link['customer_id'] === null) {
-            $link['customer_id'] = $this->record->customer_id;
-        }
-
-        return array_replace($data, $link);
+        return $data;
     }
 
-    protected function getHeaderActions(): array
+    protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        return [DeleteAction::make()];
-    }
+        return DB::transaction(function () use ($record, $data): Model {
+            /** @var Order $fresh */
+            $fresh = Order::query()->lockForUpdate()->findOrFail($record->getKey());
+            $from = $fresh->status;
+            $to = $data['status'] ?? $from;
+            OrderWorkflow::validate($from, $to);
+            if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
+                $data['confirmed_at'] = now();
+            }
+            $fresh->update($data);
+            if ($from !== $to) {
+                $fresh->statusEvents()->create([
+                    'previous_status' => $from,
+                    'next_status' => $to,
+                    'user_id' => auth()->id(),
+                ]);
+            }
 
-    protected static string $resource = OrderResource::class;
+            return $fresh;
+        }, 3);
+    }
 }

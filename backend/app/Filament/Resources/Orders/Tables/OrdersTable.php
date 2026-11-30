@@ -3,13 +3,8 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Models\Order;
-use App\Models\StaffMember;
-use App\Models\Carrier;
-use App\Services\OrderAddresses;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,50 +14,59 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'shippingCarrier', 'staffMember']))
-            ->defaultSort('id', 'desc')
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('items'))
+            ->defaultPaginationPageOption(25)
+            ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('customer_name')->label('Khách hàng')
-                    ->description(fn (Order $record) => $record->phone ?: null)->wrap()
-                    ->searchable(['customer_name', 'phone']),
-                TextColumn::make('status')->label('Tình trạng')->badge()
-                    ->formatStateUsing(fn (string $state) => Order::STATUSES[$state] ?? 'Chưa rõ')
-                    ->color(fn (string $state) => match ($state) {
-                        'completed' => 'success', 'cancelled', 'returned' => 'danger',
-                        'pending_confirmation' => 'warning', default => 'info',
+                TextColumn::make('id')->label('Mã đơn')->prefix('#')->sortable()
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        $number = ltrim(trim($search), '#');
+                        return ctype_digit($number) && strlen($number) <= 18
+                            ? $query->whereKey($number) : $query->whereRaw('1 = 0');
                     }),
-                TextColumn::make('subtotal')->label('Thành tiền')->numeric(decimalPlaces: 0)->suffix(' ₫')->sortable(),
-                TextColumn::make('delivery_date')->label('Ngày giao')->date('d/m/Y')->sortable()->visibleFrom('md'),
-                TextColumn::make('items.product_name')->label('Sản phẩm')->listWithLineBreaks()->visibleFrom('lg'),
-                TextColumn::make('channel')->label('Nguồn')->formatStateUsing(fn (string $state) => Order::CHANNELS[$state] ?? 'Khác')->visibleFrom('lg'),
-                TextColumn::make('carrier')->label('Nhà xe')->searchable()->visibleFrom('lg')
-                    ->state(fn (Order $record) => $record->shippingCarrier?->name ?? $record->carrier),
-                TextColumn::make('salesperson')->label('Nhân viên')
-                    ->state(fn (Order $record) => $record->staffMember?->name ?? $record->salesperson)->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deposit')->label('Tiền cọc')->numeric(decimalPlaces: 0)->suffix(' ₫')->toggleable(isToggledHiddenByDefault: true),
-            ])->filters([
-                SelectFilter::make('status')->label('Tình trạng')->options(Order::STATUSES),
-                SelectFilter::make('channel')->label('Nguồn khách')->options(Order::CHANNELS),
-                SelectFilter::make('customer_type')->label('Loại khách')->options(Order::CUSTOMER_TYPES),
-                SelectFilter::make('province_code')->label('Tỉnh/thành')->searchable()->options(fn () => OrderAddresses::options('province')),
-                SelectFilter::make('district_code')->label('Quận/huyện')->searchable()
-                    ->options(fn () => \Illuminate\Support\Facades\DB::table('address_units')->where('level', 'district')
-                        ->orderBy('name')->get(['code', 'name', 'province_code'])->mapWithKeys(function ($district) {
-                            static $provinces;
-                            $provinces ??= OrderAddresses::options('province');
-
-                            return [$district->code => $district->name.' · '.($provinces[$district->province_code] ?? '')];
-                        })->all()),
-                SelectFilter::make('carrier_id')->label('Nhà xe')->searchable()
-                    ->options(fn () => Carrier::query()->orderBy('name')->pluck('name', 'id')->all()),
-                SelectFilter::make('staff_member_id')->label('Nhân viên')->searchable()
-                    ->options(fn () => StaffMember::query()->orderBy('name')->pluck('name', 'id')->all()),
-                Filter::make('delivery_period')->label('Khoảng ngày giao')->schema([
-                    DatePicker::make('from')->label('Giao từ ngày'),
-                    DatePicker::make('until')->label('Giao đến ngày')->afterOrEqual('from'),
-                ])->query(fn (Builder $query, array $data) => $query
-                    ->when($data['from'] ?? null, fn (Builder $query, string $date) => $query->where('delivery_date', '>=', $date))
-                    ->when($data['until'] ?? null, fn (Builder $query, string $date) => $query->where('delivery_date', '<=', $date))),
-            ])->recordActions([EditAction::make()]);
+                TextColumn::make('customer_name')
+                    ->label('Khách hàng')
+                    ->searchable(),
+                TextColumn::make('items')
+                    ->label('Sản phẩm')
+                    ->getStateUsing(fn (Order $record): string => $record->items->map(fn ($item): string => $item->product_name.' ×'.$item->quantity)->implode(', '))->limit(70)->wrap(),
+                TextColumn::make('phone')
+                    ->label('Điện thoại')
+                    ->searchable(),
+                TextColumn::make('status')
+                    ->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
+                        'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy', default => $state,
+                    })->color(fn (string $state): string => match ($state) {
+                        'pending_confirmation' => 'warning', 'cancelled' => 'danger', 'completed' => 'success', default => 'info'
+                    }),
+                TextColumn::make('subtotal')
+                    ->label('Tạm tính')->numeric(decimalPlaces: 0)->suffix(' ₫')
+                    ->sortable(),
+                TextColumn::make('payment_method')
+                    ->label('Thanh toán')
+                    ->formatStateUsing(fn () => 'COD')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('confirmed_at')
+                    ->label('Xác nhận lúc')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
+            ->filters([
+                SelectFilter::make('status')->label('Trạng thái')->options([
+                    'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
+                    'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy',
+                ]),
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([]);
     }
 }

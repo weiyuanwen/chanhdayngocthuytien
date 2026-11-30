@@ -13,6 +13,7 @@ class PublicCatalogApiTest extends TestCase
 
     public function test_only_active_products_are_returned_without_internal_fields(): void
     {
+        Product::query()->delete();
         Product::create([
             'name' => 'Visible seedling', 'slug' => 'visible',
             'price' => 2250000, 'category' => 'seedlings', 'is_active' => true,
@@ -23,18 +24,21 @@ class PublicCatalogApiTest extends TestCase
             'price' => 1, 'is_active' => false,
         ]);
 
-        $data = $this->getJson('/api/products')->assertOk()->json();
+        $response = $this->getJson('/api/products')->assertOk();
+        $response->assertJsonPath('meta.total', 1);
+        $data = $response->json('data');
         $this->assertCount(1, $data);
         $this->assertSame('visible', $data[0]['slug']);
         $this->assertSame(2250000, $data[0]['price']);
         $this->assertSame(
-            ['id', 'name', 'slug', 'category', 'description', 'price', 'compare_price', 'image_url', 'tag'],
+            ['id', 'name', 'slug', 'category', 'description', 'price', 'compare_price', 'image_url', 'tag', 'sku', 'brand_name', 'brand_url', 'category_url', 'social_image_url', 'image_alt'],
             array_keys($data[0])
         );
     }
 
     public function test_only_published_articles_expose_public_editorial_fields(): void
     {
+        Article::query()->delete();
         Article::create([
             'title' => 'Useful guidance', 'slug' => 'guidance',
             'body' => '<p>Public advice</p>', 'source_url' => 'https://internal.example/private',
@@ -45,12 +49,14 @@ class PublicCatalogApiTest extends TestCase
             'body' => '<p>Draft</p>', 'is_published' => false,
         ]);
 
-        $data = $this->getJson('/api/articles')->assertOk()->json();
+        $response = $this->getJson('/api/articles')->assertOk();
+        $response->assertJsonPath('meta.total', 1);
+        $data = $response->json('data');
         $this->assertCount(1, $data);
         $this->assertSame('guidance', $data[0]['slug']);
-        $this->assertSame('<p>Public advice</p>', $data[0]['body']);
+        $this->assertArrayNotHasKey('body', $data[0]);
         $this->assertSame(
-            ['id', 'title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'published_at'],
+            ['id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'is_published', 'published_at', 'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing', 'social_image_url'],
             array_keys($data[0])
         );
     }

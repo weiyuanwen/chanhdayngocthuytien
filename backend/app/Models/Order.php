@@ -2,28 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
-
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['customer_id', 'customer_name', 'phone', 'address', 'note', 'status', 'subtotal', 'payment_method', 'confirmed_at',
-        'delivery_date', 'closed_date', 'province_code', 'district_code', 'ward_code', 'carrier', 'carrier_id', 'salesperson', 'staff_member_id',
-        'channel', 'customer_type', 'deposit', 'deposit_note', 'import_key', 'import_values',
+    protected $fillable = [
+        'customer_id', 'customer_name', 'phone', 'email', 'address', 'note', 'status', 'subtotal', 'payment_method',
+        'confirmed_at', 'request_id', 'request_hash', 'delivery_date', 'closed_date', 'province_code', 'district_code',
+        'ward_code', 'carrier', 'carrier_id', 'salesperson', 'staff_member_id', 'channel', 'customer_type', 'deposit',
+        'deposit_note', 'import_key', 'import_values',
     ];
 
     public const STATUSES = [
-        'pending_confirmation' => 'Chờ xác nhận',
-        'confirmed' => 'Đã xác nhận',
-        'preparing' => 'Đang chuẩn bị',
-        'shipping' => 'Đang giao',
-        'completed' => 'Đã giao',
-        'cancelled' => 'Đã hủy',
-        'returned' => 'Hoàn hàng',
+        'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
+        'shipping' => 'Đang giao', 'completed' => 'Đã giao', 'cancelled' => 'Đã hủy', 'returned' => 'Hoàn hàng',
     ];
 
     public const CHANNELS = [
@@ -37,36 +33,15 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['subtotal' => 'integer', 'confirmed_at' => 'datetime', 'delivery_date' => 'date', 'closed_date' => 'date',
-            'deposit' => 'integer', 'import_values' => 'array'];
+        return [
+            'subtotal' => 'integer', 'confirmed_at' => 'datetime', 'delivery_date' => 'date',
+            'closed_date' => 'date', 'deposit' => 'integer', 'import_values' => 'array',
+        ];
     }
 
     public function scopeDelivered(Builder $query): Builder
     {
         return $query->where('status', 'completed');
-    }
-
-    public function shippingCarrier()
-    {
-        return $this->belongsTo(Carrier::class, 'carrier_id')->withTrashed();
-    }
-
-    public static function booted(): void
-    {
-        static::saving(function (Order $order): void {
-            if ($order->isDirty('staff_member_id')) {
-                $order->salesperson = $order->staff_member_id ? $order->staffMember()->value('name') : null;
-            }
-
-            if ($order->isDirty('carrier_id')) {
-                $order->carrier = $order->carrier_id ? $order->shippingCarrier()->value('name') : null;
-            }
-        });
-    }
-
-    public function staffMember()
-    {
-        return $this->belongsTo(StaffMember::class)->withTrashed();
     }
 
     public function customer()
@@ -77,5 +52,32 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function statusEvents()
+    {
+        return $this->hasMany(OrderStatusEvent::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    public function shippingCarrier()
+    {
+        return $this->belongsTo(Carrier::class, 'carrier_id')->withTrashed();
+    }
+
+    public function staffMember()
+    {
+        return $this->belongsTo(StaffMember::class)->withTrashed();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Order $order): void {
+            if ($order->isDirty('staff_member_id')) {
+                $order->salesperson = $order->staff_member_id ? $order->staffMember()->value('name') : null;
+            }
+            if ($order->isDirty('carrier_id')) {
+                $order->carrier = $order->carrier_id ? $order->shippingCarrier()->value('name') : null;
+            }
+        });
     }
 }

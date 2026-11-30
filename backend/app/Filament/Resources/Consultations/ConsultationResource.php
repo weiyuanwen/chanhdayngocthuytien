@@ -1,89 +1,61 @@
 <?php
-
 namespace App\Filament\Resources\Consultations;
-
-use App\Filament\Resources\Consultations\Pages\EditConsultation;
-use App\Filament\Resources\Consultations\Pages\ListConsultations;
 use App\Models\ConsultationRequest;
-use App\Support\AdminPermission;
-use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
+use App\Filament\Resources\Consultations\Pages\ListConsultations;
+use App\Filament\Resources\Consultations\Pages\EditConsultation;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
+use Filament\Actions\EditAction;
+use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
-
-class ConsultationResource extends Resource
-{
-    protected static ?string $model = ConsultationRequest::class;
-
-    protected static ?string $navigationLabel = 'Yêu cầu tư vấn';
-
-    protected static string|UnitEnum|null $navigationGroup = 'Khách hàng';
-
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canViewAny(): bool
-    {
-        return AdminPermission::allows(auth()->user(), 'consultations');
-    }
-
-    public static function canView($record): bool
-    {
-        return self::canViewAny();
-    }
-
-    public static function canEdit($record): bool
-    {
-        return self::canViewAny();
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return false;
-    }
-
-    public static function form(Schema $schema): Schema
-    {
+class ConsultationResource extends Resource {
+    protected static ?string $model=ConsultationRequest::class;
+    protected static ?string $navigationLabel='Yêu cầu tư vấn';
+    protected static string|UnitEnum|null $navigationGroup='Khách hàng';
+    private const TOPICS = ['seedling'=>'Tư vấn cây giống','technical'=>'Hỗ trợ kỹ thuật','dealership'=>'Đăng ký đại lý','promotion'=>'Tư vấn ưu đãi','other'=>'Nhu cầu khác'];
+    private const STATUSES = ['new'=>'Mới','contacted'=>'Đã liên hệ','closed'=>'Hoàn tất'];
+    public static function canCreate(): bool { return false; }
+    public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'consultations'); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
+    public static function form(Schema $schema): Schema {
         return $schema->components([
+            TextInput::make('id')->label('Mã yêu cầu')->prefix('#')->disabled(),
             TextInput::make('customer_name')->label('Khách hàng')->disabled(),
             TextInput::make('phone')->label('Điện thoại')->disabled(),
             TextInput::make('email')->label('Email')->disabled(),
-            TextInput::make('topic')->label('Nhu cầu')->disabled(),
-            Select::make('product_id')->label('Loại giống')->relationship('product', 'name')->disabled(),
-            TextInput::make('province')->label('Tỉnh thành')->disabled(),
-            TextInput::make('box_quantity')->label('Số thùng')->disabled(),
-            Textarea::make('message')->label('Ghi chú')->disabled()->columnSpanFull(),
-            Select::make('status')->label('Trạng thái')->options(['new' => 'Mới', 'contacted' => 'Đã liên hệ', 'closed' => 'Hoàn tất'])->required(),
+            Select::make('topic')->label('Nhu cầu')->options(self::TOPICS)->disabled(),
+            Textarea::make('message')->label('Nội dung')->disabled()->columnSpanFull(),
+            Select::make('status')->label('Trạng thái')->options(self::STATUSES)->required(),
         ]);
     }
-
-    public static function table(Table $table): Table
-    {
+    public static function table(Table $table): Table {
         return $table->columns([
+            TextColumn::make('id')->label('Mã yêu cầu')->prefix('#')->sortable()
+                ->searchable(query: function (Builder $query, string $search): Builder {
+                    $number = ltrim(trim($search), '#');
+                    return ctype_digit($number) && strlen($number) <= 18
+                        ? $query->whereKey($number) : $query->whereRaw('1 = 0');
+                }),
             TextColumn::make('customer_name')->label('Khách hàng')->searchable(),
             TextColumn::make('phone')->label('Điện thoại')->searchable(),
-            TextColumn::make('product.name')->label('Loại giống'),
-            TextColumn::make('province')->label('Tỉnh thành'),
-            TextColumn::make('box_quantity')->label('Số thùng'),
-            TextColumn::make('status')->label('Trạng thái')->badge(),
+            TextColumn::make('topic')->label('Nhu cầu')->formatStateUsing(fn (string $state): string => self::TOPICS[$state] ?? $state),
+            TextColumn::make('status')->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => self::STATUSES[$state] ?? $state)->color(fn (string $state): string => match ($state) {'new'=>'warning','contacted'=>'info','closed'=>'success',default=>'gray'}),
             TextColumn::make('created_at')->label('Ngày nhận')->dateTime()->sortable(),
-        ])->defaultSort('created_at', 'desc')->recordActions([EditAction::make()]);
+        ])->defaultSort('created_at','desc')->defaultPaginationPageOption(25)
+            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
+            ->filters([
+                SelectFilter::make('status')->label('Trạng thái')->options(self::STATUSES),
+                SelectFilter::make('topic')->label('Nhu cầu')->options(self::TOPICS),
+            ])->recordActions([EditAction::make()]);
     }
-
-    public static function getPages(): array
-    {
-        return ['index' => ListConsultations::route('/'), 'edit' => EditConsultation::route('/{record}/edit')];
-    }
+    public static function getPages(): array { return ['index'=>ListConsultations::route('/'),'edit'=>EditConsultation::route('/{record}/edit')]; }
 }

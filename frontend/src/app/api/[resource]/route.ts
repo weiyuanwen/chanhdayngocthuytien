@@ -23,8 +23,16 @@ const readCatalog = unstable_cache(
     if (!upstream.ok || !upstream.headers.get("content-type")?.includes("application/json")) {
       throw Error("Catalog unavailable");
     }
-    const data: unknown = await upstream.json();
-    if (!Array.isArray(data)) throw Error("Catalog invalid");
+    const payload: unknown = await upstream.json();
+    // Laravel returns a paginated envelope; keep the browser's existing catalog
+    // contract as a bounded array because the storefront only renders the first
+    // catalog page and has no catalog pagination UI.
+    const data = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === "object" && "data" in payload && Array.isArray(payload.data)
+        ? payload.data
+        : null;
+    if (!data) throw Error("Catalog invalid");
     return data;
   },
   ["public-product-catalog-v1"],

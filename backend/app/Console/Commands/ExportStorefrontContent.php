@@ -10,6 +10,7 @@ use App\Models\StorefrontEntry;
 use App\Support\ProductEditorial;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -103,7 +104,8 @@ class ExportStorefrontContent extends Command
                 if (! $r && in_array($a->slug, $originalSlugs, true)) {
                     throw new \RuntimeException('Article slug collides with an existing page: '.$a->slug);
                 }
-                if (blank($a->body)) {
+                $body = $this->articleBody($a);
+                if (blank($body)) {
                     throw new \RuntimeException('Empty published article: '.$a->slug);
                 }
                 if (! preg_match('/^[a-z0-9-]+$/D', $a->slug)) {
@@ -113,7 +115,7 @@ class ExportStorefrontContent extends Command
                 $r = $r ?? ['kind' => 'post', 'id' => $a->id, 'slug' => $a->slug, 'url' => '', 'categories' => [], 'gallery' => [], 'extraImages' => [], 'videos' => []];
                 $r['title'] = $a->title;
                 $r['summary'] = $a->excerpt ?? '';
-                $r['html'] = $safeBody($a->body);
+                $r['html'] = $safeBody($body);
                 $r['image'] = $localImage($a->image_url);
                 $r['date'] = $a->published_at?->toIso8601String() ?? ($r['date'] ?? '');
                 $r['modified'] = $a->updated_at?->toIso8601String() ?? $r['date'];
@@ -200,5 +202,30 @@ class ExportStorefrontContent extends Command
         $this->info('Exported '.count($records).' public records to a new file. Review, validate assets and build before deployment.');
 
         return self::SUCCESS;
+    }
+
+    private function articleBody(Article $article): string
+    {
+        if (filled($article->body)) {
+            return $article->body;
+        }
+
+        return collect($article->content_blocks ?? [])->map(function (array $block): string {
+            $data = $block['data'] ?? [];
+
+            return match ($block['type'] ?? null) {
+                'text' => Str::markdown((string) ($data['text'] ?? ''), [
+                    'html_input' => 'strip', 'allow_unsafe_links' => false,
+                ]),
+                'rich_text' => (string) ($data['html'] ?? ''),
+                'image' => filled($data['path'] ?? null)
+                    ? '<figure><img src="/storage/'.e($data['path']).'" alt="'.e($data['alt'] ?? '').'"></figure>'
+                    : '',
+                'video' => filled($data['url'] ?? null)
+                    ? '<p><a href="'.e($data['url']).'">'.e($data['title'] ?? 'Xem video').'</a></p>'
+                    : '',
+                default => '',
+            };
+        })->implode("\n");
     }
 }

@@ -16,7 +16,10 @@ class ArticlePublishingTest extends TestCase
 
     public function test_admin_can_save_article_metadata_and_see_the_preview(): void
     {
-        $this->actingAs(User::factory()->create());
+        $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+        $this->get('/admin/articles/create')->assertOk();
 
         Livewire::test(CreateArticle::class)
             ->fillForm([

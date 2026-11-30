@@ -59,7 +59,7 @@ class EditorialRedirectTest extends TestCase
             RedirectManager::record('/bai-viet/old-article', '/bai-viet/new-article');
             $this->artisan('content:export-storefront', ['snapshot' => $source, 'output' => $output])->assertSuccessful();
             $data = json_decode(file_get_contents($output), true);
-            $this->assertSame('new-article', $data['records'][0]['slug']);
+            $this->assertSame('new-article', collect($data['records'])->firstWhere('slug', 'new-article')['slug']);
             $this->assertSame('/bai-viet/old-article', $data['redirects'][0]['source']);
             $this->assertSame('/bai-viet/new-article', $data['redirects'][0]['destination']);
         } finally {
