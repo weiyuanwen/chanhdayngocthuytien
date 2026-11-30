@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders;
 
 use App\Filament\Resources\Orders\Pages\EditOrder;
+use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
 use App\Filament\Resources\Orders\Tables\OrdersTable;
@@ -18,7 +19,11 @@ class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationLabel = 'Đơn đặt hàng';
+    protected static ?string $modelLabel = 'đơn đặt hàng';
+
+    protected static ?string $pluralModelLabel = 'đơn đặt hàng';
+
+    protected static ?string $navigationLabel = 'Theo dõi đơn hàng';
 
     protected static string|UnitEnum|null $navigationGroup = 'Chăm sóc khách hàng';
 
@@ -51,6 +56,7 @@ class OrderResource extends Resource
     {
         return [
             'index' => ListOrders::route('/'),
+            'create' => CreateOrder::route('/create'),
             'edit' => EditOrder::route('/{record}/edit'),
         ];
     }

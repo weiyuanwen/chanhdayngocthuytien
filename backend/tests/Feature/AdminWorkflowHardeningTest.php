@@ -20,7 +20,7 @@ class AdminWorkflowHardeningTest extends TestCase
 
     public function test_order_status_transitions_are_sequential_and_audited(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $user->forceFill(['is_admin' => true])->save();
         $order = Order::create(['customer_name' => 'QA', 'phone' => '0900000000', 'address' => 'Test', 'subtotal' => 100000]);
         $this->actingAs($user);
@@ -42,20 +42,20 @@ class AdminWorkflowHardeningTest extends TestCase
 
     public function test_role_permissions_are_scoped_to_editor_sales_and_support(): void
     {
-        $editor = User::factory()->create();
+        $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->assertTrue($editor->fresh()->canAccessPanel(Filament::getPanel('admin')));
         $this->actingAs($editor);
         $this->get('/admin/articles')->assertOk();
         $this->get('/admin/orders')->assertForbidden();
         $this->get('/admin/consultations')->assertForbidden();
-        $sales = User::factory()->create();
+        $sales = User::factory()->create(['email' => 'sales@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role' => 'sales'])->save();
         $this->actingAs($sales);
         $this->get('/admin/orders')->assertOk();
         $this->get('/admin/products')->assertForbidden();
         $this->get('/admin/articles')->assertForbidden();
-        $support = User::factory()->create();
+        $support = User::factory()->create(['email' => 'support@chanhdayngocthuytien.vn']);
         $support->forceFill(['admin_role' => 'support'])->save();
         $this->actingAs($support);
         $this->get('/admin/consultations')->assertOk();
@@ -64,7 +64,7 @@ class AdminWorkflowHardeningTest extends TestCase
 
     public function test_sales_can_find_order_by_receipt_number(): void
     {
-        $sales = User::factory()->create();
+        $sales = User::factory()->create(['email' => 'sales2@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role'=>'sales'])->save();
         $first = Order::create(['customer_name'=>'Alpha','phone'=>'0900000000','address'=>'QA','subtotal'=>100000]);
         $second = Order::create(['customer_name'=>'Beta','phone'=>'0900000001','address'=>'QA','subtotal'=>100000]);
@@ -76,7 +76,7 @@ class AdminWorkflowHardeningTest extends TestCase
 
     public function test_support_can_find_consultation_receipt_and_filter_status(): void
     {
-        $support = User::factory()->create();
+        $support = User::factory()->create(['email' => 'support2@chanhdayngocthuytien.vn']);
         $support->forceFill(['admin_role'=>'support'])->save();
         $first = \App\Models\ConsultationRequest::create(['customer_name'=>'Alpha','phone'=>'0900000000','topic'=>'technical','message'=>'QA first','status'=>'new']);
         $second = \App\Models\ConsultationRequest::create(['customer_name'=>'Beta','phone'=>'0900000001','topic'=>'seedling','message'=>'QA second','status'=>'closed']);

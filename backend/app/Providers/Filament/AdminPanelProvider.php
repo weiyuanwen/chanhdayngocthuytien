@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,6 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Ngọc Thủy Tiên')
+            ->brandLogo(asset('images/logo-ngoc-thuy-tien.png'))
+            ->brandLogoHeight('8rem')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))
             ->colors([
                 // Stronger active navigation contrast against the light Filament sidebar.
                 'primary' => Color::Emerald,

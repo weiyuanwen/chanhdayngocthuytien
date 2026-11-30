@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class ArticlesTable
@@ -16,17 +16,21 @@ class ArticlesTable
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Bài viết')->wrap()->limit(80)->searchable(),
+                    ->label('Bài viết')
+                    ->searchable(),
                 TextColumn::make('slug')
-                    ->label('Đường dẫn')->limit(36)->searchable()->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Đường dẫn')
+                    ->searchable(),
                 TextColumn::make('category')
                     ->label('Chuyên mục')
                     ->searchable(),
                 TextColumn::make('excerpt')
-                    ->label('Tóm tắt')->limit(75)->searchable()->toggleable(isToggledHiddenByDefault: true),
-                ImageColumn::make('image_url')->label('Ảnh')->square()->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Tóm tắt')
+                    ->searchable(),
+                TextColumn::make('image_url')->label('Ảnh'),
                 TextColumn::make('source_url')
-                    ->label('Nguồn')->limit(40)->searchable()->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Nguồn')
+                    ->searchable(),
                 IconColumn::make('is_published')
                     ->label('Đã xuất bản')
                     ->boolean(),
@@ -35,21 +39,23 @@ class ArticlesTable
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Ngày tạo')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Lần cập nhật cuối')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
-            ->filters([
-                TernaryFilter::make('is_published')->label('Đã xuất bản'),
-            ])
             ->recordActions([
                 EditAction::make(),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
     }
 }

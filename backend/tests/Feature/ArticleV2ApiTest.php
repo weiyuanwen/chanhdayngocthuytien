@@ -12,6 +12,7 @@ class ArticleV2ApiTest extends TestCase
 
     public function test_paginated_summaries_only_include_public_metadata(): void
     {
+        Article::query()->delete();
         for ($i = 1; $i <= 32; $i++) {
             Article::create([
                 'title' => "Article $i", 'slug' => "article-$i",
@@ -42,7 +43,7 @@ class ArticleV2ApiTest extends TestCase
             'is_published' => false, 'body' => 'Draft']);
         $response = $this->getJson('/api/v2/articles/public')->assertOk();
         $html = $response->json('body');
-        $this->assertStringContainsString('href="/cua-hang"', $html);
+        $this->assertStringContainsString('href="/#products"', $html);
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringNotContainsString('onerror', $html);
         $this->getJson('/api/v2/articles/private')->assertNotFound();

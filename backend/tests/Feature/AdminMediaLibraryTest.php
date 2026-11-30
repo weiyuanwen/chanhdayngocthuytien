@@ -29,10 +29,10 @@ class AdminMediaLibraryTest extends TestCase
         Storage::fake('public');
         $picture = $this->validImage();
         $this->post('/admin/media-api', ['image' => $picture])->assertForbidden();
-        $sales = User::factory()->create();
+        $sales = User::factory()->create(['email' => 'sales@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role' => 'sales'])->save();
         $this->actingAs($sales)->post('/admin/media-api', ['image' => $this->validImage()])->assertForbidden();
-        $editor = User::factory()->create();
+        $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->actingAs($editor);
         $res = $this->postJson('/admin/media-api', ['image' => $this->validImage()])->assertCreated();
@@ -55,7 +55,7 @@ class AdminMediaLibraryTest extends TestCase
     public function test_filament_media_resource_accepts_image_and_creates_a_public_record(): void
     {
         Storage::fake('public');
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
         Livewire::test(CreateMediaAsset::class)
@@ -85,8 +85,9 @@ class AdminMediaLibraryTest extends TestCase
             $this->assertCount(1, $data['media']);
             $this->assertSame($asset->sha256, $data['media'][0]['sha256']);
             $this->assertSame('/images/'.$asset->path, $data['media'][0]['source']);
-            $this->assertSame('/images/'.$asset->path, $data['records'][0]['image']);
-            $this->assertStringContainsString('/images/'.$asset->path, $data['records'][0]['html']);
+            $mediaPost = collect($data['records'])->firstWhere('slug', 'media-test');
+            $this->assertSame('/images/'.$asset->path, $mediaPost['image']);
+            $this->assertStringContainsString('/images/'.$asset->path, $mediaPost['html']);
         } finally {
             @unlink($input);
             @unlink($output);
