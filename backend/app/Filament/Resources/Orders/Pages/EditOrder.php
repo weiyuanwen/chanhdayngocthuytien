@@ -29,6 +29,10 @@ class EditOrder extends EditRecord
             $from = $fresh->status;
             $to = $data['status'] ?? $from;
             OrderWorkflow::validate($from, $to);
+            if ($fresh->submitted_via_order_api) {
+                $data['channel'] = 'website';
+            }
+
             $data = array_replace($data, OrderCustomer::link($data));
             if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
                 $data['confirmed_at'] = now();

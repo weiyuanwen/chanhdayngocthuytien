@@ -39,7 +39,8 @@ class OrderForm
                         Select::make('customer_type')->label('Loại khách')->options(Order::CUSTOMER_TYPES)
                             ->default('new')->native(false)
                             ->helperText('Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
-                        Select::make('channel')->label('Nguồn khách')->options(Order::CHANNELS)->native(false),
+                        Select::make('channel')->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
+                            ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
                         Select::make('province_code')->label('Tỉnh/thành')->options(fn (): array => OrderAddresses::options('province'))
                             ->searchable()->live()->afterStateUpdated(function (Set $set): void {
                                 $set('district_code', null);

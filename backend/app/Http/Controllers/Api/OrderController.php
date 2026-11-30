@@ -107,6 +107,7 @@ class OrderController extends Controller
                 $order = Order::create([
                     ...collect($payload)->except(['items', 'address_only', 'province_code', 'district_code', 'ward_code'])->all(),
                     ...$customer, ...$address,
+                    'submitted_via_order_api' => true,
                     'request_id' => $key, 'request_hash' => $key ? $hash : null,
                     'status' => 'pending_confirmation', 'payment_method' => 'cod', 'channel' => 'website', 'subtotal' => $subtotal,
                 ]);
