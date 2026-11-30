@@ -1,13 +1,12 @@
 <style>
-    .fi-topbar {
-        position: relative;
+    .fi-topbar .fi-logo,
+    .fi-sidebar-header-logo-ctn {
+        display: none;
     }
 
     .ntt-topbar-mark {
-        position: absolute;
-        inset-block-start: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
+        position: relative;
+        flex: none;
         width: 28px;
         height: 34px;
         overflow: hidden;
