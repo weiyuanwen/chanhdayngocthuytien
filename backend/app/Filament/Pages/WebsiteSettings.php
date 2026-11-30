@@ -12,6 +12,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Validation\ValidationException;
 
 class WebsiteSettings extends Page
@@ -75,7 +76,24 @@ class WebsiteSettings extends Page
     {
         $data = $this->form->getState();
         $setting = WebsiteSetting::current();
-        $credentials = empty($data['clear_google_credentials']) ? ($setting->credentials ?? []) : [];
+        $clearCredentials = ! empty($data['clear_google_credentials']);
+        $updateCredentials = $clearCredentials
+            || filled($data['ga4_json'] ?? null)
+            || filled($data['pagespeed_key'] ?? null);
+
+        $credentials = [];
+        if ($updateCredentials && ! $clearCredentials) {
+            try {
+                $credentials = $setting->credentials ?? [];
+            } catch (DecryptException) {
+                Notification::make()
+                    ->title('Không đọc được thông tin Google đã lưu')
+                    ->body('Khôi phục khóa mã hóa cũ hoặc chọn xóa thông tin Google đã lưu trước khi nhập lại.')
+                    ->danger()->send();
+
+                return;
+            }
+        }
 
         if (filled($data['ga4_json'] ?? null)) {
             $account = json_decode($data['ga4_json'], true);
@@ -99,7 +117,21 @@ class WebsiteSettings extends Page
         unset($data['ga4_json'], $data['pagespeed_key'], $data['clear_google_credentials']);
 
         $setting->id = 1;
-        $setting->fill(['options' => $data, 'credentials' => $credentials])->save();
+        $setting->options = $data;
+        if ($clearCredentials && $setting->exists) {
+            // Clear the old ciphertext without trying to decrypt it during change detection.
+            $setting->credentials = $credentials === [] ? null : $credentials;
+            WebsiteSetting::query()->whereKey($setting->getKey())->toBase()->update([
+                'credentials' => $setting->getAttributes()['credentials'],
+                'options' => $setting->getAttributes()['options'],
+                'updated_at' => now(),
+            ]);
+        } else {
+            if ($updateCredentials) {
+                $setting->credentials = $credentials;
+            }
+            $setting->save();
+        }
         $this->form->fill($data);
         Notification::make()->title('Đã lưu cài đặt')->success()->send();
     }
