@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\Orders\Pages\EditOrder;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use App\Support\OrderWorkflow;
+use App\Support\ProductEditorial;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminWorkflowHardeningTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_order_status_transitions_are_sequential_and_audited(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['is_admin' => true])->save();
+        $order = Order::create(['customer_name' => 'QA', 'phone' => '0900000000', 'address' => 'Test', 'subtotal' => 100000]);
+        $this->actingAs($user);
+        $this->assertFalse(OrderWorkflow::canTransition('pending_confirmation', 'completed'));
+        $this->assertTrue(OrderWorkflow::canTransition('pending_confirmation', 'confirmed'));
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->fillForm(['status' => 'confirmed'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('confirmed', $order->fresh()->status);
+        $this->assertDatabaseHas('order_status_events', [
+            'order_id' => $order->id, 'previous_status' => 'pending_confirmation',
+            'next_status' => 'confirmed', 'user_id' => $user->id,
+        ]);
+        $this->assertNotNull($order->fresh()->confirmed_at);
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->fillForm(['status' => 'completed'])->call('save');
+        $this->assertSame('confirmed', $order->fresh()->status);
+        $this->assertDatabaseCount('order_status_events', 1);
+    }
+
+    public function test_role_permissions_are_scoped_to_editor_sales_and_support(): void
+    {
+        $editor = User::factory()->create();
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->assertTrue($editor->fresh()->canAccessPanel(Filament::getPanel('admin')));
+        $this->actingAs($editor);
+        $this->get('/admin/articles')->assertOk();
+        $this->get('/admin/orders')->assertForbidden();
+        $this->get('/admin/consultations')->assertForbidden();
+        $sales = User::factory()->create();
+        $sales->forceFill(['admin_role' => 'sales'])->save();
+        $this->actingAs($sales);
+        $this->get('/admin/orders')->assertOk();
+        $this->get('/admin/products')->assertForbidden();
+        $this->get('/admin/articles')->assertForbidden();
+        $support = User::factory()->create();
+        $support->forceFill(['admin_role' => 'support'])->save();
+        $this->actingAs($support);
+        $this->get('/admin/consultations')->assertOk();
+        $this->get('/admin/orders')->assertForbidden();
+    }
+
+    public function test_sales_can_find_order_by_receipt_number(): void
+    {
+        $sales = User::factory()->create();
+        $sales->forceFill(['admin_role'=>'sales'])->save();
+        $first = Order::create(['customer_name'=>'Alpha','phone'=>'0900000000','address'=>'QA','subtotal'=>100000]);
+        $second = Order::create(['customer_name'=>'Beta','phone'=>'0900000001','address'=>'QA','subtotal'=>100000]);
+        $this->actingAs($sales);
+        Livewire::test(\App\Filament\Resources\Orders\Pages\ListOrders::class)
+            ->searchTable('#'.$first->id)
+            ->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second]);
+    }
+
+    public function test_support_can_find_consultation_receipt_and_filter_status(): void
+    {
+        $support = User::factory()->create();
+        $support->forceFill(['admin_role'=>'support'])->save();
+        $first = \App\Models\ConsultationRequest::create(['customer_name'=>'Alpha','phone'=>'0900000000','topic'=>'technical','message'=>'QA first','status'=>'new']);
+        $second = \App\Models\ConsultationRequest::create(['customer_name'=>'Beta','phone'=>'0900000001','topic'=>'seedling','message'=>'QA second','status'=>'closed']);
+        $this->actingAs($support);
+        $this->get('/admin/consultations/'.$first->id.'/edit')->assertOk()->assertSee('Mã yêu cầu');
+        Livewire::test(\App\Filament\Resources\Consultations\Pages\ListConsultations::class)
+            ->assertCanSeeTableRecords([$first, $second])
+            ->searchTable('#'.$first->id)
+            ->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second]);
+        Livewire::test(\App\Filament\Resources\Consultations\Pages\ListConsultations::class)
+            ->filterTable('status', 'closed')
+            ->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$first]);
+    }
+
+    public function test_new_catalog_product_gets_an_unpublished_editorial_record(): void
+    {
+        $product = Product::create([
+            'name' => 'QA New Seedling', 'slug' => 'qa-new-seedling',
+            'category' => 'seedlings', 'price' => 185000, 'is_active' => true,
+        ]);
+        $entry = ProductEditorial::ensure($product);
+        $this->assertSame('product', $entry->kind);
+        $this->assertSame('giong-qa-new-seedling', $entry->slug);
+        $this->assertFalse($entry->is_published);
+        $this->assertDatabaseCount('storefront_entries', 1);
+        ProductEditorial::ensure($product);
+        $this->assertDatabaseCount('storefront_entries', 1);
+        $this->expectException(ValidationException::class);
+        ProductEditorial::validateForRelease($product,$entry);
+    }
+}

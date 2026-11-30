@@ -33,11 +33,13 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return str_ends_with($this->email, '@chanhdayngocthuytien.vn');
+        return $panel->getId() === 'admin'
+            && str_ends_with($this->email, '@chanhdayngocthuytien.vn');
     }
 }

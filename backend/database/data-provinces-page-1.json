@@ -1,0 +1,534 @@
+{
+  "success": true,
+  "message": "Success",
+  "data": [
+    {
+      "province_id": 57,
+      "code": "89",
+      "name": "An Giang",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 11,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0296"
+      ],
+      "plate_codes": [
+        "67"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 71.8,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "90"
+      ]
+    },
+    {
+      "province_id": 49,
+      "code": "77",
+      "name": "Bà Rịa - Vũng Tàu",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 7,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0254"
+      ],
+      "plate_codes": [
+        "72"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 346.9,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "78"
+      ]
+    },
+    {
+      "province_id": 15,
+      "code": "24",
+      "name": "Bắc Giang",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 10,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0204"
+      ],
+      "plate_codes": [
+        "98"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 124.6,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "26"
+      ]
+    },
+    {
+      "province_id": 4,
+      "code": "06",
+      "name": "Bắc Kạn",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 8,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0209"
+      ],
+      "plate_codes": [
+        "97"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 62.2,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "23"
+      ]
+    },
+    {
+      "province_id": 62,
+      "code": "95",
+      "name": "Bạc Liêu",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 7,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0291"
+      ],
+      "plate_codes": [
+        "94"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 78.1,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "97"
+      ]
+    },
+    {
+      "province_id": 18,
+      "code": "27",
+      "name": "Bắc Ninh",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 8,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0222"
+      ],
+      "plate_codes": [
+        "99"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 173.4,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "16"
+      ]
+    },
+    {
+      "province_id": 53,
+      "code": "83",
+      "name": "Bến Tre",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 9,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0275"
+      ],
+      "plate_codes": [
+        "71"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 63,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "86"
+      ]
+    },
+    {
+      "province_id": 47,
+      "code": "74",
+      "name": "Bình Dương",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 9,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0274"
+      ],
+      "plate_codes": [
+        "61"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 196.1,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "75"
+      ]
+    },
+    {
+      "province_id": 35,
+      "code": "52",
+      "name": "Bình Định",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 11,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0256"
+      ],
+      "plate_codes": [
+        "77"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 93.4,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "55"
+      ]
+    },
+    {
+      "province_id": 45,
+      "code": "70",
+      "name": "Bình Phước",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 11,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0271"
+      ],
+      "plate_codes": [
+        "93"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 123.1,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "67"
+      ]
+    },
+    {
+      "province_id": 39,
+      "code": "60",
+      "name": "Bình Thuận",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 10,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0252"
+      ],
+      "plate_codes": [
+        "86"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 99.9,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "77"
+      ]
+    },
+    {
+      "province_id": 63,
+      "code": "96",
+      "name": "Cà Mau",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 9,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0290"
+      ],
+      "plate_codes": [
+        "69"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 79,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "98"
+      ]
+    },
+    {
+      "province_id": 59,
+      "code": "92",
+      "name": "Cần Thơ",
+      "type": "Thành phố",
+      "area_km2": null,
+      "population": null,
+      "district_count": 9,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0292"
+      ],
+      "plate_codes": [
+        "65"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 114.6,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "94"
+      ]
+    },
+    {
+      "province_id": 3,
+      "code": "04",
+      "name": "Cao Bằng",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 10,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0206"
+      ],
+      "plate_codes": [
+        "11"
+      ],
+      "stats_year": 2025,
+      "grdp": 27935,
+      "grdp_derived": false,
+      "grdp_per_capita": 49.6,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "21"
+      ]
+    },
+    {
+      "province_id": 32,
+      "code": "48",
+      "name": "Đà Nẵng",
+      "type": "Thành phố",
+      "area_km2": null,
+      "population": null,
+      "district_count": 8,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0236"
+      ],
+      "plate_codes": [
+        "43"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 135.1,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "50"
+      ]
+    },
+    {
+      "province_id": 42,
+      "code": "66",
+      "name": "Đắk Lắk",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 15,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0262"
+      ],
+      "plate_codes": [
+        "47"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 83.4,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "63",
+        "64"
+      ]
+    },
+    {
+      "province_id": 43,
+      "code": "67",
+      "name": "Đắk Nông",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 8,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0261"
+      ],
+      "plate_codes": [
+        "48"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 98.1,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "65"
+      ]
+    },
+    {
+      "province_id": 7,
+      "code": "11",
+      "name": "Điện Biên",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 10,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0215"
+      ],
+      "plate_codes": [
+        "27"
+      ],
+      "stats_year": 2025,
+      "grdp": 35657,
+      "grdp_derived": false,
+      "grdp_per_capita": 53.4,
+      "budget_revenue": 1966,
+      "budget_status": "estimate",
+      "postal_codes": [
+        "32"
+      ]
+    },
+    {
+      "province_id": 48,
+      "code": "75",
+      "name": "Đồng Nai",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 11,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0251"
+      ],
+      "plate_codes": [
+        "39",
+        "60"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 159.5,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "76"
+      ]
+    },
+    {
+      "province_id": 56,
+      "code": "87",
+      "name": "Đồng Tháp",
+      "type": "Tỉnh",
+      "area_km2": null,
+      "population": null,
+      "district_count": 12,
+      "created_at": null,
+      "updated_at": null,
+      "area_codes": [
+        "0277"
+      ],
+      "plate_codes": [
+        "66"
+      ],
+      "stats_year": 2025,
+      "grdp": null,
+      "grdp_derived": false,
+      "grdp_per_capita": 83,
+      "budget_revenue": null,
+      "budget_status": null,
+      "postal_codes": [
+        "81"
+      ]
+    }
+  ],
+  "metadata": {
+    "total": 63,
+    "page": 1,
+    "limit": 20,
+    "data_version": "2026.10.8"
+  }
+}

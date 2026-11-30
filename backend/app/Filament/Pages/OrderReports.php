@@ -13,6 +13,11 @@ use Illuminate\Support\Carbon;
 
 class OrderReports extends Page
 {
+    public static function canAccess(): bool
+    {
+        return \App\Support\AdminPermission::allows(auth()->user(), 'orders');
+    }
+
     protected static ?string $navigationLabel = 'Thống kê đơn hàng';
 
     protected static ?string $title = 'Thống kê đơn hàng';

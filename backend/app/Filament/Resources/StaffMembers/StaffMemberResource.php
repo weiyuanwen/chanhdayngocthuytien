@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StaffMembers;
 
 use App\Models\StaffMember;
+use App\Support\AdminPermission;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -25,6 +26,13 @@ class StaffMemberResource extends Resource
     protected static ?string $navigationLabel = 'Nhân viên';
 
     protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+
+    public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'staff-members'); }
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return self::canViewAny(); }
+    public static function canDeleteAny(): bool { return self::canViewAny(); }
 
     public static function form(Schema $schema): Schema
     {

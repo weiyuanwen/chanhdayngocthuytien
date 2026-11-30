@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\WebsiteSetting;
+use App\Support\AdminPermission;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -15,6 +16,11 @@ use Illuminate\Validation\ValidationException;
 
 class WebsiteSettings extends Page
 {
+    public static function canAccess(): bool
+    {
+        return AdminPermission::allows(auth()->user(), 'website-settings');
+    }
+
     protected static ?string $navigationLabel = 'Cài đặt';
 
     protected static ?string $title = 'Cài đặt trang web';

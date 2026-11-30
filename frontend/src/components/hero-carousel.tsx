@@ -11,12 +11,12 @@ const slides = [
     label: "Cây giống khỏe · Đồng đều · Chăm sóc kỹ lưỡng",
   },
   {
-    src: "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-ngoc-thuy-tien.jpg",
+    src: "/images/nursery/nursery-800.webp",
     alt: "Cây giống chanh dây tại vườn ươm Ngọc Thủy Tiên",
     label: "Ươm dưỡng chỉn chu từ vườn ươm Gia Lai",
   },
   {
-    src: "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/giong-chanh-day-NTT-ONE-300x300.jpg",
+    src: "/images/nursery/ntt-one.jpg",
     alt: "Giống chanh dây NTT One",
     label: "Tìm giống phù hợp với điều kiện vườn của bạn",
   },

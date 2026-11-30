@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Customers;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
+use App\Support\AdminPermission;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\DateTimePicker;
@@ -27,6 +28,13 @@ class CustomerResource extends Resource
     protected static ?string $pluralModelLabel = 'khách hàng';
 
     protected static ?string $navigationLabel = 'Khách hàng';
+
+    public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'customers'); }
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
 
     public static function form(Schema $schema): Schema
     {

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\WebsiteSetting;
+use App\Support\AdminPermission;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,11 @@ use Throwable;
 
 class GoogleReports extends Page
 {
+    public static function canAccess(): bool
+    {
+        return AdminPermission::allows(auth()->user(), 'google-reports');
+    }
+
     protected static ?string $navigationLabel = 'Báo cáo trang web';
 
     protected static ?string $title = 'Báo cáo trang web';

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Consultations;
 use App\Filament\Resources\Consultations\Pages\EditConsultation;
 use App\Filament\Resources\Consultations\Pages\ListConsultations;
 use App\Models\ConsultationRequest;
+use App\Support\AdminPermission;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -30,7 +31,7 @@ class ConsultationResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->check();
+        return AdminPermission::allows(auth()->user(), 'consultations');
     }
 
     public static function canView($record): bool

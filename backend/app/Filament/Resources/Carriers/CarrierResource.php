@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Carriers;
 
 use App\Models\Carrier;
+use App\Support\AdminPermission;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
@@ -26,6 +27,13 @@ class CarrierResource extends Resource
     protected static ?string $navigationLabel = 'Nhà xe';
 
     protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+
+    public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'carriers'); }
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return self::canViewAny(); }
+    public static function canDeleteAny(): bool { return self::canViewAny(); }
 
     public static function form(Schema $schema): Schema
     {

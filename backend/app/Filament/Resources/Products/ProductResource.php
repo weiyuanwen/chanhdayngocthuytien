@@ -29,6 +29,12 @@ class ProductResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'products'); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
     public static function form(Schema $schema): Schema
     {
         return ProductForm::configure($schema);

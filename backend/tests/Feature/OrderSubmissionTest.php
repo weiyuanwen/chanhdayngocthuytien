@@ -82,4 +82,38 @@ class OrderSubmissionTest extends TestCase
             ->assertJsonValidationErrors(['phone', 'address']);
         $this->assertDatabaseCount('orders', 0);
     }
+
+    private function payload(): array
+    {
+        Product::create(['name'=>'NTT One','slug'=>'chanh-day-ntt-one','price'=>2250000,'is_active'=>true]);
+        return ['request_id'=>'b6be2d50-b5f3-4bb0-a6e8-8b25050a2e80','customer_name'=>'QA','phone'=>'0900000000','address'=>'Gia Lai','items'=>[['product_slug'=>'chanh-day-ntt-one','quantity'=>2]]];
+    }
+
+    public function test_same_request_replays_original_order_even_after_catalog_changes(): void
+    {
+        $payload=$this->payload();
+        $first=$this->postJson('/api/orders',$payload)->assertCreated();
+        Product::query()->update(['price'=>999,'is_active'=>false]);
+        $this->postJson('/api/orders',$payload)->assertOk()->assertJsonPath('order_number',$first->json('order_number'));
+        $this->assertDatabaseCount('orders',1);
+        $this->assertDatabaseCount('order_items',1);
+        $this->assertDatabaseHas('orders',['subtotal'=>4500000]);
+        $payload['items'][0]['quantity']=3;
+        $this->postJson('/api/orders',$payload)->assertConflict();
+        $this->assertDatabaseCount('orders',1);
+    }
+
+    public function test_invalid_phone_and_duplicate_or_unknown_products_roll_back(): void
+    {
+        $payload=$this->payload();
+        $this->postJson('/api/orders',[...$payload,'phone'=>'.........'])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->postJson('/api/orders',[...$payload,'items'=>[$payload['items'][0],$payload['items'][0]]])->assertUnprocessable()->assertJsonValidationErrors('items');
+        $this->postJson('/api/orders',[...$payload,'items'=>[$payload['items'][0],['product_slug'=>'missing','quantity'=>1]]])->assertUnprocessable()->assertJsonValidationErrors('items');
+        $this->assertDatabaseCount('orders',0);
+        $this->assertDatabaseCount('order_items',0);
+        // A rejected attempt does not consume the key; a corrected request can succeed.
+        $this->postJson('/api/orders',$payload)->assertCreated();
+        $this->assertDatabaseCount('orders',1);
+        $this->assertDatabaseCount('order_items',1);
+    }
 }

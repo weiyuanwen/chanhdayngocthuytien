@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\HomepageContent;
+use App\Support\AdminPermission;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -26,6 +27,11 @@ use Illuminate\Support\Str;
 
 class ManageHomepage extends Page
 {
+    public static function canAccess(): bool
+    {
+        return AdminPermission::allows(auth()->user(), 'homepage');
+    }
+
     protected static ?string $navigationLabel = 'Nội dung website';
 
     protected static ?string $title = 'Nội dung trang chủ';
