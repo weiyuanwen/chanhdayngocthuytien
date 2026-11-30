@@ -47,6 +47,28 @@ class OrderSubmissionTest extends TestCase
         ]);
     }
 
+    public function test_address_only_order_skips_address_lookup(): void
+    {
+        Product::create(['name' => 'Chanh dây NTT One', 'slug' => 'chanh-day-ntt-one', 'price' => 2250000]);
+        $this->mock(\App\Services\OrderAddresses::class)->shouldNotReceive('splitStructuredAddress');
+
+        $address = '10 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh';
+        $this->postJson('/api/orders', [
+            'customer_name' => 'Nguyễn An',
+            'phone' => '0987358181',
+            'address' => $address,
+            'address_only' => true,
+            'items' => [['product_name' => 'Chanh dây NTT One', 'quantity' => 1]],
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('orders', [
+            'address' => $address,
+            'province_code' => null,
+            'district_code' => null,
+            'ward_code' => null,
+        ]);
+    }
+
     public function test_order_requires_valid_customer_and_active_catalog_product(): void
     {
         $response = $this->postJson('/api/orders', [

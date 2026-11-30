@@ -19,6 +19,10 @@ class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
 
+    protected static ?string $modelLabel = 'sản phẩm';
+
+    protected static ?string $pluralModelLabel = 'sản phẩm';
+
     protected static ?string $navigationLabel = 'Sản phẩm';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';

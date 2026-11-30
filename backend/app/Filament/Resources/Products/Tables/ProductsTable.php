@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -25,12 +26,13 @@ class ProductsTable
                     'seedlings' => 'Cây giống', 'fertilizer' => 'Phân bón', 'supplies' => 'Vật tư', default => $state,
                 }),
                 TextColumn::make('price')
-                    ->label('Giá tham khảo')->numeric(decimalPlaces: 0)->suffix(' ₫')
+                    ->label('Giá nhận đơn')->numeric(decimalPlaces: 0)->suffix(' ₫')
                     ->sortable(),
                 TextColumn::make('compare_price')
                     ->label('Giá niêm yết')->numeric(decimalPlaces: 0)->suffix(' ₫')
                     ->sortable(),
-                TextColumn::make('image_url')->label('Ảnh'),
+                ImageColumn::make('cover')->label('Ảnh')->square()
+                    ->state(fn ($record) => $record->cover_path ? asset('storage/'.$record->cover_path) : $record->image_url),
                 TextColumn::make('tag')
                     ->label('Nhãn')
                     ->searchable(),
@@ -42,16 +44,15 @@ class ProductsTable
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Ngày tạo')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Lần cập nhật cuối')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                //
             ])
             ->recordActions([
                 EditAction::make(),

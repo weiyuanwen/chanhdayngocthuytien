@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Chanh dây Đài Nông 1', 'slug' => 'chanh-day-dai-nong-1', 'category' => 'seedlings', 'description' => 'Giống chanh dây Đài Nông 1.', 'price' => 2000000, 'compare_price' => 2300000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-dai-nong-1-ngoc-thuy-tien-300x300.jpg', 'tag' => 'Sinh trưởng khỏe'],
             ['name' => 'Chanh dây SUMMIT', 'slug' => 'chanh-day-summit', 'category' => 'seedlings', 'description' => 'Giống chanh dây SUMMIT.', 'price' => 2200000, 'compare_price' => 2400000, 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-summit-ngoc-thuy-tien-300x300.jpg', 'tag' => 'Chất lượng cao'],
         ] as $index => $product) {
-            Product::updateOrCreate(['slug' => $product['slug']], [...$product, 'is_active' => true, 'sort_order' => $index]);
+            Product::withTrashed()->firstOrCreate(['slug' => $product['slug']], [...$product, 'is_active' => true, 'sort_order' => $index]);
         }
 
         foreach ([
@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Kỹ thuật quản lý nước tưới trong sản xuất chanh dây hiệu quả', 'slug' => 'ky-thuat-quan-ly-nuoc-tuoi', 'category' => 'Kỹ thuật', 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/ky-thuat-quan-ly-nuoc-tuoi-chanh-day.jpg-3-300x167.png', 'source_url' => 'https://chanhdayngocthuytien.vn/ky-thuat-quan-ly-nuoc-tuoi/', 'published_at' => '2026-11-22 08:00:00'],
             ['title' => '5 sai lầm khi nhổ cỏ gốc chanh dây khiến bộ rễ bị tổn thương', 'slug' => 'sai-lam-nho-co-goc-chanh-day', 'category' => 'Chăm sóc', 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/nho-co-300x200.png', 'source_url' => 'https://chanhdayngocthuytien.vn/sai-lam-khi-nho-co-goc-chanh-day/', 'published_at' => '2026-11-21 08:00:00'],
         ] as $article) {
-            Article::updateOrCreate(['slug' => $article['slug']], [...$article, 'excerpt' => 'Bài viết tham khảo từ website chính thức Ngọc Thủy Tiên.', 'is_published' => true]);
+            Article::withTrashed()->firstOrCreate(['slug' => $article['slug']], [...$article, 'excerpt' => 'Bài viết tham khảo từ website chính thức Ngọc Thủy Tiên.', 'is_published' => true]);
         }
     }
 }

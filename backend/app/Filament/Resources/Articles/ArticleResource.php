@@ -19,6 +19,10 @@ class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
 
+    protected static ?string $modelLabel = 'bài viết';
+
+    protected static ?string $pluralModelLabel = 'bài viết';
+
     protected static ?string $navigationLabel = 'Bài viết';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
