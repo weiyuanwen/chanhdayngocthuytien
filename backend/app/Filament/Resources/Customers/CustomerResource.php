@@ -29,6 +29,8 @@ class CustomerResource extends Resource
 
     protected static ?string $navigationLabel = 'Khách hàng';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Khách hàng';
+
     public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'customers'); }
     public static function canCreate(): bool { return self::canViewAny(); }
     public static function canView($record): bool { return self::canViewAny(); }

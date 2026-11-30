@@ -34,6 +34,8 @@ class ManageHomepage extends Page
 
     protected static ?string $navigationLabel = 'Nội dung website';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung';
+
     protected static ?string $title = 'Nội dung trang chủ';
 
     protected string $view = 'filament.pages.manage-homepage';

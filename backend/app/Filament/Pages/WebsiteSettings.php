@@ -23,6 +23,8 @@ class WebsiteSettings extends Page
 
     protected static ?string $navigationLabel = 'Cài đặt';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung';
+
     protected static ?string $title = 'Cài đặt trang web';
 
     protected string $view = 'filament.pages.website-settings';
