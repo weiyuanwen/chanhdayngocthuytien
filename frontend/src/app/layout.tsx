@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     siteName: "Ngọc Thủy Tiên",
+    url: "/",
     title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
     description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
     images: [{

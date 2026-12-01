@@ -11,6 +11,16 @@ export const videos=data.videos;
 export const getPost=(slug:string)=>posts.find(r=>r.slug===slug);
 export const getPage=(slug:string)=>pages.find(r=>r.slug===slug);
 export const getProduct=(slug:string)=>products.find(r=>r.slug===slug);
-export const description=(r:RecordItem)=>r.summary.slice(0,155)||r.title;
+export function description(record: RecordItem) {
+  const summary = record.summary.trim();
+  if (summary.length <= 155) return summary || record.title;
+  const excerpt = summary.slice(0, 155);
+  const sentenceEnd = [...excerpt.matchAll(/[.!?](?=\s|$)/g)]
+    .filter(match => match.index >= 95)
+    .at(-1);
+  if (sentenceEnd) return excerpt.slice(0, sentenceEnd.index + 1);
+  const wordEnd = excerpt.lastIndexOf(" ");
+  return `${wordEnd > 0 ? excerpt.slice(0, wordEnd) : excerpt}…`;
+}
 export const articleCard=(r:RecordItem)=>({slug:r.slug,title:r.title,summary:r.summary.slice(0,220),image:r.image,date:r.date,category:categories.find(c=>r.categories.includes(c.id))?.name||"Kiến thức nhà vườn"});
 export const canonicalOrigin=siteOrigin;

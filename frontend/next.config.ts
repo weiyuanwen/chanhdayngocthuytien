@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 import assetAliases from "./asset-aliases.json";
 import content from "./src/data/migrated-content.json";
 
+const categorySlugs = content.categories
+  .map(({ slug }) => slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  .join("|");
+
 const nextConfig: NextConfig = {
   // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
   distDir: process.env.VERCEL ? ".next" : ".next-local",
@@ -10,13 +14,23 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [
+    {source: '/danh-muc-san-pham/san-pham', destination: '/cua-hang', permanent: true},
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},
     ...((content as {redirects?: Array<{source:string;destination:string}>}).redirects ?? []).map(({source,destination}) => ({source,destination,permanent:true})),
   ]; },
   // Preserve every previously published image URL when its bytes are identical
   // to a canonical file. Rewrites avoid a redirect and keep next/image working.
-  async rewrites() { return assetAliases.map(({source,destination}) => ({source,destination})); },
+  async rewrites() {
+    return {
+      // Reject unknown archive slugs before the request-time results start streaming.
+      beforeFiles: [{
+        source: `/category/:slug((?!(?:${categorySlugs})(?:/|$))[^/]+)`,
+        destination: "/404",
+      }],
+      afterFiles: assetAliases.map(({ source, destination }) => ({ source, destination })),
+    };
+  },
   async headers() {
     return [
       {

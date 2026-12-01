@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 
-export function TechnicalVideos({ videos }: { videos: readonly { id: string; title: string }[] }) {
+export function TechnicalVideos({ videos, nested = false }: { videos: readonly { id: string; title: string }[]; nested?: boolean }) {
+  const SectionHeading = nested ? "h3" : "h2";
+  const VideoHeading = nested ? "h4" : "h3";
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const target = useRef<number | null>(null);
@@ -70,8 +72,7 @@ export function TechnicalVideos({ videos }: { videos: readonly { id: string; tit
     <div className="technical-videos">
       <div className="technical-heading">
         <div>
-          <p className="premium-kicker">KINH NGHIỆM NHÀ VƯỜN</p>
-          <h3>Học ngay từ thực tế.</h3>
+          <SectionHeading>Kinh nghiệm trồng chanh dây</SectionHeading>
         </div>
         <div className="technical-controls">
           <button type="button" aria-label="Video trước" disabled={index === 0} onClick={() => step(-1)}>
@@ -151,7 +152,7 @@ export function TechnicalVideos({ videos }: { videos: readonly { id: string; tit
                 </button>
               )}
             </div>
-            <h4>{v.title}</h4>
+            <VideoHeading>{v.title}</VideoHeading>
             {playing === v.id && (
               <p className="technical-playback-note">
                 Video tự phát không tiếng. Bật âm thanh trong trình phát.{" "}
