@@ -60,7 +60,7 @@ class WebsiteSettings extends Page
                         ->helperText('Để trống để giữ thông tin hiện tại.'),
                     TextInput::make('pagespeed_key')->label('Khóa API PageSpeed')->password()->autocomplete('new-password')
                         ->extraInputAttributes(['data-1p-ignore' => 'true', 'data-lpignore' => 'true'])->maxLength(255)
-                        ->helperText('Để trống để giữ khóa hiện tại.'),
+                        ->helperText(fn (): string => $this->pageSpeedKeyStatus()),
                     TextInput::make('pagespeed_url')->label('Địa chỉ trang cần đo bằng PageSpeed')->url()->maxLength(2048),
                     Toggle::make('clear_google_credentials')->label('Xóa JSON GA4 và khóa PageSpeed đã lưu'),
                 ]),
@@ -70,6 +70,23 @@ class WebsiteSettings extends Page
                 ]),
             ]),
         ]);
+    }
+
+    private function pageSpeedKeyStatus(): string
+    {
+        try {
+            $credentials = WebsiteSetting::current()->credentials ?? [];
+        } catch (DecryptException) {
+            return 'Không đọc được khóa đã lưu.';
+        }
+
+        if (filled($credentials['pagespeed_key'] ?? null)) {
+            return 'Đã lưu khóa. Để trống để giữ khóa hiện tại.';
+        }
+
+        return filled(config('google_reporting.pagespeed_key'))
+            ? 'Đang dùng khóa từ cấu hình máy chủ.'
+            : 'Chưa lưu khóa API PageSpeed.';
     }
 
     public function save(): void

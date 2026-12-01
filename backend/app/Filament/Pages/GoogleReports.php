@@ -95,8 +95,15 @@ class GoogleReports extends Page
         $key = ($credentials['pagespeed_key'] ?? null) ?: config('google_reporting.pagespeed_key');
         $url = ($setting->options['pagespeed_url'] ?? null) ?: config('google_reporting.pagespeed_url');
 
-        if (! $key || ! filter_var($url, FILTER_VALIDATE_URL) || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
-            $this->notify('Cần cấu hình khóa API PageSpeed và URL website.');
+        if (blank($key)) {
+            $this->notify('Chưa có khóa API PageSpeed. Hãy lưu khóa trong Cài đặt → Google.');
+
+            return;
+        }
+
+        if (! filter_var($url, FILTER_VALIDATE_URL) || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            $this->notify('Chưa có URL PageSpeed hợp lệ. Hãy lưu địa chỉ website bắt đầu bằng https:// trong Cài đặt → Google.');
+
             return;
         }
 
