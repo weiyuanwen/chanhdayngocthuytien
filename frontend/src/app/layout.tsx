@@ -1,14 +1,16 @@
-import { SiteFooter } from "@/components/site-footer";
 import { GoogleAnalytics } from "@/components/google-analytics";
+import { NavigationSkeleton } from "@/components/navigation-skeleton";
+import { Suspense } from "react";
 import { siteOrigin } from "@/lib/site-seo";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./premium.css";
 import "./motion.css";
 import "./contact.css";
+import "./storefront.css";
 import { Be_Vietnam_Pro } from "next/font/google";
 
-const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "600", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
+const beVietnamPro = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "700"], display: "swap", variable: "--font-be-vietnam-pro" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f7f1" };
 
@@ -76,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={beVietnamPro.variable}>
       <head><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
-      <body>{children}<SiteFooter /><GoogleAnalytics /></body>
+      <body>{children}<Suspense fallback={null}><NavigationSkeleton /></Suspense><GoogleAnalytics /></body>
     </html>
   );
 }

@@ -19,12 +19,24 @@ class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
 
+    protected static ?string $modelLabel = 'bài viết';
+
+    protected static ?string $pluralModelLabel = 'bài viết';
+
     protected static ?string $navigationLabel = 'Bài viết';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'articles'); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
+    public static function canForceDelete($record): bool { return false; }
+    public static function canForceDeleteAny(): bool { return false; }
     public static function form(Schema $schema): Schema
     {
         return ArticleForm::configure($schema);

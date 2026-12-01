@@ -1,0 +1,51 @@
+# Disposable local test database; never use production credentials or ports.
+name: ntt-order-race
+services:
+  race-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ntt_order_race
+      MYSQL_USER: race_test
+      MYSQL_PASSWORD: race-test-only
+      MYSQL_ROOT_PASSWORD: race-root-test-only
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  qa:
+    image: ntt-next-php:local
+    working_dir: /app
+    entrypoint: ["php", "tests/mysql-order-race.php"]
+    volumes:
+      - ./backend:/app:ro
+      - vendor:/app/vendor:ro
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      APP_CONFIG_CACHE: /tmp/ntt-config.php
+      APP_SERVICES_CACHE: /tmp/ntt-services.php
+      APP_PACKAGES_CACHE: /tmp/ntt-packages.php
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_URL: ""
+      DB_HOST: race-db
+      DB_PORT: 3306
+      DB_DATABASE: ntt_order_race
+      DB_USERNAME: race_test
+      DB_PASSWORD: race-test-only
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      NTT_ORDER_RACE: "1"
+    depends_on:
+      race-db:
+        condition: service_healthy
+volumes:
+  vendor:
+    external: true
+    name: ntt-next-local_vendor

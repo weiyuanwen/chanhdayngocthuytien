@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PremiumHeader } from "@/components/premium-home";
+import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { contentOrigin } from "@/lib/public-site-settings";
 

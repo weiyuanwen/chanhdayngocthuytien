@@ -1,38 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { backendOrigin } from "@/lib/backend-origin";
 import { maintenanceResponse } from "@/lib/maintenance";
 
-export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const api = pathname === "/api" || pathname.startsWith("/api/");
-  if (process.env.MAINTENANCE_MODE === "true") return maintenanceResponse(api);
+async function isMaintenanceEnabled() {
+  if (process.env.MAINTENANCE_MODE === "true") return true;
 
-  const backend = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL
-    ?? (process.env.VERCEL ? undefined : "http://127.0.0.1:8000");
-  if (!backend) return NextResponse.next();
+  const origin = backendOrigin();
+  if (!origin) return false;
 
   try {
-    const origin = new URL(backend);
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
-    if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password
-      || origin.origin === request.nextUrl.origin || (process.env.VERCEL && (loopback || origin.protocol !== "https:"))) {
-      return NextResponse.next();
-    }
-
     const response = await fetch(new URL("/api/website-settings", origin), {
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(2000),
     });
+    if (!response.ok) return false;
 
-    if (response.ok) {
-      const settings: { maintenance?: boolean; maintenance_message?: string } = await response.json();
-      if (settings.maintenance === true) return maintenanceResponse(api, settings.maintenance_message);
-    }
+    const settings = await response.json();
+    return settings?.maintenance === true;
   } catch {
-    // Keep the frontend reachable if the configuration endpoint is temporarily unavailable.
+    return false;
   }
+}
 
-  return NextResponse.next();
+export async function proxy(request: NextRequest) {
+  if (!(await isMaintenanceEnabled())) return NextResponse.next();
+
+  const { pathname } = request.nextUrl;
+  return maintenanceResponse(pathname === "/api" || pathname.startsWith("/api/"));
 }
 
 export const config = {

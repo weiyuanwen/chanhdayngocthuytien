@@ -1,0 +1,54 @@
+name: Gateway and shared rate-limit QA
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/bootstrap/app.php'
+      - 'backend/app/Providers/AppServiceProvider.php'
+      - 'backend/routes/api.php'
+      - 'compose.gateway-qa.yaml'
+      - 'scripts/nginx-gateway-qa.conf'
+      - 'scripts/test-gateway-qa.mjs'
+      - '.github/workflows/gateway-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create isolated test application key
+        run: |
+          cp backend/.env.example backend/.env
+          key="$(openssl rand -base64 32)"
+          sed -i "s|^APP_KEY=.*|APP_KEY=base64:$key|" backend/.env
+      - name: Build QA image
+        run: docker compose -f compose.gateway-qa.yaml build api_a
+      - name: Install isolated QA PHP vendor dependencies
+        run: docker compose -f compose.gateway-qa.yaml run --rm api_a composer install --no-scripts --no-interaction --prefer-dist --no-progress
+      - name: Initialize isolated SQLite schema for QA API replicas
+        run: |
+          docker compose -f compose.gateway-qa.yaml run --rm api_a php -r 'touch("/app/storage/app/private/gateway-qa.sqlite");'
+          docker compose -f compose.gateway-qa.yaml run --rm api_a php artisan migrate --force
+      - name: Run Nginx, two Laravel replicas and isolated Redis
+        run: docker compose -f compose.gateway-qa.yaml up -d --wait
+      - name: Allow PHP services to boot (do not hide startup failures)
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --max-time 3 -fsS http://127.0.0.1:18879/api/address/current/provinces >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose -f compose.gateway-qa.yaml logs --tail 40
+          exit 1
+      - name: Verify shared limits and spoofed header rejection
+        run: node scripts/test-gateway-qa.mjs
+      - name: Teardown only QA services and volumes
+        if: always()
+        run: docker compose -f compose.gateway-qa.yaml down -v --remove-orphans

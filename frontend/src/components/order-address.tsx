@@ -1,96 +1,162 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { getPublicJson } from "@/lib/public-json";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Place = { code: string; label: string };
 
-function PlaceSelect({ label, query, onSelect, onError }: {
+function PlaceSelect({
+  label,
+  query,
+  onSelect,
+  onError,
+}: {
   label: string;
   query: string;
   onSelect: (place?: Place) => void;
   onError: () => void;
 }) {
   const [places, setPlaces] = useState<Place[]>([]);
-
   useEffect(() => {
     const controller = new AbortController();
-    async function loadPlaces() {
-      const params = new URLSearchParams(query);
-      const rows: Place[] = [];
-      let lastPage = 1;
-      for (let page = 1; page <= lastPage; page++) {
-        params.set("page", String(page));
-        const response = await fetch(`/api/address?${params}`, { signal: controller.signal });
-        if (!response.ok) throw new Error();
-        const result: { data: Place[]; last_page: number } = await response.json();
-        rows.push(...result.data);
-        lastPage = result.last_page;
-      }
-      if (!rows.length) throw new Error();
-      if (!controller.signal.aborted) setPlaces(rows);
-    }
-    loadPlaces().catch(() => { if (!controller.signal.aborted) onError(); });
-    return () => controller.abort();
+    const timer = setTimeout(() => {
+      controller.abort();
+      onError();
+    }, 8000);
+    getPublicJson("/api/address" + query, 7000, controller.signal)
+      .then((data) => {
+        const rows = data as Place[];
+        if (
+          !Array.isArray(rows) ||
+          !rows.length ||
+          !rows.every((p) => typeof p.code === "string" && typeof p.label === "string")
+        )
+          throw new Error("Invalid address data");
+        setPlaces(rows);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) onError();
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, onError]);
 
-  return <label>{label}
-    <select required defaultValue="" onChange={event => {
-      const code = event.currentTarget.value;
-      onSelect(places.find(place => place.code === code));
-    }}>
-      <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : "Đang tải…"}</option>
-      {places.map(place => <option key={place.code} value={place.code}>{place.label}</option>)}
-    </select>
-  </label>;
+  return (
+    <label>
+      {label}
+      <select
+        required
+        defaultValue=""
+        onChange={(event) => {
+          onSelect(places.find((place) => place.code === event.currentTarget.value));
+        }}
+      >
+        <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : "Đang tải…"}</option>
+        {places.map((place) => (
+          <option key={place.code} value={place.code}>
+            {place.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
-const provinces: Place[] = [
-  { code: "66", label: "Đắk Lắk" },
-  { code: "67", label: "Đắk Nông" },
-  { code: "64", label: "Gia Lai" },
-  { code: "62", label: "Kon Tum" },
-  { code: "68", label: "Lâm Đồng" },
-];
-
-export function OrderAddress() {
-  const [province, setProvince] = useState("");
-  const [district, setDistrict] = useState<Place>();
+export function OrderAddress({
+  disabled = false,
+  invalid = false,
+}: {
+  disabled?: boolean;
+  invalid?: boolean;
+}) {
+  const [province, setProvince] = useState<Place>();
   const [ward, setWard] = useState<Place>();
+  // Entering the full current address is always possible; the source is a
+  // versioned, independently reviewed 2026 province/ward dataset.
+  const [manual, setManual] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [street, setStreet] = useState("");
+  const streetInput = useRef<HTMLInputElement>(null);
   const showManualEntry = useCallback(() => setFailed(true), []);
-  const manual = province === "other" || failed;
+  const suffix =
+    manual || failed
+      ? ""
+      : [ward, province]
+          .map((p) => p?.label)
+          .filter(Boolean)
+          .join(", ");
 
-  return <fieldset className="order-address">
-    <legend>Địa chỉ nhận hàng</legend>
-    <div className="form-row order-address-row">
-      <label>Tỉnh/thành phố
-        <select required value={province} onChange={event => {
-          setProvince(event.currentTarget.value);
-          setDistrict(undefined);
-          setWard(undefined);
+  return (
+    <fieldset className="order-address" disabled={disabled}>
+      <legend>Địa chỉ nhận hàng</legend>
+      {failed && <p role="status">Không tải được danh mục địa chỉ. Bạn có thể nhập địa chỉ đầy đủ.</p>}
+      {manual && (
+        <p className="store-muted">
+          Nhập số nhà, thôn/xóm, xã/phường và tỉnh/thành phố hiện tại. CSKH xác nhận trước khi giao hàng.
+        </p>
+      )}
+      {!manual && !failed && (
+        <>
+          <small>
+            Địa chỉ 2 cấp sau 01/07/2025 ·{" "}
+            <a href="https://diachiviet.com/du-lieu-mo/" target="_blank" rel="noopener noreferrer">
+              Nguồn dữ liệu mở, CC BY 4.0
+            </a>
+          </small>
+          <PlaceSelect
+            label="Tỉnh/thành phố"
+            query="?scheme=current"
+            onError={showManualEntry}
+            onSelect={(place) => {
+              setProvince(place);
+              setWard(undefined);
+            }}
+          />
+          {province && (
+            <PlaceSelect
+              key={province.code}
+              label="Xã/phường/đặc khu"
+              query={`?scheme=current&province=${province.code}`}
+              onError={showManualEntry}
+              onSelect={setWard}
+            />
+          )}
+        </>
+      )}
+      <button
+        type="button"
+        className="premium-link"
+        onClick={() => {
+          // Reading the live DOM also preserves input typed before hydration.
+          if (streetInput.current) setStreet(streetInput.current.value);
+          setManual(!(manual || failed));
           setFailed(false);
-        }}>
-          <option value="">Chọn tỉnh/thành phố</option>
-          {provinces.map(place => <option key={place.code} value={place.code}>{place.label}</option>)}
-          <option value="other">Khác</option>
-        </select>
-      </label>
-      {!manual && (province ? <PlaceSelect key={province} label="Quận/huyện"
-        query={`?province=${province}`} onError={showManualEntry} onSelect={place => {
-          setDistrict(place);
+          setProvince(undefined);
           setWard(undefined);
-        }}/> : <label>Quận/huyện<select disabled><option>Chọn tỉnh trước</option></select></label>)}
-    </div>
-    {failed && <p role="status">Chưa tải được danh sách. Vui lòng nhập địa chỉ đầy đủ.</p>}
-    {!manual && district && <PlaceSelect key={district.code} label="Xã/phường"
-      query={`?province=${province}&district=${district.code}`} onError={showManualEntry} onSelect={setWard}/>}
-    {(manual || ward) && <label key={manual ? "manual" : ward?.code}>{manual ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
-      <input name="address" required maxLength={800} autoComplete="street-address"
-        placeholder={manual ? "Nhập số nhà, đường, xã/phường và tỉnh/thành phố" : undefined}/>
-    </label>}
-    <input type="hidden" name="address_only" value={manual ? "1" : "0"}/>
-    <input type="hidden" name="province_code" value={manual ? "" : province}/>
-    <input type="hidden" name="district_code" value={manual ? "" : district?.code ?? ""}/>
-    <input type="hidden" name="ward_code" value={manual ? "" : ward?.code ?? ""}/>
-  </fieldset>;
+        }}
+      >
+        {manual || failed ? "Chọn tỉnh/xã từ danh sách" : "Nhập địa chỉ đầy đủ"}
+      </button>
+      {(manual || failed || ward) && (
+        <label>
+          {manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
+          <input
+            ref={streetInput}
+            name="address"
+            required
+            maxLength={800}
+            autoComplete="street-address"
+            value={street}
+            onChange={(event) => setStreet(event.target.value)}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? "order-error" : undefined}
+          />
+        </label>
+      )}
+      <input type="hidden" name="address_area" value={suffix} />
+    </fieldset>
+  );
 }

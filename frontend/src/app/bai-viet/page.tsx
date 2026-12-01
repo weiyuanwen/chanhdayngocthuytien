@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PremiumHeader } from "@/components/premium-home";
+import { PremiumHeader } from "@/components/premium-header";
 import { fetchBlogPage } from "@/data/blog-api";
 import { contentOrigin } from "@/lib/public-site-settings";
 

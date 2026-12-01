@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
-import { PremiumHeader } from "@/components/premium-home";
+import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { externalEditorialSource, safeWebUrl } from "@/data/blog-api";
 import { siteUrl } from "@/lib/site-seo";

@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Orders;
 
+use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
 use App\Filament\Resources\Orders\Tables\OrdersTable;
 use App\Models\Order;
+use App\Support\AdminPermission;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,11 +20,45 @@ class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationLabel = 'Đơn đặt hàng';
+    protected static ?string $modelLabel = 'đơn đặt hàng';
+
+    protected static ?string $pluralModelLabel = 'đơn đặt hàng';
+
+    protected static ?string $navigationLabel = 'Theo dõi đơn hàng';
 
     protected static string|UnitEnum|null $navigationGroup = 'Chăm sóc khách hàng';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    public static function canViewAny(): bool
+    {
+        return AdminPermission::allows(auth()->user(), 'orders');
+    }
+
+    public static function canCreate(): bool
+    {
+        return self::canViewAny();
+    }
+
+    public static function canView($record): bool
+    {
+        return self::canViewAny();
+    }
+
+    public static function canEdit($record): bool
+    {
+        return self::canViewAny();
+    }
+
+    public static function canDelete($record): bool
+    {
+        return self::canViewAny();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return self::canViewAny();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -45,6 +81,7 @@ class OrderResource extends Resource
     {
         return [
             'index' => ListOrders::route('/'),
+            'create' => CreateOrder::route('/create'),
             'edit' => EditOrder::route('/{record}/edit'),
         ];
     }

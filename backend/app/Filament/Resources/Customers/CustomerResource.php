@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Filament\Resources\Customers;
+
+use App\Models\Customer;
+use App\Models\Order;
+use App\Filament\Resources\Orders\Schemas\OrderForm;
+use App\Support\AdminPermission;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Actions\EditAction;
+
+class CustomerResource extends Resource
+{
+    protected static ?string $model = Customer::class;
+
+    protected static ?string $modelLabel = 'khách hàng';
+
+    protected static ?string $pluralModelLabel = 'khách hàng';
+
+    protected static ?string $navigationLabel = 'Khách hàng';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Khách hàng';
+
+    public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'customers'); }
+    public static function canCreate(): bool { return self::canViewAny(); }
+    public static function canView($record): bool { return self::canViewAny(); }
+    public static function canEdit($record): bool { return self::canViewAny(); }
+    public static function canDelete($record): bool { return false; }
+    public static function canDeleteAny(): bool { return false; }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')->label('Họ tên')->required()->maxLength(255),
+            TextInput::make('phone')->label('Điện thoại')->tel()->required()
+                ->mutateStateForValidationUsing(fn ($state) => Customer::normalizePhone($state))
+                ->regex('/^\d{9,15}$/')->unique(ignoreRecord: true)
+                ->dehydrateStateUsing(fn ($state) => Customer::normalizePhone($state)),
+            TextInput::make('email')->label('Email')->email()->maxLength(255),
+            Textarea::make('address')->label('Địa chỉ'),
+            Select::make('customer_type')->label('Nhóm khách hàng')->options(Order::CUSTOMER_TYPES),
+            Select::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS),
+            ...OrderForm::addressFields(),
+            Select::make('favorites')->label('Sản phẩm yêu thích')->multiple()
+                ->relationship('favorites', 'name')->searchable()->columnSpanFull(),
+            Repeater::make('calls')->label('Lịch sử gọi')->relationship()->reorderable(false)
+                ->schema([
+                    DateTimePicker::make('called_at')->label('Thời điểm')->default(now())->required(),
+                    TextInput::make('outcome')->label('Kết quả')->required()->maxLength(255),
+                    Textarea::make('notes')->label('Ghi chú')->columnSpanFull(),
+                ])->defaultItems(0)->columnSpanFull(),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->columns([
+            TextColumn::make('name')->label('Họ tên')->searchable(),
+            TextColumn::make('phone')->label('Điện thoại')->searchable(),
+            TextColumn::make('email')->label('Email')->searchable(),
+            TextColumn::make('customer_type')->label('Nhóm khách')
+                ->formatStateUsing(fn (string $state) => Order::CUSTOMER_TYPES[$state] ?? 'Chưa phân loại'),
+            TextColumn::make('acquisition_channel')->label('Nguồn')
+                ->formatStateUsing(fn (string $state) => Order::CHANNELS[$state] ?? 'Khác')->visibleFrom('lg'),
+            TextColumn::make('orders_count')->label('Đơn đã giao')->counts(['orders' => fn ($query) => $query->delivered()])->sortable(),
+            TextColumn::make('orders_min_delivery_date')->label('Lần giao đầu tiên')->date('d/m/Y')
+                ->min(['orders' => fn ($query) => $query->delivered()], 'delivery_date')
+                ->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('orders_max_delivery_date')->label('Lần giao gần nhất')->date('d/m/Y')
+                ->max(['orders' => fn ($query) => $query->delivered()], 'delivery_date')
+                ->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('orders_sum_subtotal')->label('Tổng mua đã giao')
+                ->sum(['orders' => fn ($query) => $query->delivered()], 'subtotal')
+                ->numeric(decimalPlaces: 0)->suffix(' ₫')->sortable()->visibleFrom('md'),
+        ])->filters([
+            SelectFilter::make('customer_type')->label('Nhóm khách')->options(Order::CUSTOMER_TYPES),
+            Filter::make('repeat_buyers')->label('Đã mua từ hai đơn')
+                ->query(fn ($query) => $query->whereHas('orders', fn ($orders) => $orders->delivered(), '>=', 2)),
+            SelectFilter::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS),
+        ])->recordActions([
+            EditAction::make(),
+        ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListCustomers::route('/'),
+            'create' => CreateCustomer::route('/create'),
+            'edit' => EditCustomer::route('/{record}/edit'),
+        ];
+    }
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "@/app/status-page.css";
 
 export function SiteStatus({ title, message, onRetry }: {
@@ -13,7 +14,7 @@ export function SiteStatus({ title, message, onRetry }: {
         <p>{message}</p>
         <nav aria-label="Bạn có thể">
           {onRetry && <button type="button" className="site-status-primary" onClick={onRetry}>Thử lại</button>}
-          <a className={onRetry ? undefined : "site-status-primary"} href="/">Về trang chủ</a>
+          <Link className={onRetry ? undefined : "site-status-primary"} href="/">Về trang chủ</Link>
           <a href="tel:0987358181">Gọi 0987 35 81 81</a>
         </nav>
       </section>

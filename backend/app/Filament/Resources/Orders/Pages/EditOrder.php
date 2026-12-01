@@ -3,9 +3,50 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
+use App\Services\OrderCustomer;
+use App\Support\OrderWorkflow;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        unset($data['confirmed_at']);
+
+        return $data;
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data): Model {
+            /** @var Order $fresh */
+            $fresh = Order::query()->lockForUpdate()->findOrFail($record->getKey());
+            $from = $fresh->status;
+            $to = $data['status'] ?? $from;
+            OrderWorkflow::validate($from, $to);
+            if ($fresh->submitted_via_order_api) {
+                $data['channel'] = 'website';
+            }
+
+            $data = array_replace($data, OrderCustomer::link($data));
+            if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
+                $data['confirmed_at'] = now();
+            }
+            $fresh->update($data);
+            if ($from !== $to) {
+                $fresh->statusEvents()->create([
+                    'previous_status' => $from,
+                    'next_status' => $to,
+                    'user_id' => auth()->id(),
+                ]);
+            }
+
+            return $fresh;
+        }, 3);
+    }
 }

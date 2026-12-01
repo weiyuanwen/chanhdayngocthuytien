@@ -1,0 +1,1675 @@
+{
+  "importedAt": "2026-11-25T03:12:44.810Z",
+  "counts": {
+    "posts": 171,
+    "pages": 27,
+    "products": 4,
+    "media": 645,
+    "failed": 1
+  },
+  "sitemap": {
+    "post": [
+      "https://chanhdayngocthuytien.vn/quan-ly-ph-dat-trong-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/trai-chanh-day-bi-teo-5-nguyen-nhan/",
+      "https://chanhdayngocthuytien.vn/cach-trong-chanh-day-dung-ky-thuat/",
+      "https://chanhdayngocthuytien.vn/vai-tro-cua-canxi-bo-va-magie-2/",
+      "https://chanhdayngocthuytien.vn/ky-thuat-quan-ly-nuoc-tuoi/",
+      "https://chanhdayngocthuytien.vn/sai-lam-khi-nho-co-goc-chanh-day/",
+      "https://chanhdayngocthuytien.vn/chu-ky-khai-thac-vuon-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-nang-phan-5-dau-hieu/",
+      "https://chanhdayngocthuytien.vn/giai-phap-keo-dai-tuoi-tho/",
+      "https://chanhdayngocthuytien.vn/quan-ly-tan-va-tao-hinh-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-sau-thu-hoach-2/",
+      "https://chanhdayngocthuytien.vn/chanh-day-ra-hoa-mua-lanh/",
+      "https://chanhdayngocthuytien.vn/chanh-day-khong-bam-ngon/",
+      "https://chanhdayngocthuytien.vn/cay-chanh-day-bi-vang-la/",
+      "https://chanhdayngocthuytien.vn/5-sai-lam-khien-chanh-day-ra-hoa-it/",
+      "https://chanhdayngocthuytien.vn/phong-virus-chanh-day/",
+      "https://chanhdayngocthuytien.vn/nhen-trang-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/tuoi-tho-chanh-day/",
+      "https://chanhdayngocthuytien.vn/nuoi-trai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-xot-re-co-nen-tuoi-humic/",
+      "https://chanhdayngocthuytien.vn/chanh-day-rung-trai-to/",
+      "https://chanhdayngocthuytien.vn/vat-la-duoi-goc-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/phu-luoi-diet-co/",
+      "https://chanhdayngocthuytien.vn/7-benh-chanh-day-thuong-gap-dau-hieu/",
+      "https://chanhdayngocthuytien.vn/chanh-day-moi-trong-gap-mua-lien-tuc/",
+      "https://chanhdayngocthuytien.vn/chanh-day-trong-duoc-1-thang/",
+      "https://chanhdayngocthuytien.vn/xen-canh-chanh-day-voi-ca-phe/",
+      "https://chanhdayngocthuytien.vn/vuon-chanh-day-nang-suat-cao-2/",
+      "https://chanhdayngocthuytien.vn/sai-lam-khi-bon-phan-mua-nang/",
+      "https://chanhdayngocthuytien.vn/kiem-tra-sung-dat-truoc-khi-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/vat-la-chanh-day-sai-cach/",
+      "https://chanhdayngocthuytien.vn/trai-chanh-day-phat-trien-khong-dong-deu/",
+      "https://chanhdayngocthuytien.vn/vuon-chanh-day-vang-la-dung-dot/",
+      "https://chanhdayngocthuytien.vn/chanh-day-ra-hoa-manh-cuong-chac/",
+      "https://chanhdayngocthuytien.vn/bon-trung-vi-luong-cho-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/sai-lam-khi-bon-phan-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/lam-hoa-chanh-day-mua-lanh/",
+      "https://chanhdayngocthuytien.vn/chanh-day-xoan-dot/",
+      "https://chanhdayngocthuytien.vn/bon-npk-day-du-nhung-chanh-day-van-vang-la/",
+      "https://chanhdayngocthuytien.vn/chay-re-chanh-day/",
+      "https://chanhdayngocthuytien.vn/tia-canh-chanh-day-sau-thu-hoach/",
+      "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-sau-thu-hoach/",
+      "https://chanhdayngocthuytien.vn/ky-thuat-tuoi-nuoc-cho-chanh-day/",
+      "https://chanhdayngocthuytien.vn/giai-doan-lam-trai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bon-phan-nuoi-trai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/han-che-rung-trai-non-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bo-tri-hai-hoa-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-rung-nu/",
+      "https://chanhdayngocthuytien.vn/cac-loai-gian-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-mua-nang/",
+      "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-4/",
+      "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-1-thang-dau/",
+      "https://chanhdayngocthuytien.vn/rong-bien-cho-chanh-day/",
+      "https://chanhdayngocthuytien.vn/phan-16-16-16-cho-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cach-tao-tan-chanh-day/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-ung-nuoc/",
+      "https://chanhdayngocthuytien.vn/tuoi-nuoc-chanh-day/",
+      "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-3/",
+      "https://chanhdayngocthuytien.vn/benh-thoi-re-chanh-day/",
+      "https://chanhdayngocthuytien.vn/ranh-thoat-nuoc-mua-mua/",
+      "https://chanhdayngocthuytien.vn/meo-tuoi-nuoc-chanh-day-mua-kho/",
+      "https://chanhdayngocthuytien.vn/cach-u-phan-chuong-hoai-muc/",
+      "https://chanhdayngocthuytien.vn/phan-chuong-hoai-muc-va-phan-chuong-tuoi/",
+      "https://chanhdayngocthuytien.vn/cach-tuoi-nuoc-chanh-day-dang-ra-hoa/",
+      "https://chanhdayngocthuytien.vn/benh-dom-nau-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/chanh-day-rung-hoa/",
+      "https://chanhdayngocthuytien.vn/bo-tri-tren-chanh-day-dau-hieu-o-dot-hoa-va-trai-non/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ia-grai/",
+      "https://chanhdayngocthuytien.vn/dia-chi-ban-giong-chanh-day-tai-chu-pah/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-duc-co/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-prong/",
+      "https://chanhdayngocthuytien.vn/benh-chanh-day-vao-mua-mua/",
+      "https://chanhdayngocthuytien.vn/benh-chanh-day-thuong-gap/",
+      "https://chanhdayngocthuytien.vn/10-sai-lam-khi-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bon-phan-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-30-ngay/",
+      "https://chanhdayngocthuytien.vn/cac-buoc-trong-chanh-day-dung-ky-thuat/",
+      "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-2/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-nao-tot/",
+      "https://chanhdayngocthuytien.vn/chuan-bi-dat-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/trong-chanh-day-dat-nang-suat-cao/",
+      "https://chanhdayngocthuytien.vn/cach-trong-chanh-day-co-kho-khong/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-pak/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-leo-chat-luong-cao/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-da-lat/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-gia-nghia/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-thanh-pho-kon-tum/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-buon-ma-thuot/",
+      "https://chanhdayngocthuytien.vn/nhen-do-hai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bo-tri-hai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bo-tri-tren-cay-chanh-day/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-puh/",
+      "https://chanhdayngocthuytien.vn/rung-hoa-chanh-day/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-pleiku-2/",
+      "https://chanhdayngocthuytien.vn/chanh-day-co-may-loai-chanh/",
+      "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cach-lam-gian-chanh-day/",
+      "https://chanhdayngocthuytien.vn/10-benh-thuong-gap-tren-cay-chanh-day/",
+      "https://chanhdayngocthuytien.vn/quy-trinh-trong-chanh-day-tu-0-den-60-ngay/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-pleiku/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-se/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-one/",
+      "https://chanhdayngocthuytien.vn/phong-tru-nhen-do-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-ana/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-cu-kuin/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ayun-pa/",
+      "https://chanhdayngocthuytien.vn/benh-than-thu-tren-chanh-day-dau-hieu-tren-la-canh-trai-va-cach-phong-tri/",
+      "https://chanhdayngocthuytien.vn/chanh-day-dang-benh-co-nen-bon-phan-khong/",
+      "https://chanhdayngocthuytien.vn/ruoi-vang-duc-qua-chanh-day-dau-hieu-trai-bi-chich-thoi-rung-va-cach-phong-tru/",
+      "https://chanhdayngocthuytien.vn/benh-suong-mai-tren-chanh-day-dau-hieu-tren-la-hoa-trai-va-cach-phong-tri-mua-mua/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-thoi-trai-mua-mua-dau-hieu-nguyen-nhan-va-cach-phong-tri/",
+      "https://chanhdayngocthuytien.vn/nuoc-tuoi-chanh-day-bao-nhieu-la-du-cach-tuoi-theo-tung-giai-doan/",
+      "https://chanhdayngocthuytien.vn/tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang/",
+      "https://chanhdayngocthuytien.vn/tuyen-trung-hai-re-chanh-day-dau-hieu-re-u-sung-va-cach-quan-ly/",
+      "https://chanhdayngocthuytien.vn/benh-fusarium-tren-chanh-day-thoi-goc-phinh-than-heo-ru-va-cach-phong/",
+      "https://chanhdayngocthuytien.vn/phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri/",
+      "https://chanhdayngocthuytien.vn/cach-dung-trichoderma-cho-chanh-day-dung-ky-thuat-han-che-thoi-re/",
+      "https://chanhdayngocthuytien.vn/phuc-hoi-bo-re-chanh-day-sau-ngap-ung-cach-cuu-cay-nhanh-va-han-che-thoi-re/",
+      "https://chanhdayngocthuytien.vn/vi-sao-chanh-day-chet-sau-mua-dau-hieu-canh-bao-va-cach-cuu-cay-kip-thoi/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-heo-trua-nhung-dat-van-uot-vi-sao/",
+      "https://chanhdayngocthuytien.vn/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-san-vo-seo-trai-do-bo-tri-nhen-hay-benh/",
+      "https://chanhdayngocthuytien.vn/chanh-day-trai-nho-cham-lon-nguyen-nhan-va-cach-nuoi-trai/",
+      "https://chanhdayngocthuytien.vn/bam-ngon-chanh-day-khi-nao-bam-hay-khong-bam/",
+      "https://chanhdayngocthuytien.vn/chanh-day-it-ruot-it-nuoc-vo-day-8-nguyen-nhan-thuong-gap/",
+      "https://chanhdayngocthuytien.vn/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung/",
+      "https://chanhdayngocthuytien.vn/nuoi-trai-chanh-day-to-deu/",
+      "https://chanhdayngocthuytien.vn/chanh-day-dau-trai-kem/",
+      "https://chanhdayngocthuytien.vn/lam-sao-de-chanh-day-ra-hoa-dong-loat-2/",
+      "https://chanhdayngocthuytien.vn/vi-sao-chanh-day-khong-ra-hoa/",
+      "https://chanhdayngocthuytien.vn/la-chanh-day-rung-hang-loat/",
+      "https://chanhdayngocthuytien.vn/la-chanh-day-chay-mep-thieu-kali-hay-benh/",
+      "https://chanhdayngocthuytien.vn/lam-sao-de-chanh-day-ra-hoa-dong-loat/",
+      "https://chanhdayngocthuytien.vn/nang-phan-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/sung-dat-gay-hai-chanh-day/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ea-sup/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-nang/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-bong/",
+      "https://chanhdayngocthuytien.vn/benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua/",
+      "https://chanhdayngocthuytien.vn/benh-loang-dau-ba-trau-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/benh-lo-co-re-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/chanh-day-vang-la-gan-xanh/",
+      "https://chanhdayngocthuytien.vn/chanh-day-rung-trai-non/",
+      "https://chanhdayngocthuytien.vn/nguyen-nhan-chanh-day-khong-dau-trai/",
+      "https://chanhdayngocthuytien.vn/phong-tru-bo-tri-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/benh-virus-xoan-la-chanh-day/",
+      "https://chanhdayngocthuytien.vn/chanh-day-bi-mop-trai/",
+      "https://chanhdayngocthuytien.vn/sau-ve-bua-tren-chanh-day/",
+      "https://chanhdayngocthuytien.vn/benh-dom-nau-chanh-day/",
+      "https://chanhdayngocthuytien.vn/bao-lau-phun-phong-benh-chanh-day/",
+      "https://chanhdayngocthuytien.vn/phong-nam-cho-chanh-day/",
+      "https://chanhdayngocthuytien.vn/cac-loai-thuoc-tri-benh-chanh-day/",
+      "https://chanhdayngocthuytien.vn/tai-sao-chanh-day-chet-sau-mua-lon/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-kbang/",
+      "https://chanhdayngocthuytien.vn/la-chanh-day-bi-vang-12-nguyen-nhan-pho-bien-va-cach-khac-phuc/",
+      "https://chanhdayngocthuytien.vn/la-chanh-day-bi-xoan-do-virus-hay-bo-tri-cach-phan-biet-va-xu-ly-dung/",
+      "https://chanhdayngocthuytien.vn/con-trung-chich-hut-tren-chanh-day-dau-hieu-nhan-biet-va-cach-phong-tri-hieu-qua/",
+      "https://chanhdayngocthuytien.vn/dot-chanh-day-bi-chun-khong-bung-la-7-nguyen-nhan-thuong-gap/",
+      "https://chanhdayngocthuytien.vn/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-pa/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-kong-chro/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-an-khe/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ia-pa/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-phu-thien/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-dak-doa/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-mang-yang/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-dak-po/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ea-kar/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-buon-don/",
+      "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-lak/"
+    ],
+    "page": [
+      "https://chanhdayngocthuytien.vn/",
+      "https://chanhdayngocthuytien.vn/giai-quyet-phan-anh-yeu-cau-khieu-nai/",
+      "https://chanhdayngocthuytien.vn/chinh-sach-bao-mat-thong-tin/",
+      "https://chanhdayngocthuytien.vn/giao-hang-van-chuyen/",
+      "https://chanhdayngocthuytien.vn/uu-dai-ntt-one/",
+      "https://chanhdayngocthuytien.vn/ntt-one-2/",
+      "https://chanhdayngocthuytien.vn/landing-page-4-loai-giong/",
+      "https://chanhdayngocthuytien.vn/trang-chu-ntt-v4/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-gia-lai/",
+      "https://chanhdayngocthuytien.vn/gioi-thieu/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-lam-dong/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-kon-tum/",
+      "https://chanhdayngocthuytien.vn/chinh-sach-bao-hanh-va-doi-tra-cay-giong/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-ngoc-thuy-tien/",
+      "https://chanhdayngocthuytien.vn/cua-hang/",
+      "https://chanhdayngocthuytien.vn/chinh-sach-doi-tra-hang/",
+      "https://chanhdayngocthuytien.vn/chinh-sach-thanh-toan/",
+      "https://chanhdayngocthuytien.vn/video-ky-thuat/",
+      "https://chanhdayngocthuytien.vn/chinh-sach-gia/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-dak-nong/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-dak-lak/",
+      "https://chanhdayngocthuytien.vn/lien-he/",
+      "https://chanhdayngocthuytien.vn/thoa-thuan-nguoi-dung/",
+      "https://chanhdayngocthuytien.vn/video-kinh-nghiem-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/gio-hang/",
+      "https://chanhdayngocthuytien.vn/thanh-toan/",
+      "https://chanhdayngocthuytien.vn/tai-khoan/"
+    ],
+    "product": [
+      "https://chanhdayngocthuytien.vn/cua-hang/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-one/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-summit/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-gold/",
+      "https://chanhdayngocthuytien.vn/giong-chanh-day-dai-nong-1/"
+    ],
+    "category": [
+      "https://chanhdayngocthuytien.vn/category/kinh-nghiem-trong-chanh-day/",
+      "https://chanhdayngocthuytien.vn/category/ban-giong-chanh-day/"
+    ],
+    "blocks": [
+      "https://chanhdayngocthuytien.vn/blocks/footer/",
+      "https://chanhdayngocthuytien.vn/blocks/header/"
+    ],
+    "local": [
+      "https://chanhdayngocthuytien.vn/locations.kml"
+    ]
+  },
+  "redirects": {
+    "/quan-ly-ph-dat-trong-chanh-day-2": "/bai-viet/quan-ly-ph-dat-trong-chanh-day-2",
+    "/trai-chanh-day-bi-teo-5-nguyen-nhan": "/bai-viet/trai-chanh-day-bi-teo-5-nguyen-nhan",
+    "/cach-trong-chanh-day-dung-ky-thuat": "/bai-viet/cach-trong-chanh-day-dung-ky-thuat",
+    "/vai-tro-cua-canxi-bo-va-magie-2": "/bai-viet/vai-tro-cua-canxi-bo-va-magie-2",
+    "/ky-thuat-quan-ly-nuoc-tuoi": "/bai-viet/ky-thuat-quan-ly-nuoc-tuoi",
+    "/sai-lam-khi-nho-co-goc-chanh-day": "/bai-viet/sai-lam-khi-nho-co-goc-chanh-day",
+    "/chu-ky-khai-thac-vuon-chanh-day-2": "/bai-viet/chu-ky-khai-thac-vuon-chanh-day-2",
+    "/chanh-day-bi-nang-phan-5-dau-hieu": "/bai-viet/chanh-day-bi-nang-phan-5-dau-hieu",
+    "/giai-phap-keo-dai-tuoi-tho": "/bai-viet/giai-phap-keo-dai-tuoi-tho",
+    "/cham-soc-chanh-day-sau-thu-hoach-2": "/bai-viet/cham-soc-chanh-day-sau-thu-hoach-2",
+    "/quan-ly-tan-va-tao-hinh-chanh-day": "/bai-viet/quan-ly-tan-va-tao-hinh-chanh-day",
+    "/chanh-day-ra-hoa-mua-lanh": "/bai-viet/chanh-day-ra-hoa-mua-lanh",
+    "/chanh-day-khong-bam-ngon": "/bai-viet/chanh-day-khong-bam-ngon",
+    "/cay-chanh-day-bi-vang-la": "/bai-viet/cay-chanh-day-bi-vang-la",
+    "/nhen-trang-tren-chanh-day": "/bai-viet/nhen-trang-tren-chanh-day",
+    "/5-sai-lam-khien-chanh-day-ra-hoa-it": "/bai-viet/5-sai-lam-khien-chanh-day-ra-hoa-it",
+    "/phong-virus-chanh-day": "/bai-viet/phong-virus-chanh-day",
+    "/tuoi-tho-chanh-day": "/bai-viet/tuoi-tho-chanh-day",
+    "/nuoi-trai-chanh-day": "/bai-viet/nuoi-trai-chanh-day",
+    "/chanh-day-bi-xot-re-co-nen-tuoi-humic": "/bai-viet/chanh-day-bi-xot-re-co-nen-tuoi-humic",
+    "/chanh-day-rung-trai-to": "/bai-viet/chanh-day-rung-trai-to",
+    "/vat-la-duoi-goc-chanh-day-2": "/bai-viet/vat-la-duoi-goc-chanh-day-2",
+    "/7-benh-chanh-day-thuong-gap-dau-hieu": "/bai-viet/7-benh-chanh-day-thuong-gap-dau-hieu",
+    "/phu-luoi-diet-co": "/bai-viet/phu-luoi-diet-co",
+    "/chanh-day-moi-trong-gap-mua-lien-tuc": "/bai-viet/chanh-day-moi-trong-gap-mua-lien-tuc",
+    "/chanh-day-trong-duoc-1-thang": "/bai-viet/chanh-day-trong-duoc-1-thang",
+    "/xen-canh-chanh-day-voi-ca-phe": "/bai-viet/xen-canh-chanh-day-voi-ca-phe",
+    "/vuon-chanh-day-nang-suat-cao-2": "/bai-viet/vuon-chanh-day-nang-suat-cao-2",
+    "/kiem-tra-sung-dat-truoc-khi-trong-chanh-day": "/bai-viet/kiem-tra-sung-dat-truoc-khi-trong-chanh-day",
+    "/sai-lam-khi-bon-phan-mua-nang": "/bai-viet/sai-lam-khi-bon-phan-mua-nang",
+    "/vat-la-chanh-day-sai-cach": "/bai-viet/vat-la-chanh-day-sai-cach",
+    "/trai-chanh-day-phat-trien-khong-dong-deu": "/bai-viet/trai-chanh-day-phat-trien-khong-dong-deu",
+    "/vuon-chanh-day-vang-la-dung-dot": "/bai-viet/vuon-chanh-day-vang-la-dung-dot",
+    "/chanh-day-ra-hoa-manh-cuong-chac": "/bai-viet/chanh-day-ra-hoa-manh-cuong-chac",
+    "/bon-trung-vi-luong-cho-chanh-day-2": "/bai-viet/bon-trung-vi-luong-cho-chanh-day-2",
+    "/sai-lam-khi-bon-phan-chanh-day-2": "/bai-viet/sai-lam-khi-bon-phan-chanh-day-2",
+    "/lam-hoa-chanh-day-mua-lanh": "/bai-viet/lam-hoa-chanh-day-mua-lanh",
+    "/chanh-day-xoan-dot": "/bai-viet/chanh-day-xoan-dot",
+    "/bon-npk-day-du-nhung-chanh-day-van-vang-la": "/bai-viet/bon-npk-day-du-nhung-chanh-day-van-vang-la",
+    "/chay-re-chanh-day": "/bai-viet/chay-re-chanh-day",
+    "/tia-canh-chanh-day-sau-thu-hoach": "/bai-viet/tia-canh-chanh-day-sau-thu-hoach",
+    "/cham-soc-chanh-day-sau-thu-hoach": "/bai-viet/cham-soc-chanh-day-sau-thu-hoach",
+    "/ky-thuat-tuoi-nuoc-cho-chanh-day": "/bai-viet/ky-thuat-tuoi-nuoc-cho-chanh-day",
+    "/giai-doan-lam-trai-chanh-day": "/bai-viet/giai-doan-lam-trai-chanh-day",
+    "/bon-phan-nuoi-trai-chanh-day": "/bai-viet/bon-phan-nuoi-trai-chanh-day",
+    "/han-che-rung-trai-non-chanh-day": "/bai-viet/han-che-rung-trai-non-chanh-day",
+    "/bo-tri-hai-hoa-chanh-day-2": "/bai-viet/bo-tri-hai-hoa-chanh-day-2",
+    "/chanh-day-bi-rung-nu": "/bai-viet/chanh-day-bi-rung-nu",
+    "/cac-loai-gian-chanh-day": "/bai-viet/cac-loai-gian-chanh-day",
+    "/cham-soc-chanh-day-mua-nang": "/bai-viet/cham-soc-chanh-day-mua-nang",
+    "/khoang-cach-trong-chanh-day-4": "/bai-viet/khoang-cach-trong-chanh-day-4",
+    "/cham-soc-chanh-day-1-thang-dau": "/bai-viet/cham-soc-chanh-day-1-thang-dau",
+    "/rong-bien-cho-chanh-day": "/bai-viet/rong-bien-cho-chanh-day",
+    "/phan-16-16-16-cho-chanh-day": "/bai-viet/phan-16-16-16-cho-chanh-day",
+    "/cach-tao-tan-chanh-day": "/bai-viet/cach-tao-tan-chanh-day",
+    "/chanh-day-bi-ung-nuoc": "/bai-viet/chanh-day-bi-ung-nuoc",
+    "/tuoi-nuoc-chanh-day": "/bai-viet/tuoi-nuoc-chanh-day",
+    "/khoang-cach-trong-chanh-day-3": "/bai-viet/khoang-cach-trong-chanh-day-3",
+    "/benh-thoi-re-chanh-day": "/bai-viet/benh-thoi-re-chanh-day",
+    "/ranh-thoat-nuoc-mua-mua": "/bai-viet/ranh-thoat-nuoc-mua-mua",
+    "/meo-tuoi-nuoc-chanh-day-mua-kho": "/bai-viet/meo-tuoi-nuoc-chanh-day-mua-kho",
+    "/cach-u-phan-chuong-hoai-muc": "/bai-viet/cach-u-phan-chuong-hoai-muc",
+    "/phan-chuong-hoai-muc-va-phan-chuong-tuoi": "/bai-viet/phan-chuong-hoai-muc-va-phan-chuong-tuoi",
+    "/cach-tuoi-nuoc-chanh-day-dang-ra-hoa": "/bai-viet/cach-tuoi-nuoc-chanh-day-dang-ra-hoa",
+    "/benh-dom-nau-chanh-day-2": "/bai-viet/benh-dom-nau-chanh-day-2",
+    "/bo-tri-tren-chanh-day-dau-hieu-o-dot-hoa-va-trai-non": "/bai-viet/bo-tri-tren-chanh-day-dau-hieu-o-dot-hoa-va-trai-non",
+    "/chanh-day-dang-benh-co-nen-bon-phan-khong": "/bai-viet/chanh-day-dang-benh-co-nen-bon-phan-khong",
+    "/benh-than-thu-tren-chanh-day-dau-hieu-tren-la-canh-trai-va-cach-phong-tri": "/bai-viet/benh-than-thu-tren-chanh-day-dau-hieu-tren-la-canh-trai-va-cach-phong-tri",
+    "/ruoi-vang-duc-qua-chanh-day-dau-hieu-trai-bi-chich-thoi-rung-va-cach-phong-tru": "/bai-viet/ruoi-vang-duc-qua-chanh-day-dau-hieu-trai-bi-chich-thoi-rung-va-cach-phong-tru",
+    "/benh-suong-mai-tren-chanh-day-dau-hieu-tren-la-hoa-trai-va-cach-phong-tri-mua-mua": "/bai-viet/benh-suong-mai-tren-chanh-day-dau-hieu-tren-la-hoa-trai-va-cach-phong-tri-mua-mua",
+    "/chanh-day-bi-thoi-trai-mua-mua-dau-hieu-nguyen-nhan-va-cach-phong-tri": "/bai-viet/chanh-day-bi-thoi-trai-mua-mua-dau-hieu-nguyen-nhan-va-cach-phong-tri",
+    "/nuoc-tuoi-chanh-day-bao-nhieu-la-du-cach-tuoi-theo-tung-giai-doan": "/bai-viet/nuoc-tuoi-chanh-day-bao-nhieu-la-du-cach-tuoi-theo-tung-giai-doan",
+    "/tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang": "/bai-viet/tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang",
+    "/tuyen-trung-hai-re-chanh-day-dau-hieu-re-u-sung-va-cach-quan-ly": "/bai-viet/tuyen-trung-hai-re-chanh-day-dau-hieu-re-u-sung-va-cach-quan-ly",
+    "/benh-fusarium-tren-chanh-day-thoi-goc-phinh-than-heo-ru-va-cach-phong": "/bai-viet/benh-fusarium-tren-chanh-day-thoi-goc-phinh-than-heo-ru-va-cach-phong",
+    "/phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri": "/bai-viet/phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri",
+    "/cach-dung-trichoderma-cho-chanh-day-dung-ky-thuat-han-che-thoi-re": "/bai-viet/cach-dung-trichoderma-cho-chanh-day-dung-ky-thuat-han-che-thoi-re",
+    "/phuc-hoi-bo-re-chanh-day-sau-ngap-ung-cach-cuu-cay-nhanh-va-han-che-thoi-re": "/bai-viet/phuc-hoi-bo-re-chanh-day-sau-ngap-ung-cach-cuu-cay-nhanh-va-han-che-thoi-re",
+    "/vi-sao-chanh-day-chet-sau-mua-dau-hieu-canh-bao-va-cach-cuu-cay-kip-thoi": "/bai-viet/vi-sao-chanh-day-chet-sau-mua-dau-hieu-canh-bao-va-cach-cuu-cay-kip-thoi",
+    "/chanh-day-bi-heo-trua-nhung-dat-van-uot-vi-sao": "/bai-viet/chanh-day-bi-heo-trua-nhung-dat-van-uot-vi-sao",
+    "/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua": "/bai-viet/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua",
+    "/chanh-day-bi-san-vo-seo-trai-do-bo-tri-nhen-hay-benh": "/bai-viet/chanh-day-bi-san-vo-seo-trai-do-bo-tri-nhen-hay-benh",
+    "/chanh-day-trai-nho-cham-lon-nguyen-nhan-va-cach-nuoi-trai": "/bai-viet/chanh-day-trai-nho-cham-lon-nguyen-nhan-va-cach-nuoi-trai",
+    "/bam-ngon-chanh-day-khi-nao-bam-hay-khong-bam": "/bai-viet/bam-ngon-chanh-day-khi-nao-bam-hay-khong-bam",
+    "/chanh-day-it-ruot-it-nuoc-vo-day-8-nguyen-nhan-thuong-gap": "/bai-viet/chanh-day-it-ruot-it-nuoc-vo-day-8-nguyen-nhan-thuong-gap",
+    "/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung": "/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung",
+    "/nuoi-trai-chanh-day-to-deu": "/bai-viet/nuoi-trai-chanh-day-to-deu",
+    "/chanh-day-dau-trai-kem": "/bai-viet/chanh-day-dau-trai-kem",
+    "/lam-sao-de-chanh-day-ra-hoa-dong-loat-2": "/bai-viet/lam-sao-de-chanh-day-ra-hoa-dong-loat-2",
+    "/vi-sao-chanh-day-khong-ra-hoa": "/bai-viet/vi-sao-chanh-day-khong-ra-hoa",
+    "/la-chanh-day-rung-hang-loat": "/bai-viet/la-chanh-day-rung-hang-loat",
+    "/la-chanh-day-chay-mep-thieu-kali-hay-benh": "/bai-viet/la-chanh-day-chay-mep-thieu-kali-hay-benh",
+    "/lam-sao-de-chanh-day-ra-hoa-dong-loat": "/bai-viet/lam-sao-de-chanh-day-ra-hoa-dong-loat",
+    "/nang-phan-tren-chanh-day": "/bai-viet/nang-phan-tren-chanh-day",
+    "/sung-dat-gay-hai-chanh-day": "/bai-viet/sung-dat-gay-hai-chanh-day",
+    "/ban-giong-chanh-day-tai-ea-sup": "/bai-viet/ban-giong-chanh-day-tai-ea-sup",
+    "/ban-giong-chanh-day-tai-krong-bong": "/bai-viet/ban-giong-chanh-day-tai-krong-bong",
+    "/ban-giong-chanh-day-tai-krong-nang": "/bai-viet/ban-giong-chanh-day-tai-krong-nang",
+    "/ban-giong-chanh-day-tai-cu-kuin": "/bai-viet/ban-giong-chanh-day-tai-cu-kuin",
+    "/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri": "/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri",
+    "/dot-chanh-day-bi-chun-khong-bung-la-7-nguyen-nhan-thuong-gap": "/bai-viet/dot-chanh-day-bi-chun-khong-bung-la-7-nguyen-nhan-thuong-gap",
+    "/con-trung-chich-hut-tren-chanh-day-dau-hieu-nhan-biet-va-cach-phong-tri-hieu-qua": "/bai-viet/con-trung-chich-hut-tren-chanh-day-dau-hieu-nhan-biet-va-cach-phong-tri-hieu-qua",
+    "/la-chanh-day-bi-xoan-do-virus-hay-bo-tri-cach-phan-biet-va-xu-ly-dung": "/bai-viet/la-chanh-day-bi-xoan-do-virus-hay-bo-tri-cach-phan-biet-va-xu-ly-dung",
+    "/la-chanh-day-bi-vang-12-nguyen-nhan-pho-bien-va-cach-khac-phuc": "/bai-viet/la-chanh-day-bi-vang-12-nguyen-nhan-pho-bien-va-cach-khac-phuc",
+    "/ban-giong-chanh-day-tai-ayun-pa": "/bai-viet/ban-giong-chanh-day-tai-ayun-pa",
+    "/ban-giong-chanh-day-tai-krong-pa": "/bai-viet/ban-giong-chanh-day-tai-krong-pa",
+    "/ban-giong-chanh-day-tai-kong-chro": "/bai-viet/ban-giong-chanh-day-tai-kong-chro",
+    "/ban-giong-chanh-day-tai-kbang": "/bai-viet/ban-giong-chanh-day-tai-kbang",
+    "/ban-giong-chanh-day-tai-an-khe": "/bai-viet/ban-giong-chanh-day-tai-an-khe",
+    "/ban-giong-chanh-day-tai-dak-po": "/bai-viet/ban-giong-chanh-day-tai-dak-po",
+    "/ban-giong-chanh-day-tai-mang-yang": "/bai-viet/ban-giong-chanh-day-tai-mang-yang",
+    "/ban-giong-chanh-day-tai-dak-doa": "/bai-viet/ban-giong-chanh-day-tai-dak-doa",
+    "/ban-giong-chanh-day-tai-phu-thien": "/bai-viet/ban-giong-chanh-day-tai-phu-thien",
+    "/ban-giong-chanh-day-tai-ia-pa": "/bai-viet/ban-giong-chanh-day-tai-ia-pa",
+    "/ban-giong-chanh-day-tai-lak": "/bai-viet/ban-giong-chanh-day-tai-lak",
+    "/ban-giong-chanh-day-tai-buon-don": "/bai-viet/ban-giong-chanh-day-tai-buon-don",
+    "/ban-giong-chanh-day-tai-ea-kar": "/bai-viet/ban-giong-chanh-day-tai-ea-kar",
+    "/ban-giong-chanh-day-tai-krong-ana": "/bai-viet/ban-giong-chanh-day-tai-krong-ana",
+    "/tai-sao-chanh-day-chet-sau-mua-lon": "/bai-viet/tai-sao-chanh-day-chet-sau-mua-lon",
+    "/cac-loai-thuoc-tri-benh-chanh-day": "/bai-viet/cac-loai-thuoc-tri-benh-chanh-day",
+    "/phong-nam-cho-chanh-day": "/bai-viet/phong-nam-cho-chanh-day",
+    "/bao-lau-phun-phong-benh-chanh-day": "/bai-viet/bao-lau-phun-phong-benh-chanh-day",
+    "/benh-dom-nau-chanh-day": "/bai-viet/benh-dom-nau-chanh-day",
+    "/dia-chi-ban-giong-chanh-day-tai-chu-pah": "/bai-viet/dia-chi-ban-giong-chanh-day-tai-chu-pah",
+    "/sau-ve-bua-tren-chanh-day": "/bai-viet/sau-ve-bua-tren-chanh-day",
+    "/chanh-day-bi-mop-trai": "/bai-viet/chanh-day-bi-mop-trai",
+    "/benh-virus-xoan-la-chanh-day": "/bai-viet/benh-virus-xoan-la-chanh-day",
+    "/phong-tru-nhen-do-tren-chanh-day": "/bai-viet/phong-tru-nhen-do-tren-chanh-day",
+    "/phong-tru-bo-tri-tren-chanh-day": "/bai-viet/phong-tru-bo-tri-tren-chanh-day",
+    "/nguyen-nhan-chanh-day-khong-dau-trai": "/bai-viet/nguyen-nhan-chanh-day-khong-dau-trai",
+    "/chanh-day-rung-hoa": "/bai-viet/chanh-day-rung-hoa",
+    "/chanh-day-rung-trai-non": "/bai-viet/chanh-day-rung-trai-non",
+    "/chanh-day-vang-la-gan-xanh": "/bai-viet/chanh-day-vang-la-gan-xanh",
+    "/ban-giong-chanh-day-tai-ia-grai": "/bai-viet/ban-giong-chanh-day-tai-ia-grai",
+    "/ban-giong-chanh-day-tai-duc-co": "/bai-viet/ban-giong-chanh-day-tai-duc-co",
+    "/ban-giong-chanh-day-tai-chu-prong": "/bai-viet/ban-giong-chanh-day-tai-chu-prong",
+    "/benh-chanh-day-vao-mua-mua": "/bai-viet/benh-chanh-day-vao-mua-mua",
+    "/benh-chanh-day-thuong-gap": "/bai-viet/benh-chanh-day-thuong-gap",
+    "/10-sai-lam-khi-trong-chanh-day": "/bai-viet/10-sai-lam-khi-trong-chanh-day",
+    "/bon-phan-chanh-day": "/bai-viet/bon-phan-chanh-day",
+    "/cham-soc-chanh-day-30-ngay": "/bai-viet/cham-soc-chanh-day-30-ngay",
+    "/cac-buoc-trong-chanh-day-dung-ky-thuat": "/bai-viet/cac-buoc-trong-chanh-day-dung-ky-thuat",
+    "/khoang-cach-trong-chanh-day-2": "/bai-viet/khoang-cach-trong-chanh-day-2",
+    "/chuan-bi-dat-trong-chanh-day": "/bai-viet/chuan-bi-dat-trong-chanh-day",
+    "/giong-chanh-day-nao-tot": "/bai-viet/giong-chanh-day-nao-tot",
+    "/trong-chanh-day-dat-nang-suat-cao": "/bai-viet/trong-chanh-day-dat-nang-suat-cao",
+    "/cach-trong-chanh-day-co-kho-khong": "/bai-viet/cach-trong-chanh-day-co-kho-khong",
+    "/ban-giong-chanh-day-tai-krong-pak": "/bai-viet/ban-giong-chanh-day-tai-krong-pak",
+    "/ban-giong-chanh-day-tai-da-lat": "/bai-viet/ban-giong-chanh-day-tai-da-lat",
+    "/ban-giong-chanh-day-tai-gia-nghia": "/bai-viet/ban-giong-chanh-day-tai-gia-nghia",
+    "/giong-chanh-leo-chat-luong-cao": "/bai-viet/giong-chanh-leo-chat-luong-cao",
+    "/ban-giong-chanh-day-tai-thanh-pho-kon-tum": "/bai-viet/ban-giong-chanh-day-tai-thanh-pho-kon-tum",
+    "/ban-giong-chanh-day-tai-buon-ma-thuot": "/bai-viet/ban-giong-chanh-day-tai-buon-ma-thuot",
+    "/nhen-do-hai-chanh-day": "/bai-viet/nhen-do-hai-chanh-day",
+    "/bo-tri-hai-chanh-day": "/bai-viet/bo-tri-hai-chanh-day",
+    "/bo-tri-tren-cay-chanh-day": "/bai-viet/bo-tri-tren-cay-chanh-day",
+    "/ban-giong-chanh-day-tai-chu-puh": "/bai-viet/ban-giong-chanh-day-tai-chu-puh",
+    "/10-benh-thuong-gap-tren-cay-chanh-day": "/bai-viet/10-benh-thuong-gap-tren-cay-chanh-day",
+    "/ban-giong-chanh-day-tai-pleiku": "/bai-viet/ban-giong-chanh-day-tai-pleiku",
+    "/cach-lam-gian-chanh-day": "/bai-viet/cach-lam-gian-chanh-day",
+    "/ban-giong-chanh-day-tai-pleiku-2": "/bai-viet/ban-giong-chanh-day-tai-pleiku-2",
+    "/khoang-cach-trong-chanh-day": "/bai-viet/khoang-cach-trong-chanh-day",
+    "/rung-hoa-chanh-day": "/bai-viet/rung-hoa-chanh-day",
+    "/chanh-day-co-may-loai-chanh": "/bai-viet/chanh-day-co-may-loai-chanh",
+    "/quy-trinh-trong-chanh-day-tu-0-den-60-ngay": "/bai-viet/quy-trinh-trong-chanh-day-tu-0-den-60-ngay",
+    "/giong-chanh-day-ntt-one": "/giong-chanh-day-ntt-one",
+    "/benh-loang-dau-ba-trau-tren-chanh-day": "/bai-viet/benh-loang-dau-ba-trau-tren-chanh-day",
+    "/benh-lo-co-re-tren-chanh-day": "/bai-viet/benh-lo-co-re-tren-chanh-day",
+    "/benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua": "/bai-viet/benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua",
+    "/ban-giong-chanh-day-tai-chu-se": "/bai-viet/ban-giong-chanh-day-tai-chu-se",
+    "/giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen": "/bai-viet/giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen",
+    "/giai-quyet-phan-anh-yeu-cau-khieu-nai": "/giai-quyet-phan-anh-yeu-cau-khieu-nai",
+    "/ntt-one-2": "/ntt-one-2",
+    "/uu-dai-ntt-one": "/uu-dai-ntt-one",
+    "/landing-page-4-loai-giong": "/landing-page-4-loai-giong",
+    "/trang-chu-ntt-v4": "/",
+    "/giong-chanh-day-ngoc-thuy-tien": "/giong-chanh-day-ngoc-thuy-tien",
+    "/video-ky-thuat": "/video-ky-thuat",
+    "/chinh-sach-bao-hanh-va-doi-tra-cay-giong": "/chinh-sach-bao-hanh-va-doi-tra-cay-giong",
+    "/chinh-sach-gia": "/chinh-sach-gia",
+    "/chinh-sach-thanh-toan": "/chinh-sach-thanh-toan",
+    "/chinh-sach-bao-mat-thong-tin": "/chinh-sach-bao-mat-thong-tin",
+    "/thoa-thuan-nguoi-dung": "/thoa-thuan-nguoi-dung",
+    "/giao-hang-van-chuyen": "/giao-hang-van-chuyen",
+    "/chinh-sach-doi-tra-hang": "/chinh-sach-doi-tra-hang",
+    "/giong-chanh-day-lam-dong": "/giong-chanh-day-lam-dong",
+    "/giong-chanh-day-dak-nong": "/giong-chanh-day-dak-nong",
+    "/giong-chanh-day-dak-lak": "/giong-chanh-day-dak-lak",
+    "/giong-chanh-day-kon-tum": "/giong-chanh-day-kon-tum",
+    "/giong-chanh-day-gia-lai": "/giong-chanh-day-gia-lai",
+    "/video-kinh-nghiem-trong-chanh-day": "/video-kinh-nghiem-trong-chanh-day",
+    "/lien-he": "/lien-he",
+    "/gioi-thieu": "/gioi-thieu",
+    "/tai-khoan": "/tai-khoan",
+    "/thanh-toan": "/thanh-toan",
+    "/gio-hang": "/gio-hang",
+    "/cua-hang": "/cua-hang",
+    "/": "/",
+    "/trang-chu": "/",
+    "/giong-chanh-day-ntt-gold": "/giong-chanh-day-ntt-gold",
+    "/giong-chanh-day-dai-nong-1": "/giong-chanh-day-dai-nong-1",
+    "/giong-chanh-day-summit": "/giong-chanh-day-summit",
+    "/category/ban-giong-chanh-day": "/category/ban-giong-chanh-day",
+    "/category/kinh-nghiem-trong-chanh-day": "/category/kinh-nghiem-trong-chanh-day",
+    "/category/tuyen-dung": "/category/tuyen-dung",
+    "/cach-thu-phan-chanh-day-bang-tay": "/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung",
+    "/nhen-trang-hai-chanh-day": "/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri",
+    "/giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon": "/giong-chanh-day-ntt-one",
+    "/ntt-one": "/ntt-one-2",
+    "/blocks/header": "/",
+    "/blocks/footer": "/lien-he"
+  },
+  "unresolved": [
+    "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/DJI_0314.mp4",
+    "https://chanhdayngocthuytien.vn/te-bao-goc-crx/"
+  ],
+  "failed": [
+    {
+      "url": "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/ban-giong-chanh-day-tai-pleiku.heic",
+      "error": "HTTP 404"
+    }
+  ],
+  "forms": [
+    "ntt-one-2",
+    "uu-dai-ntt-one",
+    "landing-page-4-loai-giong",
+    "lien-he"
+  ],
+  "records": [
+    {
+      "kind": "post",
+      "slug": "quan-ly-ph-dat-trong-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/quan-ly-ph-dat-trong-chanh-day-2/",
+      "title": "Kỹ Thuật Quản Lý pH Đất Trồng Chanh Dây Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "trai-chanh-day-bi-teo-5-nguyen-nhan",
+      "url": "https://chanhdayngocthuytien.vn/trai-chanh-day-bi-teo-5-nguyen-nhan/",
+      "title": "Trái Chanh Dây Bị Teo: 5 Nguyên Nhân Và Cách Khắc Phục Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-trong-chanh-day-dung-ky-thuat",
+      "url": "https://chanhdayngocthuytien.vn/cach-trong-chanh-day-dung-ky-thuat/",
+      "title": "Cách Trồng Chanh Dây Đúng Kỹ Thuật Cho Người Mới Bắt Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "vai-tro-cua-canxi-bo-va-magie-2",
+      "url": "https://chanhdayngocthuytien.vn/vai-tro-cua-canxi-bo-va-magie-2/",
+      "title": "Vai Trò Của Canxi, Bo Và Magie Đối Với Cây Chanh Dây"
+    },
+    {
+      "kind": "post",
+      "slug": "ky-thuat-quan-ly-nuoc-tuoi",
+      "url": "https://chanhdayngocthuytien.vn/ky-thuat-quan-ly-nuoc-tuoi/",
+      "title": "Kỹ Thuật Quản Lý Nước Tưới Trong Sản Xuất Chanh Dây Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "sai-lam-khi-nho-co-goc-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/sai-lam-khi-nho-co-goc-chanh-day/",
+      "title": "5 Sai Lầm Khi Nhổ Cỏ Gốc Chanh Dây Khiến Bộ Rễ Bị Tổn Thương"
+    },
+    {
+      "kind": "post",
+      "slug": "chu-ky-khai-thac-vuon-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/chu-ky-khai-thac-vuon-chanh-day-2/",
+      "title": "Chu Kỳ Khai Thác Vườn Chanh Dây Kéo Dài Bao Lâu?"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-nang-phan-5-dau-hieu",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-nang-phan-5-dau-hieu/",
+      "title": "Chanh Dây Bị Nặng Phân: 5 Dấu Hiệu Và Cách Khắc Phục Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "giai-phap-keo-dai-tuoi-tho",
+      "url": "https://chanhdayngocthuytien.vn/giai-phap-keo-dai-tuoi-tho/",
+      "title": "Giải Pháp Kéo Dài Tuổi Thọ Cây Chanh Dây Bền Vững"
+    },
+    {
+      "kind": "post",
+      "slug": "cham-soc-chanh-day-sau-thu-hoach-2",
+      "url": "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-sau-thu-hoach-2/",
+      "title": "SAU THU HOẠCH CHANH DÂY – XẢ CÀNH THẾ NÀO, ĐI PHÂN GÌ ĐỂ CÂY NHANH PHỤC HỒI VÀ CHUẨN BỊ CHO LỨA TRÁI TIẾP THEO?"
+    },
+    {
+      "kind": "post",
+      "slug": "quan-ly-tan-va-tao-hinh-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/quan-ly-tan-va-tao-hinh-chanh-day/",
+      "title": "Quản Lý Tán Và Tạo Hình Cây Chanh Dây Đúng Cách"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-ra-hoa-mua-lanh",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-ra-hoa-mua-lanh/",
+      "title": "Chanh Dây Ra Hoa Mùa Lạnh – 5 Cách Hạn Chế Rụng Hoa, Tăng Tỷ Lệ Đậu Trái"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-khong-bam-ngon",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-khong-bam-ngon/",
+      "title": "Chanh Dây Không Bấm Ngọn Sẽ Như Thế Nào?"
+    },
+    {
+      "kind": "post",
+      "slug": "cay-chanh-day-bi-vang-la",
+      "url": "https://chanhdayngocthuytien.vn/cay-chanh-day-bi-vang-la/",
+      "title": "Cây Chanh Dây Bị Vàng Lá: Nguyên Nhân Do Đâu?"
+    },
+    {
+      "kind": "post",
+      "slug": "nhen-trang-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/nhen-trang-tren-chanh-day/",
+      "title": "Nhện Trắng Trên Chanh Dây – 5 Dấu Hiệu Nhận Biết Sớm Và Cách Phòng Trừ"
+    },
+    {
+      "kind": "post",
+      "slug": "5-sai-lam-khien-chanh-day-ra-hoa-it",
+      "url": "https://chanhdayngocthuytien.vn/5-sai-lam-khien-chanh-day-ra-hoa-it/",
+      "title": "5 SAI LẦM KHIẾN CHANH DÂY RA HOA ÍT, ĐẬU TRÁI KÉM – BÀ CON CẦN TRÁNH"
+    },
+    {
+      "kind": "post",
+      "slug": "phong-virus-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/phong-virus-chanh-day/",
+      "title": "3 Bước Phòng Virus Chanh Dây Ngay Từ Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "tuoi-tho-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/tuoi-tho-chanh-day/",
+      "title": "Tuổi Thọ Chanh Dây: 5 Yếu Tố Quyết Định"
+    },
+    {
+      "kind": "post",
+      "slug": "nuoi-trai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/nuoi-trai-chanh-day/",
+      "title": "Bí Quyết Nuôi Trái Chanh Dây Đặc Ruột, Đạt Dịch"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-xot-re-co-nen-tuoi-humic",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-xot-re-co-nen-tuoi-humic/",
+      "title": "CHANH DÂY MỚI TRỒNG BỊ XÓT RỄ – CÓ NÊN TƯỚI HUMIC, AMINO HAY RONG BIỂN ĐỂ HỖ TRỢ PHỤC HỒI?"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-rung-trai-to",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-rung-trai-to/",
+      "title": "Chanh Dây Rụng Trái To: 4 Nguyên Nhân Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "vat-la-duoi-goc-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/vat-la-duoi-goc-chanh-day-2/",
+      "title": "Vặt Lá Dưới Gốc Chanh Dây Để Làm Gì? 4 Tác Dụng Quan Trọng"
+    },
+    {
+      "kind": "post",
+      "slug": "7-benh-chanh-day-thuong-gap-dau-hieu",
+      "url": "https://chanhdayngocthuytien.vn/7-benh-chanh-day-thuong-gap-dau-hieu/",
+      "title": "7 BỆNH CHANH DÂY THƯỜNG GẶP – DẤU HIỆU NHẬN BIẾT VÀ CÁCH PHÒNG TRỊ HIỆU QUẢ"
+    },
+    {
+      "kind": "post",
+      "slug": "phu-luoi-diet-co",
+      "url": "https://chanhdayngocthuytien.vn/phu-luoi-diet-co/",
+      "title": "Phủ Lưới Diệt Cỏ Sai Cách Có Thể Làm Hại Bộ Rễ Chanh Dây"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-moi-trong-gap-mua-lien-tuc",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-moi-trong-gap-mua-lien-tuc/",
+      "title": "Cây Chanh Dây Mới Xuống Giống Gặp Mưa Liên Tục – Ưu Tiên Phân Hay Bảo Vệ Rễ?"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-trong-duoc-1-thang",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-trong-duoc-1-thang/",
+      "title": "Chanh Dây Trồng Được 1 Tháng: 5 Việc Quan Trọng Bà Con Cần Làm"
+    },
+    {
+      "kind": "post",
+      "slug": "xen-canh-chanh-day-voi-ca-phe",
+      "url": "https://chanhdayngocthuytien.vn/xen-canh-chanh-day-voi-ca-phe/",
+      "title": "Bí Quyết Trồng Xen Canh Chanh Dây Với Cà Phê Giúp Tăng Lợi Nhuận"
+    },
+    {
+      "kind": "post",
+      "slug": "vuon-chanh-day-nang-suat-cao-2",
+      "url": "https://chanhdayngocthuytien.vn/vuon-chanh-day-nang-suat-cao-2/",
+      "title": "Muốn Vườn Chanh Dây Năng Suất Cao? Đừng Bỏ Qua 5 Nguyên Tắc Này"
+    },
+    {
+      "kind": "post",
+      "slug": "kiem-tra-sung-dat-truoc-khi-trong-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/kiem-tra-sung-dat-truoc-khi-trong-chanh-day/",
+      "title": "Tại Sao Nên Kiểm Tra Sùng Đất Trước Khi Trồng Chanh Dây?"
+    },
+    {
+      "kind": "post",
+      "slug": "sai-lam-khi-bon-phan-mua-nang",
+      "url": "https://chanhdayngocthuytien.vn/sai-lam-khi-bon-phan-mua-nang/",
+      "title": "5 Sai Lầm Khi Bón Phân Mùa Nắng Cho Chanh Dây Cần Tránh"
+    },
+    {
+      "kind": "post",
+      "slug": "vat-la-chanh-day-sai-cach",
+      "url": "https://chanhdayngocthuytien.vn/vat-la-chanh-day-sai-cach/",
+      "title": "Vặt Lá Chanh Dây Sai Cách Khiến Trái Bị Teo Nhỏ"
+    },
+    {
+      "kind": "post",
+      "slug": "trai-chanh-day-phat-trien-khong-dong-deu",
+      "url": "https://chanhdayngocthuytien.vn/trai-chanh-day-phat-trien-khong-dong-deu/",
+      "title": "Trái Chanh Dây Phát Triển Không Đồng Đều: Nguyên Nhân Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "vuon-chanh-day-vang-la-dung-dot",
+      "url": "https://chanhdayngocthuytien.vn/vuon-chanh-day-vang-la-dung-dot/",
+      "title": "CÙNG MỘT LOẠI GIỐNG, VÌ SAO VƯỜN NÀY XANH TỐT CÒN VƯỜN KIA VÀNG LÁ, ĐỨNG ĐỌT? 4 SAI LẦM CẦN KIỂM TRA!"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-ra-hoa-manh-cuong-chac",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-ra-hoa-manh-cuong-chac/",
+      "title": "Chanh Dây Ra Hoa Mạnh, Cuống Chắc Cần Bón Phân Gì?"
+    },
+    {
+      "kind": "post",
+      "slug": "bon-trung-vi-luong-cho-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/bon-trung-vi-luong-cho-chanh-day-2/",
+      "title": "Bón Trung Vi Lượng Cho Chanh Dây Giai Đoạn Nào Là Tốt Nhất?"
+    },
+    {
+      "kind": "post",
+      "slug": "sai-lam-khi-bon-phan-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/sai-lam-khi-bon-phan-chanh-day-2/",
+      "title": "5 Sai Lầm Khi Bón Phân Chanh Dây Mà Nhiều Nhà Vườn Đang Mắc Phải"
+    },
+    {
+      "kind": "post",
+      "slug": "lam-hoa-chanh-day-mua-lanh",
+      "url": "https://chanhdayngocthuytien.vn/lam-hoa-chanh-day-mua-lanh/",
+      "title": "Làm Hoa Chanh Dây Mùa Lạnh: 5 Điều Bà Con Cần Biết"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-xoan-dot",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-xoan-dot/",
+      "title": "Chanh Dây Xoăn Đọt: 5 Nguyên Nhân Bà Con Cần Biết"
+    },
+    {
+      "kind": "post",
+      "slug": "bon-npk-day-du-nhung-chanh-day-van-vang-la",
+      "url": "https://chanhdayngocthuytien.vn/bon-npk-day-du-nhung-chanh-day-van-vang-la/",
+      "title": "Bón NPK Đầy Đủ Nhưng Chanh Dây Vẫn Vàng Lá, Vì Sao?"
+    },
+    {
+      "kind": "post",
+      "slug": "chay-re-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/chay-re-chanh-day/",
+      "title": "Cháy Rễ Chanh Dây: Nguyên Nhân, Dấu Hiệu Và Cách Xử Lý"
+    },
+    {
+      "kind": "post",
+      "slug": "tia-canh-chanh-day-sau-thu-hoach",
+      "url": "https://chanhdayngocthuytien.vn/tia-canh-chanh-day-sau-thu-hoach/",
+      "title": "Cách Tỉa Cành Chanh Dây Sau Thu Hoạch Giúp Cây Ra Đọt Mới"
+    },
+    {
+      "kind": "post",
+      "slug": "cham-soc-chanh-day-sau-thu-hoach",
+      "url": "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-sau-thu-hoach/",
+      "title": "5 Bước Chăm Sóc Chanh Dây Sau Thu Hoạch Giúp Cây Phục Hồi Nhanh"
+    },
+    {
+      "kind": "post",
+      "slug": "ky-thuat-tuoi-nuoc-cho-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/ky-thuat-tuoi-nuoc-cho-chanh-day/",
+      "title": "Kỹ Thuật Tưới Nước Cho Chanh Dây Giai Đoạn Nuôi Trái"
+    },
+    {
+      "kind": "post",
+      "slug": "giai-doan-lam-trai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/giai-doan-lam-trai-chanh-day/",
+      "title": "Giai Đoạn Làm Trái Chanh Dây Cần Chăm Sóc Như Thế Nào?"
+    },
+    {
+      "kind": "post",
+      "slug": "bon-phan-nuoi-trai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/bon-phan-nuoi-trai-chanh-day/",
+      "title": "5 Sai Lầm Khi Bón Phân Nuôi Trái Chanh Dây Khiến Năng Suất Giảm"
+    },
+    {
+      "kind": "post",
+      "slug": "han-che-rung-trai-non-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/han-che-rung-trai-non-chanh-day/",
+      "title": "Cách Hạn Chế Rụng Trái Non Chanh Dây Trong Giai Đoạn Nuôi Trái"
+    },
+    {
+      "kind": "post",
+      "slug": "bo-tri-hai-hoa-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/bo-tri-hai-hoa-chanh-day-2/",
+      "title": "Bọ Trĩ Hại Hoa Chanh Dây: Nguyên Nhân, Dấu Hiệu Và Cách Xử Lý"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-rung-nu",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-rung-nu/",
+      "title": "Chanh Dây Bị Rụng Nụ, Rụng Hoa Non Là Do Đâu?"
+    },
+    {
+      "kind": "post",
+      "slug": "cac-loai-gian-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/cac-loai-gian-chanh-day/",
+      "title": "Các Loại Giàn Chanh Dây Phổ Biến Hiện Nay – Nên Chọn Loại Nào?"
+    },
+    {
+      "kind": "post",
+      "slug": "cham-soc-chanh-day-mua-nang",
+      "url": "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-mua-nang/",
+      "title": "7 Cách Chăm Sóc Chanh Dây Mùa Nắng Giúp Cây Phát Triển Khỏe"
+    },
+    {
+      "kind": "post",
+      "slug": "khoang-cach-trong-chanh-day-4",
+      "url": "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-4/",
+      "title": "Khoảng Cách Trồng Chanh Dây Bao Nhiêu Là Hợp Lý?"
+    },
+    {
+      "kind": "post",
+      "slug": "cham-soc-chanh-day-1-thang-dau",
+      "url": "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-1-thang-dau/",
+      "title": "Cách Chăm Sóc Chanh Dây 1 Tháng Đầu Sau Khi Trồng Đúng Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "rong-bien-cho-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/rong-bien-cho-chanh-day/",
+      "title": "Phun Rong Biển Cho Chanh Dây Có Tác Dụng Gì? Thời Điểm Sử Dụng Phù Hợp"
+    },
+    {
+      "kind": "post",
+      "slug": "phan-16-16-16-cho-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/phan-16-16-16-cho-chanh-day/",
+      "title": "Phân 16-16-16 Cho Chanh Dây: Nên Bón Vào Giai Đoạn Nào?"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-tao-tan-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/cach-tao-tan-chanh-day/",
+      "title": "Cách Tạo Tán Chanh Dây Giúp Cành Phát Triển Đồng Đều"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-ung-nuoc",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-ung-nuoc/",
+      "title": "Chanh Dây Bị Úng Nước: Dấu Hiệu Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "tuoi-nuoc-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/tuoi-nuoc-chanh-day/",
+      "title": "Tưới Nước Chanh Dây Vào Buổi Sáng Hay Chiều Tốt Hơn?"
+    },
+    {
+      "kind": "post",
+      "slug": "khoang-cach-trong-chanh-day-3",
+      "url": "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-3/",
+      "title": "Khoảng Cách Trồng Chanh Dây Xen Canh Giúp Cây Phát Triển Khỏe"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-thoi-re-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/benh-thoi-re-chanh-day/",
+      "title": "Bệnh Thối Rễ Chanh Dây: Nguyên Nhân Và Cách Xử Lý"
+    },
+    {
+      "kind": "post",
+      "slug": "ranh-thoat-nuoc-mua-mua",
+      "url": "https://chanhdayngocthuytien.vn/ranh-thoat-nuoc-mua-mua/",
+      "title": "Rãnh Thoát Nước Mùa Mưa: 5 Lưu Ý Quan Trọng Khi Trồng Chanh Dây"
+    },
+    {
+      "kind": "post",
+      "slug": "meo-tuoi-nuoc-chanh-day-mua-kho",
+      "url": "https://chanhdayngocthuytien.vn/meo-tuoi-nuoc-chanh-day-mua-kho/",
+      "title": "Mẹo Tưới Nước Chanh Dây Mùa Khô Giúp Giữ Ẩm Và Bảo Vệ Bộ Rễ"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-u-phan-chuong-hoai-muc",
+      "url": "https://chanhdayngocthuytien.vn/cach-u-phan-chuong-hoai-muc/",
+      "title": "Cách Ủ Phân Chuồng Hoai Mục Đúng Kỹ Thuật: 5 Bước Dễ Thực Hiện"
+    },
+    {
+      "kind": "post",
+      "slug": "phan-chuong-hoai-muc-va-phan-chuong-tuoi",
+      "url": "https://chanhdayngocthuytien.vn/phan-chuong-hoai-muc-va-phan-chuong-tuoi/",
+      "title": "Phân Chuồng Hoai Mục Và Phân Chuồng Tươi Khác Nhau Thế Nào? 5 Điểm Cần Biết"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-tuoi-nuoc-chanh-day-dang-ra-hoa",
+      "url": "https://chanhdayngocthuytien.vn/cach-tuoi-nuoc-chanh-day-dang-ra-hoa/",
+      "title": "Cách Tưới Nước Chanh Dây Đang Ra Hoa: 5 Nguyên Tắc Quan Trọng"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-dom-nau-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/benh-dom-nau-chanh-day-2/",
+      "title": "Dấu Hiệu Nhận Biết Bệnh Đốm Nâu Chanh Dây: 5 Biểu Hiện Cần Chú Ý"
+    },
+    {
+      "kind": "post",
+      "slug": "bo-tri-tren-chanh-day-dau-hieu-o-dot-hoa-va-trai-non",
+      "url": "https://chanhdayngocthuytien.vn/bo-tri-tren-chanh-day-dau-hieu-o-dot-hoa-va-trai-non/",
+      "title": "Bọ Trĩ Trên Chanh Dây: Dấu Hiệu Ở Đọt, Hoa Và Trái Non"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-dang-benh-co-nen-bon-phan-khong",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-dang-benh-co-nen-bon-phan-khong/",
+      "title": "Chanh Dây Đang Bệnh Có Nên Bón Phân Không?"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-than-thu-tren-chanh-day-dau-hieu-tren-la-canh-trai-va-cach-phong-tri",
+      "url": "https://chanhdayngocthuytien.vn/benh-than-thu-tren-chanh-day-dau-hieu-tren-la-canh-trai-va-cach-phong-tri/",
+      "title": "Bệnh Thán Thư Trên Chanh Dây: Dấu Hiệu Trên Lá, Cành, Trái Và Cách Phòng Trị"
+    },
+    {
+      "kind": "post",
+      "slug": "ruoi-vang-duc-qua-chanh-day-dau-hieu-trai-bi-chich-thoi-rung-va-cach-phong-tru",
+      "url": "https://chanhdayngocthuytien.vn/ruoi-vang-duc-qua-chanh-day-dau-hieu-trai-bi-chich-thoi-rung-va-cach-phong-tru/",
+      "title": "Ruồi Vàng Đục Quả Chanh Dây: Dấu Hiệu Trái Bị Chích, Thối Rụng Và Cách Phòng Trừ"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-suong-mai-tren-chanh-day-dau-hieu-tren-la-hoa-trai-va-cach-phong-tri-mua-mua",
+      "url": "https://chanhdayngocthuytien.vn/benh-suong-mai-tren-chanh-day-dau-hieu-tren-la-hoa-trai-va-cach-phong-tri-mua-mua/",
+      "title": "Bệnh Sương Mai Trên Chanh Dây: Dấu Hiệu Trên Lá, Hoa, Trái Và Cách Phòng Trị Mùa Mưa"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-thoi-trai-mua-mua-dau-hieu-nguyen-nhan-va-cach-phong-tri",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-thoi-trai-mua-mua-dau-hieu-nguyen-nhan-va-cach-phong-tri/",
+      "title": "Chanh Dây Bị Thối Trái Mùa Mưa: Dấu Hiệu, Nguyên Nhân Và Cách Phòng Trị"
+    },
+    {
+      "kind": "post",
+      "slug": "nuoc-tuoi-chanh-day-bao-nhieu-la-du-cach-tuoi-theo-tung-giai-doan",
+      "url": "https://chanhdayngocthuytien.vn/nuoc-tuoi-chanh-day-bao-nhieu-la-du-cach-tuoi-theo-tung-giai-doan/",
+      "title": "Nước Tưới Chanh Dây Bao Nhiêu Là Đủ? Cách Tưới Theo Từng Giai Đoạn"
+    },
+    {
+      "kind": "post",
+      "slug": "tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang",
+      "url": "https://chanhdayngocthuytien.vn/tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang/",
+      "title": "Tỉa Cành Chanh Dây Mùa Mưa: Cắt Cành Nào, Giữ Cành Nào Để Giàn Thông Thoáng?"
+    },
+    {
+      "kind": "post",
+      "slug": "tuyen-trung-hai-re-chanh-day-dau-hieu-re-u-sung-va-cach-quan-ly",
+      "url": "https://chanhdayngocthuytien.vn/tuyen-trung-hai-re-chanh-day-dau-hieu-re-u-sung-va-cach-quan-ly/",
+      "title": "Tuyến Trùng Hại Rễ Chanh Dây: Dấu Hiệu Rễ U Sưng Và Cách Quản Lý"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-fusarium-tren-chanh-day-thoi-goc-phinh-than-heo-ru-va-cach-phong",
+      "url": "https://chanhdayngocthuytien.vn/benh-fusarium-tren-chanh-day-thoi-goc-phinh-than-heo-ru-va-cach-phong/",
+      "title": "Bệnh Fusarium Trên Chanh Dây: Thối Gốc, Phình Thân, Héo Rũ Và Cách Phòng"
+    },
+    {
+      "kind": "post",
+      "slug": "phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri",
+      "url": "https://chanhdayngocthuytien.vn/phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri/",
+      "title": "Phytophthora Trên Chanh Dây: Dấu Hiệu Thối Rễ, Lở Cổ Rễ Và Cách Phòng Trị"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-dung-trichoderma-cho-chanh-day-dung-ky-thuat-han-che-thoi-re",
+      "url": "https://chanhdayngocthuytien.vn/cach-dung-trichoderma-cho-chanh-day-dung-ky-thuat-han-che-thoi-re/",
+      "title": "Cách Dùng Trichoderma Cho Chanh Dây Đúng Kỹ Thuật, Hạn Chế Thối Rễ"
+    },
+    {
+      "kind": "post",
+      "slug": "phuc-hoi-bo-re-chanh-day-sau-ngap-ung-cach-cuu-cay-nhanh-va-han-che-thoi-re",
+      "url": "https://chanhdayngocthuytien.vn/phuc-hoi-bo-re-chanh-day-sau-ngap-ung-cach-cuu-cay-nhanh-va-han-che-thoi-re/",
+      "title": "Phục Hồi Bộ Rễ Chanh Dây Sau Ngập Úng: Cách Cứu Cây Nhanh Và Hạn Chế Thối Rễ"
+    },
+    {
+      "kind": "post",
+      "slug": "vi-sao-chanh-day-chet-sau-mua-dau-hieu-canh-bao-va-cach-cuu-cay-kip-thoi",
+      "url": "https://chanhdayngocthuytien.vn/vi-sao-chanh-day-chet-sau-mua-dau-hieu-canh-bao-va-cach-cuu-cay-kip-thoi/",
+      "title": "Vì Sao Chanh Dây Chết Sau Mưa? Dấu Hiệu Cảnh Báo Và Cách Cứu Cây Kịp Thời"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-heo-trua-nhung-dat-van-uot-vi-sao",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-heo-trua-nhung-dat-van-uot-vi-sao/",
+      "title": "Chanh Dây Bị Héo Trưa Nhưng Đất Vẫn Ướt: Vì Sao?"
+    },
+    {
+      "kind": "post",
+      "slug": "ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua",
+      "url": "https://chanhdayngocthuytien.vn/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua/",
+      "title": "pH Đất Trồng Chanh Dây Bao Nhiêu Là Tốt? Cách Xử Lý Đất Chua"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-san-vo-seo-trai-do-bo-tri-nhen-hay-benh",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-san-vo-seo-trai-do-bo-tri-nhen-hay-benh/",
+      "title": "Chanh Dây Bị Sần Vỏ, Sẹo Trái: Do Bọ Trĩ, Nhện Hay Bệnh"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-trai-nho-cham-lon-nguyen-nhan-va-cach-nuoi-trai",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-trai-nho-cham-lon-nguyen-nhan-va-cach-nuoi-trai/",
+      "title": "Chanh Dây Trái Nhỏ, Chậm Lớn: Nguyên Nhân Và Cách Nuôi Trái"
+    },
+    {
+      "kind": "post",
+      "slug": "bam-ngon-chanh-day-khi-nao-bam-hay-khong-bam",
+      "url": "https://chanhdayngocthuytien.vn/bam-ngon-chanh-day-khi-nao-bam-hay-khong-bam/",
+      "title": "Bấm Ngọn Chanh Dây Khi Nào? Bấm Hay Không Bấm?"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-it-ruot-it-nuoc-vo-day-8-nguyen-nhan-thuong-gap",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-it-ruot-it-nuoc-vo-day-8-nguyen-nhan-thuong-gap/",
+      "title": "Chanh Dây Ít Ruột, Ít Nước, Vỏ Dày: 8 Nguyên Nhân Thường Gặp"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung",
+      "url": "https://chanhdayngocthuytien.vn/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung/",
+      "title": "Cách Thụ Phấn Chanh Dây Bằng Tay: Thời Điểm Và Cách Làm Đúng"
+    },
+    {
+      "kind": "post",
+      "slug": "nuoi-trai-chanh-day-to-deu",
+      "url": "https://chanhdayngocthuytien.vn/nuoi-trai-chanh-day-to-deu/",
+      "title": "Nuôi Trái Chanh Dây To Đều Từ Khi Đậu Đến Thu Hoạch"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-dau-trai-kem",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-dau-trai-kem/",
+      "title": "Chanh Dây Đậu Trái Kém: Những Sai Lầm Thường Gặp Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "lam-sao-de-chanh-day-ra-hoa-dong-loat-2",
+      "url": "https://chanhdayngocthuytien.vn/lam-sao-de-chanh-day-ra-hoa-dong-loat-2/",
+      "title": "Làm Sao Để Chanh Dây Ra Hoa Đồng Loạt? Quy Trình Chăm Cây Đúng Trước Khi Làm Hoa"
+    },
+    {
+      "kind": "post",
+      "slug": "vi-sao-chanh-day-khong-ra-hoa",
+      "url": "https://chanhdayngocthuytien.vn/vi-sao-chanh-day-khong-ra-hoa/",
+      "title": "Vì Sao Chanh Dây Không Ra Hoa? Nguyên Nhân Và Cách Khắc Phục Đúng Hướng"
+    },
+    {
+      "kind": "post",
+      "slug": "la-chanh-day-rung-hang-loat",
+      "url": "https://chanhdayngocthuytien.vn/la-chanh-day-rung-hang-loat/",
+      "title": "Lá Chanh Dây Rụng Hàng Loạt Phải Làm Sao? Nguyên Nhân Và Cách Xử Lý Đúng Hướng"
+    },
+    {
+      "kind": "post",
+      "slug": "la-chanh-day-chay-mep-thieu-kali-hay-benh",
+      "url": "https://chanhdayngocthuytien.vn/la-chanh-day-chay-mep-thieu-kali-hay-benh/",
+      "title": "Lá Chanh Dây Cháy Mép: Thiếu Kali Hay Bệnh?"
+    },
+    {
+      "kind": "post",
+      "slug": "lam-sao-de-chanh-day-ra-hoa-dong-loat",
+      "url": "https://chanhdayngocthuytien.vn/lam-sao-de-chanh-day-ra-hoa-dong-loat/",
+      "title": "Làm Sao Để Chanh Dây Ra Hoa Đồng Loạt? Quy Trình Chăm Cây Đúng Trước Khi Làm Hoa"
+    },
+    {
+      "kind": "post",
+      "slug": "nang-phan-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/nang-phan-tren-chanh-day/",
+      "title": "Nặng Phân Trên Chanh Dây: Dấu Hiệu Nhận Biết, Nguyên Nhân Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "sung-dat-gay-hai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/sung-dat-gay-hai-chanh-day/",
+      "title": "Sùng Đất Gây Hại Chanh Dây: Dấu Hiệu Nhận Biết Và Cách Phòng Tránh Từ Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-ea-sup",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ea-sup/",
+      "title": "Bán Giống Chanh Dây Tại Ea Súp – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-krong-bong",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-bong/",
+      "title": "Bán Giống Chanh Dây Tại Krông Bông – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-krong-nang",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-nang/",
+      "title": "Bán Giống Chanh Dây Tại Krông Năng – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-cu-kuin",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-cu-kuin/",
+      "title": "Bán Giống Chanh Dây Tại Cư Kuin – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri",
+      "url": "https://chanhdayngocthuytien.vn/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri/",
+      "title": "Nhện Trắng Hại Chanh Dây: Triệu Chứng Và Cách Phòng Trị"
+    },
+    {
+      "kind": "post",
+      "slug": "dot-chanh-day-bi-chun-khong-bung-la-7-nguyen-nhan-thuong-gap",
+      "url": "https://chanhdayngocthuytien.vn/dot-chanh-day-bi-chun-khong-bung-la-7-nguyen-nhan-thuong-gap/",
+      "title": "Đọt Chanh Dây Bị Chùn, Không Bung Lá: 7 Nguyên Nhân Thường Gặp"
+    },
+    {
+      "kind": "post",
+      "slug": "con-trung-chich-hut-tren-chanh-day-dau-hieu-nhan-biet-va-cach-phong-tri-hieu-qua",
+      "url": "https://chanhdayngocthuytien.vn/con-trung-chich-hut-tren-chanh-day-dau-hieu-nhan-biet-va-cach-phong-tri-hieu-qua/",
+      "title": "Côn Trùng Chích Hút Trên Chanh Dây: Dấu Hiệu Nhận Biết Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "la-chanh-day-bi-xoan-do-virus-hay-bo-tri-cach-phan-biet-va-xu-ly-dung",
+      "url": "https://chanhdayngocthuytien.vn/la-chanh-day-bi-xoan-do-virus-hay-bo-tri-cach-phan-biet-va-xu-ly-dung/",
+      "title": "Lá Chanh Dây Bị Xoăn: Do Virus Hay Bọ Trĩ? Cách Phân Biệt Và Xử Lý Đúng"
+    },
+    {
+      "kind": "post",
+      "slug": "la-chanh-day-bi-vang-12-nguyen-nhan-pho-bien-va-cach-khac-phuc",
+      "url": "https://chanhdayngocthuytien.vn/la-chanh-day-bi-vang-12-nguyen-nhan-pho-bien-va-cach-khac-phuc/",
+      "title": "Lá Chanh Dây Bị Vàng: 12 Nguyên Nhân Phổ Biến Và Cách Khắc Phục"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-ayun-pa",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ayun-pa/",
+      "title": "Bán Giống Chanh Dây Tại Ayun Pa – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-krong-pa",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-pa/",
+      "title": "Bán Giống Chanh Dây Tại Krông Pa – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-kong-chro",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-kong-chro/",
+      "title": "Bán Giống Chanh Dây Tại Kông Chro – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-kbang",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-kbang/",
+      "title": "Bán Giống Chanh Dây Tại Kbang – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-an-khe",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-an-khe/",
+      "title": "Bán Giống Chanh Dây Tại An Khê – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-dak-po",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-dak-po/",
+      "title": "Bán Giống Chanh Dây Tại Đăk Pơ – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-mang-yang",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-mang-yang/",
+      "title": "Bán Giống Chanh Dây Tại Mang Yang – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-dak-doa",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-dak-doa/",
+      "title": "Bán Giống Chanh Dây Tại Đak Đoa – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-phu-thien",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-phu-thien/",
+      "title": "Bán Giống Chanh Dây Tại Phú Thiện – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-ia-pa",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ia-pa/",
+      "title": "Bán Giống Chanh Dây Tại Ia Pa – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-lak",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-lak/",
+      "title": "Bán Giống Chanh Dây Tại Lắk – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-buon-don",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-buon-don/",
+      "title": "Bán Giống Chanh Dây Tại Buôn Đôn – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-ea-kar",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ea-kar/",
+      "title": "Bán Giống Chanh Dây Tại Ea Kar – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-krong-ana",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-ana/",
+      "title": "Bán Giống Chanh Dây Tại Krông Ana – Cây Khỏe, Rễ Mạnh, Hỗ Trợ Kỹ Thuật Sau Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "tai-sao-chanh-day-chet-sau-mua-lon",
+      "url": "https://chanhdayngocthuytien.vn/tai-sao-chanh-day-chet-sau-mua-lon/",
+      "title": "Tại Sao Chanh Dây Chết Sau Mưa Lớn? Nguyên Nhân Và Cách Phòng Tránh"
+    },
+    {
+      "kind": "post",
+      "slug": "cac-loai-thuoc-tri-benh-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/cac-loai-thuoc-tri-benh-chanh-day/",
+      "title": "Các Loại Thuốc Trị Bệnh Chanh Dây Được Sử Dụng Phổ Biến Hiện Nay"
+    },
+    {
+      "kind": "post",
+      "slug": "phong-nam-cho-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/phong-nam-cho-chanh-day/",
+      "title": "Phòng Nấm Cho Chanh Dây: Thời Điểm, Cách Phun Và Lưu Ý Quan Trọng"
+    },
+    {
+      "kind": "post",
+      "slug": "bao-lau-phun-phong-benh-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/bao-lau-phun-phong-benh-chanh-day/",
+      "title": "Bao Lâu Phun Phòng Bệnh Chanh Dây Một Lần Là Hợp Lý?"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-dom-nau-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/benh-dom-nau-chanh-day/",
+      "title": "Bệnh Đốm Nâu Chanh Dây Có Nguy Hiểm Không? Cách Xử Lý Sớm"
+    },
+    {
+      "kind": "post",
+      "slug": "dia-chi-ban-giong-chanh-day-tai-chu-pah",
+      "url": "https://chanhdayngocthuytien.vn/dia-chi-ban-giong-chanh-day-tai-chu-pah/",
+      "title": "Địa Chỉ Bán Giống Chanh Dây Tại Chư Păh Uy Tín, Cây Khỏe, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "sau-ve-bua-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/sau-ve-bua-tren-chanh-day/",
+      "title": "Sâu Vẽ Bùa Trên Chanh Dây: Phòng Sớm Để Giữ Bộ Lá Khỏe"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-bi-mop-trai",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-bi-mop-trai/",
+      "title": "Chanh Dây Bị Móp Trái, Ruột Mỏng: Cách Chăm Sóc Để Trái To Đều"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-virus-xoan-la-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/benh-virus-xoan-la-chanh-day/",
+      "title": "Bệnh Virus Xoăn Lá Chanh Dây: Tác Hại Và Biện Pháp Phòng Trừ"
+    },
+    {
+      "kind": "post",
+      "slug": "phong-tru-nhen-do-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/phong-tru-nhen-do-tren-chanh-day/",
+      "title": "Phòng Trừ Nhện Đỏ Trên Chanh Dây: Thời Điểm Phun Và Hoạt Chất Phù Hợp"
+    },
+    {
+      "kind": "post",
+      "slug": "phong-tru-bo-tri-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/phong-tru-bo-tri-tren-chanh-day/",
+      "title": "Phòng Trừ Bọ Trĩ Trên Chanh Dây: Thời Điểm Phun Và Hoạt Chất Phù Hợp"
+    },
+    {
+      "kind": "post",
+      "slug": "nguyen-nhan-chanh-day-khong-dau-trai",
+      "url": "https://chanhdayngocthuytien.vn/nguyen-nhan-chanh-day-khong-dau-trai/",
+      "title": "Nguyên Nhân Chanh Dây Không Đậu Trái Và Cách Khắc Phục Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-rung-hoa",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-rung-hoa/",
+      "title": "Chanh Dây Rụng Hoa Nhiều: 7 Nguyên Nhân Bà Con Cần Xử Lý Sớm"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-rung-trai-non",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-rung-trai-non/",
+      "title": "Chanh Dây Rụng Trái Non: Nguyên Nhân, Dấu Hiệu Và Cách Khắc Phục Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-vang-la-gan-xanh",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-vang-la-gan-xanh/",
+      "title": "Chanh Dây Vàng Lá Gân Xanh: Nguyên Nhân, Cách Nhận Biết Và Hướng Xử Lý Đúng"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-ia-grai",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-ia-grai/",
+      "title": "Bán Giống Chanh Dây Tại Ia Grai – Cây Giống Khỏe, Giao Tận Vườn, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-duc-co",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-duc-co/",
+      "title": "Bán Giống Chanh Dây Tại Đức Cơ – Cây Giống Khỏe, Giao Tận Vườn, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-chu-prong",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-prong/",
+      "title": "Bán Giống Chanh Dây Tại Chư Prông – Cây Giống Khỏe, Giao Tận Vườn, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-chanh-day-vao-mua-mua",
+      "url": "https://chanhdayngocthuytien.vn/benh-chanh-day-vao-mua-mua/",
+      "title": "Bệnh Chanh Dây Vào Mùa Mưa: Dấu Hiệu, Nguyên Nhân Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-chanh-day-thuong-gap",
+      "url": "https://chanhdayngocthuytien.vn/benh-chanh-day-thuong-gap/",
+      "title": "Bệnh Chanh Dây – Top 10 bệnh thường gặp trên chanh dây"
+    },
+    {
+      "kind": "post",
+      "slug": "10-sai-lam-khi-trong-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/10-sai-lam-khi-trong-chanh-day/",
+      "title": "10 Sai Lầm Khi Trồng Chanh Dây Khiến Cây Chậm Lớn, Dễ Bị Bệnh Và Giảm Năng Suất"
+    },
+    {
+      "kind": "post",
+      "slug": "bon-phan-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/bon-phan-chanh-day/",
+      "title": "Bón Phân Chanh Dây Theo Từng Giai Đoạn: Hướng Dẫn Tưới Nước Và Dinh Dưỡng Từ A–Z"
+    },
+    {
+      "kind": "post",
+      "slug": "cham-soc-chanh-day-30-ngay",
+      "url": "https://chanhdayngocthuytien.vn/cham-soc-chanh-day-30-ngay/",
+      "title": "Chăm Sóc Chanh Dây 30 Ngày Đầu: Hướng Dẫn Chi Tiết Cho Người Mới"
+    },
+    {
+      "kind": "post",
+      "slug": "cac-buoc-trong-chanh-day-dung-ky-thuat",
+      "url": "https://chanhdayngocthuytien.vn/cac-buoc-trong-chanh-day-dung-ky-thuat/",
+      "title": "Các Bước Trồng Chanh Dây Đúng Kỹ Thuật Cho Người Mới Bắt Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "khoang-cach-trong-chanh-day-2",
+      "url": "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day-2/",
+      "title": "Khoảng Cách Trồng Chanh Dây Bao Nhiêu Là Hợp Lý? Hướng Dẫn Theo Từng Mô Hình Vườn"
+    },
+    {
+      "kind": "post",
+      "slug": "chuan-bi-dat-trong-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/chuan-bi-dat-trong-chanh-day/",
+      "title": "Chuẩn Bị Đất Trồng Chanh Dây: Cách Đào Hố, Bón Lót Và Xử Lý Đất Đúng Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "giong-chanh-day-nao-tot",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-nao-tot/",
+      "title": "Giống Chanh Dây Nào Tốt? So Sánh NTT ONE, NTT GOLD, Đài Nông 1 Và Summit"
+    },
+    {
+      "kind": "post",
+      "slug": "trong-chanh-day-dat-nang-suat-cao",
+      "url": "https://chanhdayngocthuytien.vn/trong-chanh-day-dat-nang-suat-cao/",
+      "title": "Điều Kiện Trồng Chanh Dây Đạt Năng Suất Cao: 7 Yếu Tố Người Trồng Cần Biết"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-trong-chanh-day-co-kho-khong",
+      "url": "https://chanhdayngocthuytien.vn/cach-trong-chanh-day-co-kho-khong/",
+      "title": "Cách Trồng Chanh Dây Có Khó Không? Hướng Dẫn Chi Tiết Cho Người Mới Bắt Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-krong-pak",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-krong-pak/",
+      "title": "Bán giống chanh dây tại Krông Pắk – Cây giống khỏe, giao tận vườn, hỗ trợ kỹ thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-da-lat",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-da-lat/",
+      "title": "Bán giống chanh dây tại Đà Lạt cho bà con trồng mới và mở rộng diện tích"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-gia-nghia",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-gia-nghia/",
+      "title": "Bán giống chanh dây tại Gia Nghĩa cho bà con trồng mới và mở rộng diện tích"
+    },
+    {
+      "kind": "post",
+      "slug": "giong-chanh-leo-chat-luong-cao",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-leo-chat-luong-cao/",
+      "title": "Giống Chanh Leo Chất Lượng Cao – Cây Giống Khỏe, Năng Suất Cao, Kháng Bệnh Tốt"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-thanh-pho-kon-tum",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-thanh-pho-kon-tum/",
+      "title": "Bán giống chanh dây tại thành phố Kon Tum – Cây giống khỏe, giao tận vườn, hỗ trợ kỹ thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-buon-ma-thuot",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-buon-ma-thuot/",
+      "title": "Bán giống chanh dây tại Buôn Ma Thuột – Cây giống khỏe, giao tận vườn, hỗ trợ kỹ thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "nhen-do-hai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/nhen-do-hai-chanh-day/",
+      "title": "Nhện Đỏ Hại Chanh Dây: Dấu Hiệu Nhận Biết Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "bo-tri-hai-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/bo-tri-hai-chanh-day/",
+      "title": "Bọ Trĩ Hại Chanh Dây: Dấu Hiệu Nhận Biết, Nguyên Nhân Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "bo-tri-tren-cay-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/bo-tri-tren-cay-chanh-day/",
+      "title": "Bọ Trĩ Trên Cây Chanh Dây: Dấu Hiệu Nhận Biết, Tác Hại Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-chu-puh",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-puh/",
+      "title": "Bán giống chanh dây tại Chư Pưh cho bà con trồng mới và mở rộng diện tích"
+    },
+    {
+      "kind": "post",
+      "slug": "10-benh-thuong-gap-tren-cay-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/10-benh-thuong-gap-tren-cay-chanh-day/",
+      "title": "10 Bệnh Thường Gặp Trên Cây Chanh Dây Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-pleiku",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-pleiku/",
+      "title": "Bán Giống Chanh Dây Tại Pleiku – Cây Giống Khỏe, Giao Tận Vườn, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "cach-lam-gian-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/cach-lam-gian-chanh-day/",
+      "title": "Cách Làm Giàn Chanh Dây Đúng Kỹ Thuật Từ A-Z Giúp Tăng Năng Suất Và Hạn Chế Sâu Bệnh"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-pleiku-2",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-pleiku-2/",
+      "title": "Bán giống chanh dây tại Pleiku cho bà con trồng mới và mở rộng diện tích"
+    },
+    {
+      "kind": "post",
+      "slug": "khoang-cach-trong-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/khoang-cach-trong-chanh-day/",
+      "title": "Khoảng Cách Trồng Chanh Dây Bao Nhiêu Là Hợp Lý? Hướng Dẫn Chi Tiết Theo Từng Mô Hình Trồng"
+    },
+    {
+      "kind": "post",
+      "slug": "rung-hoa-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/rung-hoa-chanh-day/",
+      "title": "Rụng Hoa Chanh Dây: Nguyên Nhân Và Cách Khắc Phục Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "chanh-day-co-may-loai-chanh",
+      "url": "https://chanhdayngocthuytien.vn/chanh-day-co-may-loai-chanh/",
+      "title": "Chanh Dây Có Mấy Loại? Chanh Dây Tím Hay Chanh Dây Vàng Cho Năng Suất Và Hiệu Quả Kinh Tế Cao Hơn?"
+    },
+    {
+      "kind": "post",
+      "slug": "quy-trinh-trong-chanh-day-tu-0-den-60-ngay",
+      "url": "https://chanhdayngocthuytien.vn/quy-trinh-trong-chanh-day-tu-0-den-60-ngay/",
+      "title": "Quy Trình Trồng Chanh Dây Từ 0 Đến 60 Ngày Cho Người Mới Bắt Đầu"
+    },
+    {
+      "kind": "post",
+      "slug": "giong-chanh-day-ntt-one",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-one/",
+      "title": "Giống Chanh Dây NTT One – Giải Pháp Nâng Cao Hiệu Quả Canh Tác Cho Nhà Vườn"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-loang-dau-ba-trau-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/benh-loang-dau-ba-trau-tren-chanh-day/",
+      "title": "Bệnh Loang Dầu Bã Trầu Trên Chanh Dây: Dấu Hiệu, Nguyên Nhân Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-lo-co-re-tren-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/benh-lo-co-re-tren-chanh-day/",
+      "title": "Bệnh Lở Cổ Rễ Trên Chanh Dây: Nguyên Nhân, Dấu Hiệu Và Cách Xử Lý Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua",
+      "url": "https://chanhdayngocthuytien.vn/benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua/",
+      "title": "Bệnh Đốm Nâu Trên Chanh Dây: Nguyên Nhân, Dấu Hiệu Và Cách Phòng Trị Hiệu Quả"
+    },
+    {
+      "kind": "post",
+      "slug": "ban-giong-chanh-day-tai-chu-se",
+      "url": "https://chanhdayngocthuytien.vn/ban-giong-chanh-day-tai-chu-se/",
+      "title": "Bán Giống Chanh Dây Tại Chư Sê – Cây Giống Khỏe, Giao Tận Vườn, Hỗ Trợ Kỹ Thuật"
+    },
+    {
+      "kind": "post",
+      "slug": "giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen/",
+      "title": "Giống Chanh Dây Chất Lượng Cao – Cây Giống Khỏe, Năng Suất Cao Tại Tây Nguyên"
+    },
+    {
+      "kind": "page",
+      "slug": "giai-quyet-phan-anh-yeu-cau-khieu-nai",
+      "url": "https://chanhdayngocthuytien.vn/giai-quyet-phan-anh-yeu-cau-khieu-nai/",
+      "title": "PHƯƠNG THỨC TIẾP NHẬN VÀ GIẢI QUYẾT PHẢN ÁNH, YÊU CẦU, KHIẾU NẠI"
+    },
+    {
+      "kind": "page",
+      "slug": "ntt-one-2",
+      "url": "https://chanhdayngocthuytien.vn/ntt-one-2/",
+      "title": "ƯU ĐÃI NTT ONE"
+    },
+    {
+      "kind": "page",
+      "slug": "uu-dai-ntt-one",
+      "url": "https://chanhdayngocthuytien.vn/uu-dai-ntt-one/",
+      "title": "ƯU ĐÃI NTT ONE"
+    },
+    {
+      "kind": "page",
+      "slug": "landing-page-4-loai-giong",
+      "url": "https://chanhdayngocthuytien.vn/landing-page-4-loai-giong/",
+      "title": "4 LOẠI GIỐNG"
+    },
+    {
+      "kind": "page",
+      "slug": "trang-chu-ntt-v4",
+      "url": "https://chanhdayngocthuytien.vn/trang-chu-ntt-v4/",
+      "title": "Trang chủ 2"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-ngoc-thuy-tien",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-ngoc-thuy-tien/",
+      "title": "Giống Chanh Dây Ngọc Thuỷ Tiên"
+    },
+    {
+      "kind": "page",
+      "slug": "video-ky-thuat",
+      "url": "https://chanhdayngocthuytien.vn/video-ky-thuat/",
+      "title": "Video Kỹ Thuật"
+    },
+    {
+      "kind": "page",
+      "slug": "chinh-sach-bao-hanh-va-doi-tra-cay-giong",
+      "url": "https://chanhdayngocthuytien.vn/chinh-sach-bao-hanh-va-doi-tra-cay-giong/",
+      "title": "CHÍNH SÁCH BẢO HÀNH VÀ ĐỔI TRẢ CÂY GIỐNG"
+    },
+    {
+      "kind": "page",
+      "slug": "chinh-sach-gia",
+      "url": "https://chanhdayngocthuytien.vn/chinh-sach-gia/",
+      "title": "Chính sách giá"
+    },
+    {
+      "kind": "page",
+      "slug": "chinh-sach-thanh-toan",
+      "url": "https://chanhdayngocthuytien.vn/chinh-sach-thanh-toan/",
+      "title": "CHÍNH SÁCH THANH TOÁN"
+    },
+    {
+      "kind": "page",
+      "slug": "chinh-sach-bao-mat-thong-tin",
+      "url": "https://chanhdayngocthuytien.vn/chinh-sach-bao-mat-thong-tin/",
+      "title": "CHÍNH SÁCH BẢO MẬT THÔNG TIN"
+    },
+    {
+      "kind": "page",
+      "slug": "thoa-thuan-nguoi-dung",
+      "url": "https://chanhdayngocthuytien.vn/thoa-thuan-nguoi-dung/",
+      "title": "Thỏa thuận người dùng"
+    },
+    {
+      "kind": "page",
+      "slug": "giao-hang-van-chuyen",
+      "url": "https://chanhdayngocthuytien.vn/giao-hang-van-chuyen/",
+      "title": "Giao hàng & vận chuyển"
+    },
+    {
+      "kind": "page",
+      "slug": "chinh-sach-doi-tra-hang",
+      "url": "https://chanhdayngocthuytien.vn/chinh-sach-doi-tra-hang/",
+      "title": "Chính sách đổi trả hàng"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-lam-dong",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-lam-dong/",
+      "title": "Giống Chanh Dây Lâm Đồng"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-dak-nong",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-dak-nong/",
+      "title": "Giống Chanh Dây Đăk Nông"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-dak-lak",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-dak-lak/",
+      "title": "Giống Chanh Dây Đăk Lăk"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-kon-tum",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-kon-tum/",
+      "title": "Giống Chanh Dây Kon Tum"
+    },
+    {
+      "kind": "page",
+      "slug": "giong-chanh-day-gia-lai",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-gia-lai/",
+      "title": "Giống Chanh Dây Gia Lai"
+    },
+    {
+      "kind": "page",
+      "slug": "video-kinh-nghiem-trong-chanh-day",
+      "url": "https://chanhdayngocthuytien.vn/video-kinh-nghiem-trong-chanh-day/",
+      "title": "Video Kinh Nghiệm Trồng Chanh Dây"
+    },
+    {
+      "kind": "page",
+      "slug": "lien-he",
+      "url": "https://chanhdayngocthuytien.vn/lien-he/",
+      "title": "Liên hệ"
+    },
+    {
+      "kind": "page",
+      "slug": "gioi-thieu",
+      "url": "https://chanhdayngocthuytien.vn/gioi-thieu/",
+      "title": "Giới thiệu"
+    },
+    {
+      "kind": "page",
+      "slug": "tai-khoan",
+      "url": "https://chanhdayngocthuytien.vn/tai-khoan/",
+      "title": "Tài khoản"
+    },
+    {
+      "kind": "page",
+      "slug": "thanh-toan",
+      "url": "https://chanhdayngocthuytien.vn/thanh-toan/",
+      "title": "Thanh toán"
+    },
+    {
+      "kind": "page",
+      "slug": "gio-hang",
+      "url": "https://chanhdayngocthuytien.vn/gio-hang/",
+      "title": "Giỏ hàng"
+    },
+    {
+      "kind": "page",
+      "slug": "cua-hang",
+      "url": "https://chanhdayngocthuytien.vn/cua-hang/",
+      "title": "Cửa hàng"
+    },
+    {
+      "kind": "page",
+      "slug": "trang-chu",
+      "url": "https://chanhdayngocthuytien.vn/",
+      "title": "Trang chủ"
+    },
+    {
+      "kind": "product",
+      "slug": "giong-chanh-day-ntt-one",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-one/",
+      "title": "Giống Chanh Dây NTT ONE"
+    },
+    {
+      "kind": "product",
+      "slug": "giong-chanh-day-ntt-gold",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-ntt-gold/",
+      "title": "Giống Chanh Dây NTT GOLD"
+    },
+    {
+      "kind": "product",
+      "slug": "giong-chanh-day-dai-nong-1",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-dai-nong-1/",
+      "title": "Giống Chanh Dây Đài Nông 1"
+    },
+    {
+      "kind": "product",
+      "slug": "giong-chanh-day-summit",
+      "url": "https://chanhdayngocthuytien.vn/giong-chanh-day-summit/",
+      "title": "Giống Chanh Dây SUMMIT"
+    }
+  ]
+}
