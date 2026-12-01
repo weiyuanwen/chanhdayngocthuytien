@@ -31,8 +31,8 @@
     @endphp
 
     <x-filament::section heading="Google Analytics 4" description="28 ngày đến hết hôm qua">
-        <div class="wr-actions">
-            <x-filament::button wire:click="loadAnalytics" wire:loading.attr="disabled" wire:target="loadAnalytics">Tải thống kê</x-filament::button>
+        <div class="wr-actions" wire:init="loadAnalytics">
+            <x-filament::button wire:click="loadAnalytics" wire:loading.attr="disabled" wire:target="loadAnalytics">Làm mới thống kê</x-filament::button>
             <span class="wr-subtle" role="status" wire:loading wire:target="loadAnalytics">Đang tải số liệu GA4…</span>
         </div>
 
@@ -47,7 +47,7 @@
                 @endforeach
             </dl>
         @else
-            <p class="wr-subtle" style="margin-top: 1rem">Bấm Tải thống kê để xem số liệu GA4.</p>
+            <p class="wr-subtle" style="margin-top: 1rem" wire:loading.remove wire:target="loadAnalytics">Chưa có số liệu GA4 để hiển thị.</p>
         @endif
     </x-filament::section>
 
