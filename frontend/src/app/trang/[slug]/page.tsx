@@ -1,3 +1,4 @@
+import { PageLoader } from "@/components/page-loader";
 import { Suspense } from "react";
 import { externalEditorialSource } from "@/data/blog-api";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function StaticContentPage(props: Props) {
-  return <Suspense fallback={<main className="article-page" role="status">Đang tải nội dung…</main>}>
+  return <Suspense fallback={<PageLoader />}>
     <PageContent {...props} />
   </Suspense>;
 }

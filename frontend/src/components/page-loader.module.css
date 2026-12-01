@@ -1,0 +1,58 @@
+.screen {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 100svh;
+  padding-block-start: clamp(6rem, 24svh, 16rem);
+  background: #f8f7f1;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f8f7f1;
+}
+
+.mark::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #d6dfd1;
+  border-top-color: #24583e;
+  border-right-color: #24583e;
+  border-radius: inherit;
+  content: "";
+  animation: spin 900ms linear infinite;
+}
+
+.mark img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark::before {
+    animation: none;
+  }
+}
