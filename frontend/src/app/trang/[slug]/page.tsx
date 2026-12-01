@@ -10,6 +10,7 @@ import { PremiumHeader } from "@/components/premium-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactFloat } from "@/components/contact-float";
 import { contentOrigin } from "@/lib/public-site-settings";
+import { showsPolicySummary } from "@/lib/policy-page";
 import styles from "./about-page.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -108,7 +109,7 @@ async function PageContent({ params }: Props) {
         <Breadcrumb current={page.title} />
         <header className="article-detail-heading">
           <h1>{page.title}</h1>
-          {page.summary && <p>{page.summary}</p>}
+          {showsPolicySummary(page.slug) && page.summary && <p>{page.summary}</p>}
         </header>
         <div className="article-detail-body static-page-body"
           dangerouslySetInnerHTML={{ __html: page.body }} />
