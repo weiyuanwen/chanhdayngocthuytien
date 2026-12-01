@@ -24,7 +24,9 @@ class WebsiteSettings extends Page
 
     protected static ?string $navigationLabel = 'Cài đặt';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|\UnitEnum|null $navigationGroup = 'Cài đặt chung';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $title = 'Cài đặt trang web';
 
@@ -53,19 +55,19 @@ class WebsiteSettings extends Page
                     TextInput::make('google_tag_id')->label('Mã thẻ Google')->regex('/^(G|GT|AW)-[A-Z0-9]+$/D')->maxLength(30)
                         ->helperText('Khi có ID Tag Manager, website dùng container đó.'),
                     TextInput::make('google_verification')->label('Mã xác minh Google Search Console')->regex('/^[A-Za-z0-9_-]+$/D')->maxLength(255),
-                    TextInput::make('ga4_property')->label('Mã thuộc tính GA4')->autocomplete('off')
+                    TextInput::make('ga4_property')->label('Mã tài sản Google Analytics (GA4)')->autocomplete('off')
                         ->extraInputAttributes(['data-1p-ignore' => 'true', 'data-lpignore' => 'true'])
                         ->regex('/^\d+$/D')->maxLength(30),
-                    Textarea::make('ga4_json')->label('Thông tin tài khoản dịch vụ GA4 (JSON)')->maxLength(20000)
+                    Textarea::make('ga4_json')->label('Nội dung tệp kết nối Google Analytics (JSON)')->maxLength(20000)
                         ->helperText('Để trống để giữ thông tin hiện tại.'),
-                    TextInput::make('pagespeed_key')->label('Khóa API PageSpeed')->password()->autocomplete('new-password')
+                    TextInput::make('pagespeed_key')->label('Khóa đo tốc độ trang (PageSpeed)')->password()->autocomplete('new-password')
                         ->extraInputAttributes(['data-1p-ignore' => 'true', 'data-lpignore' => 'true'])->maxLength(255)
                         ->helperText(fn (): string => $this->pageSpeedKeyStatus()),
-                    TextInput::make('pagespeed_url')->label('Địa chỉ trang cần đo bằng PageSpeed')->url()->maxLength(2048),
+                    TextInput::make('pagespeed_url')->label('Địa chỉ trang cần đo tốc độ')->url()->maxLength(2048),
                     Toggle::make('clear_google_credentials')->label('Xóa JSON GA4 và khóa PageSpeed đã lưu'),
                 ]),
                 Tab::make('Facebook')->schema([
-                    TextInput::make('facebook_pixel_id')->label('Mã Meta Pixel')->regex('/^\d+$/D')->maxLength(30),
+                    TextInput::make('facebook_pixel_id')->label('Mã theo dõi Facebook (Meta Pixel)')->regex('/^\d+$/D')->maxLength(30),
                     TextInput::make('facebook_verification')->label('Mã xác minh tên miền Facebook')->regex('/^[A-Za-z0-9_-]+$/D')->maxLength(255),
                 ]),
             ]),

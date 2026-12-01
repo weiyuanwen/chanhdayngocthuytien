@@ -30,10 +30,10 @@
         $dateLabel = fn ($date) => \Illuminate\Support\Carbon::parse($date)->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i');
     @endphp
 
-    <x-filament::section heading="Google Analytics 4" description="28 ngày đến hết hôm qua">
+    <x-filament::section heading="Lượt truy cập trang web" description="28 ngày đến hết hôm qua">
         <div class="wr-actions" wire:init="loadAnalytics">
             <x-filament::button wire:click="loadAnalytics" wire:loading.attr="disabled" wire:target="loadAnalytics">Làm mới thống kê</x-filament::button>
-            <span class="wr-subtle" role="status" wire:loading wire:target="loadAnalytics">Đang tải số liệu GA4…</span>
+            <span class="wr-subtle" role="status" wire:loading wire:target="loadAnalytics">Đang tải số liệu truy cập…</span>
         </div>
 
         @if ($analytics)
@@ -47,11 +47,11 @@
                 @endforeach
             </dl>
         @else
-            <p class="wr-subtle" style="margin-top: 1rem" wire:loading.remove wire:target="loadAnalytics">Chưa có số liệu GA4 để hiển thị.</p>
+            <p class="wr-subtle" style="margin-top: 1rem" wire:loading.remove wire:target="loadAnalytics">Chưa có số liệu truy cập để hiển thị.</p>
         @endif
     </x-filament::section>
 
-    <x-filament::section heading="PageSpeed Insights" description="Điểm hiệu năng theo thiết bị">
+    <x-filament::section heading="Tốc độ tải trang" description="Điểm hiệu năng theo thiết bị">
         <div class="wr-actions">
             <x-filament::button wire:click="measure('mobile')" wire:loading.attr="disabled" wire:target="measure">Đo trên điện thoại</x-filament::button>
             <x-filament::button color="gray" wire:click="measure('desktop')" wire:loading.attr="disabled" wire:target="measure">Đo trên máy tính</x-filament::button>
@@ -81,7 +81,7 @@
                     <strong>Lịch sử điểm hiệu năng</strong>
                     <p class="wr-subtle">{{ $chartUrl }} · {{ $chartRows->count() }} lần đo</p>
                 </figcaption>
-                <svg viewBox="0 0 680 205" role="img" aria-label="Điểm PageSpeed theo thời gian, từ 0 đến 100. Xem bảng lịch sử để đọc từng phép đo.">
+                <svg viewBox="0 0 680 205" role="img" aria-label="Điểm tốc độ tải trang theo thời gian, từ 0 đến 100. Xem bảng lịch sử để đọc từng phép đo.">
                     @foreach ([100, 75, 50, 25, 0] as $tick)
                         @php
                             $y = 24 + (100 - $tick) * 1.5;

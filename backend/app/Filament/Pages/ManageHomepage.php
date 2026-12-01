@@ -34,7 +34,9 @@ class ManageHomepage extends Page
 
     protected static ?string $navigationLabel = 'Nội dung website';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|\UnitEnum|null $navigationGroup = 'Cài đặt chung';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $title = 'Nội dung trang chủ';
 
@@ -54,7 +56,7 @@ class ManageHomepage extends Page
     {
         return $schema->statePath('data')->components([
             Tabs::make('Nội dung')->persistTabInQueryString()->tabs([
-                Tab::make('Banner')->columns(2)->schema([
+                Tab::make('Ảnh đầu trang')->columns(2)->schema([
                     TextInput::make('hero_title')->label('Tiêu đề dòng 1')->required()->maxLength(70),
                     TextInput::make('hero_subtitle')->label('Tiêu đề dòng 2')->required()->maxLength(70),
                     Textarea::make('hero_description')->label('Mô tả')->required()->maxLength(350)->columnSpanFull(),
@@ -80,9 +82,9 @@ class ManageHomepage extends Page
                                 ->collapsed()->itemLabel(fn (array $state) => $state['title'] ?? null)
                                 ->addActionLabel('Thêm video')->columns(2)->schema([
                                     TextInput::make('title')->label('Tiêu đề')->required()->maxLength(220),
-                                    TextInput::make('id')->label('Link YouTube')
+                                    TextInput::make('id')->label('Đường dẫn YouTube')
                                         ->placeholder('https://www.youtube.com/watch?v=iKYG2vasDdE')
-                                        ->helperText('Dán link để tự điền tiêu đề và giữ mã video.')
+                                        ->helperText('Dán đường dẫn YouTube để tự điền tiêu đề video.')
                                         ->live(debounce: 500)
                                         ->afterStateUpdated(function (TextInput $component, ?string $state, ?string $old, Get $get, Set $set): void {
                                             $id = self::youtubeId($state);
@@ -155,7 +157,7 @@ class ManageHomepage extends Page
                     TextInput::make('contact_phone')->label('Số điện thoại tư vấn')->tel()->regex('/^\+?\d{9,15}$/D')->required(),
                     TextInput::make('technical_phone')->label('Số điện thoại kỹ thuật')->tel()->regex('/^\+?\d{9,15}$/D')->required(),
                     TextInput::make('contact_address')->label('Địa chỉ')->required()->maxLength(255),
-                    TextInput::make('contact_email')->label('Email')->email()->required()->maxLength(255),
+                    TextInput::make('contact_email')->label('Thư điện tử')->email()->required()->maxLength(255),
                     self::websiteUrl('zalo_url', 'Đường dẫn Zalo'),
                     self::websiteUrl('messenger_url', 'Đường dẫn Messenger'),
                     self::websiteUrl('tiktok_url', 'Đường dẫn TikTok'),

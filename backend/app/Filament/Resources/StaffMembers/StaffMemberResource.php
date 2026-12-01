@@ -39,7 +39,7 @@ class StaffMemberResource extends Resource
         return $schema->components([
             TextInput::make('name')->label('Tên nhân viên')->required()->maxLength(255)->unique(ignoreRecord: true),
             TextInput::make('phone')->label('Số điện thoại liên hệ')->tel()->maxLength(30),
-            TextInput::make('email')->label('Email')->email()->maxLength(255),
+            TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Toggle::make('is_active')->label('Cho phép chọn khi lên đơn')->default(true),
         ]);
     }

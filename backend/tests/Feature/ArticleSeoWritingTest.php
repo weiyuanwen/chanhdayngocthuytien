@@ -22,7 +22,7 @@ class ArticleSeoWritingTest extends TestCase
         ]));
 
         Livewire::test(CreateArticle::class)
-            ->assertSee('Kiểm tra SEO')
+            ->assertSee('Kiểm tra hiển thị trên Google')
             ->set('data.title', 'Hướng dẫn cho nhà vườn')
             ->set('data.seo_title', 'Cách chăm sóc chanh dây')
             ->set('data.seo_description', 'Chăm sóc chanh dây sau khi trồng.')
@@ -48,7 +48,7 @@ class ArticleSeoWritingTest extends TestCase
 
         Livewire::test(CreateArticle::class)
             ->assertSee('Viết bài')
-            ->assertSee('Kiểm tra SEO')
+            ->assertSee('Kiểm tra hiển thị trên Google')
             ->assertSee('Đăng bài')
             ->assertSee('Lưu bài')
             ->set('data.title', 'Cách chăm sóc chanh dây')

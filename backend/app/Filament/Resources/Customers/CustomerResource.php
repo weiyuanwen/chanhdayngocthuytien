@@ -46,7 +46,7 @@ class CustomerResource extends Resource
                 ->mutateStateForValidationUsing(fn ($state) => Customer::normalizePhone($state))
                 ->regex('/^\d{9,15}$/')->unique(ignoreRecord: true)
                 ->dehydrateStateUsing(fn ($state) => Customer::normalizePhone($state)),
-            TextInput::make('email')->label('Email')->email()->maxLength(255),
+            TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Textarea::make('address')->label('Địa chỉ'),
             Select::make('customer_type')->label('Nhóm khách hàng')->options(Order::CUSTOMER_TYPES),
             Select::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS),
@@ -67,7 +67,7 @@ class CustomerResource extends Resource
         return $table->columns([
             TextColumn::make('name')->label('Họ tên')->searchable(),
             TextColumn::make('phone')->label('Điện thoại')->searchable(),
-            TextColumn::make('email')->label('Email')->searchable(),
+            TextColumn::make('email')->label('Thư điện tử')->searchable(),
             TextColumn::make('customer_type')->label('Nhóm khách')
                 ->formatStateUsing(fn (string $state) => Order::CUSTOMER_TYPES[$state] ?? 'Chưa phân loại'),
             TextColumn::make('acquisition_channel')->label('Nguồn')

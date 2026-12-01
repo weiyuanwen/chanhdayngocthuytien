@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Validation\Rule;
 
 class OrderForm
 {
@@ -34,7 +35,7 @@ class OrderForm
                         ->columns(['md' => 6])
                         ->schema([
                             TextInput::make('customer_name')->columnSpan(['md' => 2])->label('Tên khách hàng')->required()->maxLength(255),
-                            TextInput::make('email')->columnSpan(['md' => 2])->label('Email')->email()->maxLength(255),
+                            TextInput::make('email')->columnSpan(['md' => 2])->label('Thư điện tử')->email()->maxLength(255),
                             TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->required()->maxLength(30)
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Đơn có cùng số điện thoại sẽ được gom vào hồ sơ khách hàng.'),
                             Select::make('customer_type')->columnSpan(['md' => 3])->label('Loại khách')->options(Order::CUSTOMER_TYPES)
@@ -42,18 +43,7 @@ class OrderForm
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
                             Select::make('channel')->columnSpan(['md' => 3])->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
                                 ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
-                            Select::make('province_code')->columnSpan(['md' => 2])->label('Tỉnh/thành')->options(fn (): array => OrderAddresses::options('province'))
-                                ->searchable()->live()->afterStateUpdated(function (Set $set): void {
-                                    $set('district_code', null);
-                                    $set('ward_code', null);
-                                }),
-                            Select::make('district_code')->columnSpan(['md' => 2])->label('Quận/huyện')
-                                ->options(fn (Get $get): array => OrderAddresses::options('district', $get('province_code')))
-                                ->searchable()->live()->disabled(fn (Get $get): bool => blank($get('province_code')))
-                                ->afterStateUpdated(fn (Set $set) => $set('ward_code', null)),
-                            Select::make('ward_code')->columnSpan(['md' => 2])->label('Xã/phường')
-                                ->options(fn (Get $get): array => OrderAddresses::options('ward', null, $get('district_code')))
-                                ->searchable()->live()->disabled(fn (Get $get): bool => blank($get('district_code'))),
+                            ...array_map(fn (Select $field): Select => $field->columnSpan(['md' => 2]), self::addressFields()),
                             Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->live(onBlur: true)->columnSpanFull(),
                             TextEntry::make('full_shipping_address')->label('Địa chỉ giao hàng đầy đủ')
                                 ->state(function (Get $get): string {
@@ -137,5 +127,29 @@ class OrderForm
         $items = $get('../../items') ?? [];
         $total = collect($items)->sum(fn (array $item): float => (float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0));
         $set('../../subtotal', (int) round($total));
+    }
+
+    public static function addressFields(): array
+    {
+        return [
+            Select::make('province_code')->label('Tỉnh/thành')->placeholder('Chọn tỉnh/thành')->options(fn () => OrderAddresses::options('province'))
+                ->searchable()->live()->afterStateUpdated(function (Set $set): void {
+                    $set('district_code', null);
+                    $set('ward_code', null);
+                })
+                ->rule(Rule::exists('address_units', 'code')->where('level', 'province')),
+            Select::make('district_code')->label('Quận/huyện')->placeholder(fn (Get $get) => filled($get('province_code')) ? 'Chọn quận/huyện' : 'Chọn tỉnh/thành trước')->searchable()->live()
+                ->afterStateUpdated(fn (Set $set) => $set('ward_code', null))
+                ->disabled(fn (Get $get) => blank($get('province_code')))->dehydrated()
+                ->options(fn (Get $get) => OrderAddresses::options('district', $get('province_code')))
+                ->rule(fn (Get $get) => Rule::exists('address_units', 'code')
+                    ->where('level', 'district')->where('province_code', $get('province_code'))),
+            Select::make('ward_code')->label('Xã/phường')->placeholder(fn (Get $get) => filled($get('district_code')) ? 'Chọn xã/phường' : 'Chọn quận/huyện trước')->searchable()->live()
+                ->disabled(fn (Get $get) => blank($get('district_code')))->dehydrated()
+                ->options(fn (Get $get) => OrderAddresses::options('ward', $get('province_code'), $get('district_code')))
+                ->rule(fn (Get $get) => Rule::exists('address_units', 'code')
+                    ->where('level', 'ward')->where('province_code', $get('province_code'))
+                    ->where('district_code', $get('district_code'))),
+        ];
     }
 }

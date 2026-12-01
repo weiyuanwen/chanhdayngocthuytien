@@ -11,6 +11,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\DateTimePicker;
+use App\Support\AdminImageUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\RichEditor;
@@ -80,8 +81,12 @@ class ArticleForm
                                 ->disableToolbarButtons(['attachFiles'])->live(debounce: 800)->required(),
                         ]),
                         Block::make('image')->label('Ảnh')->schema([
-                            FileUpload::make('path')->label('Tải ảnh')->disk('public')->directory('articles/images')
-                                ->visibility('public')->preventFilePathTampering()->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])->maxSize(5120)->required(),
+                            AdminImageUpload::configure(
+                                FileUpload::make('path')->label('Tải ảnh')->disk('public')->directory('articles/images')
+                                    ->visibility('public')->preventFilePathTampering(),
+                                1600,
+                                1600,
+                            )->required()->helperText('Có thể cắt ảnh trước khi lưu. Ảnh sẽ được thu nhỏ và nén tự động.'),
                             TextInput::make('alt')->label('Mô tả ảnh')->required(),
                         ]),
                         Block::make('video')->label('Tải video')->schema([
@@ -158,8 +163,8 @@ class ArticleForm
 
     private static function reviewTab(): Tab
     {
-        return Tab::make('Kiểm tra SEO')->schema([
-            Section::make('Kiểm tra SEO')
+        return Tab::make('Kiểm tra hiển thị trên Google')->schema([
+            Section::make('Kiểm tra hiển thị trên Google')
                 ->description('Rà soát để người đọc dễ tìm thấy bài trên Google.')
                 ->schema([
                     TextInput::make('focus_keyphrase')
@@ -201,9 +206,14 @@ class ArticleForm
                 ->schema([
                     TextInput::make('social_title')->label('Tiêu đề chia sẻ')->maxLength(120)->live(onBlur: true),
                     Textarea::make('social_description')->label('Mô tả chia sẻ')->maxLength(320)->live(onBlur: true),
-                    FileUpload::make('social_image_path')->label('Ảnh chia sẻ')->disk('public')
-                        ->directory('articles/social')->visibility('public')->preventFilePathTampering()
-                        ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120),
+                    AdminImageUpload::configure(
+                        FileUpload::make('social_image_path')->label('Ảnh chia sẻ')->disk('public')
+                            ->directory('articles/social')->visibility('public')->preventFilePathTampering(),
+                        1200,
+                        630,
+                        '40:21',
+                        jpeg: true,
+                    )->helperText('Ảnh ngang 1.200 × 630. Bấm nút sửa ảnh để chọn phần hiển thị khi chia sẻ.'),
                     TextInput::make('social_image_alt')->label('Mô tả ảnh chia sẻ')->maxLength(255),
                     View::make('filament.articles.metadata-preview')
                         ->columnSpanFull()

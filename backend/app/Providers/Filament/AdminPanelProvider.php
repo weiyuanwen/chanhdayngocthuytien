@@ -11,7 +11,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,12 +26,15 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->sidebarWidth('15rem')
+            ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->login()
             ->brandName('Ngọc Thủy Tiên')
             ->brandLogo(asset('images/logo-ngoc-thuy-tien.png'))
             ->brandLogoHeight('8rem')
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))
+            ->renderHook(PanelsRenderHook::PAGE_START, fn () => view('filament.admin-quick-actions'), scopes: Dashboard::class)
             ->colors([
                 // Match the brand mark's deep red while keeping a full accessible shade palette.
                 'primary' => Color::hex('#9F111D'),
@@ -43,9 +45,6 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

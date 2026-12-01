@@ -21,6 +21,8 @@ class PublicationResource extends Resource
 {
     protected static ?string $model = StorefrontPublicationJob::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $navigationLabel = 'Phát hành website';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
@@ -58,7 +60,7 @@ class PublicationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            FileUpload::make('snapshot')->label('Snapshot website hiện tại')
+            FileUpload::make('snapshot')->label('Bản sao trang web hiện tại')
                 ->disk('local')->directory('storefront-releases/uploads')
                 ->acceptedFileTypes(['application/json', 'text/plain'])
                 ->maxSize(12288)->required()

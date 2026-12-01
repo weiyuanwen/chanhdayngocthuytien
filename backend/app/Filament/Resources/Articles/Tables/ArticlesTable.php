@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use App\Models\Article;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -17,20 +20,28 @@ class ArticlesTable
             ->columns([
                 TextColumn::make('title')
                     ->label('Bài viết')
+                    ->limit(65)->wrap()
+                    ->tooltip(fn (Article $record): string => $record->title)
                     ->searchable(),
                 TextColumn::make('slug')
                     ->label('Đường dẫn')
+                    ->limit(38)->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
                 TextColumn::make('category')
                     ->label('Chuyên mục')
                     ->searchable(),
-                TextColumn::make('excerpt')
-                    ->label('Tóm tắt')
-                    ->searchable(),
-                TextColumn::make('image_url')->label('Ảnh'),
-                TextColumn::make('source_url')
-                    ->label('Nguồn')
-                    ->searchable(),
+                ImageColumn::make('preview_image')->label('Ảnh')
+                    ->state(fn (Article $record): ?string => self::previewUrl($record))
+                    ->square()->size(48)
+                    ->action(Action::make('previewArticleImage')
+                        ->label('Xem ảnh lớn')
+                        ->modalHeading('Xem trước ảnh bài viết')
+                        ->modalContent(fn (Article $record) => view('filament.articles.image-preview', [
+                            'url' => self::previewUrl($record),
+                            'alt' => $record->title,
+                        ]))
+                        ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Đóng')),
                 IconColumn::make('is_published')
                     ->label('Đã xuất bản')
                     ->boolean(),
@@ -57,5 +68,23 @@ class ArticlesTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    private static function previewUrl(Article $record): ?string
+    {
+        $url = trim((string) $record->image_url);
+        if (preg_match('~^https?://~i', $url) && filter_var($url, FILTER_VALIDATE_URL)) {
+            return $url;
+        }
+
+        if (str_starts_with($url, '/storage/')) {
+            return asset(ltrim($url, '/'));
+        }
+
+        if (str_starts_with($url, '/images/')) {
+            return 'https://chanhdayngocthuytien.com'.$url;
+        }
+
+        return $record->social_image_path ? asset('storage/'.$record->social_image_path) : null;
     }
 }
