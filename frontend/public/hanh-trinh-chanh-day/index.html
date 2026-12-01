@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Khám phá hành trình cây giống chanh dây từ bầu rễ đến trái chín qua ảnh nhà vườn Ngọc Thủy Tiên.">
+  <title>Từ cây giống đến trái chín | Ngọc Thủy Tiên</title>
+  <link rel="stylesheet" href="./journey.css?v=4">
+  <script src="./journey.js?v=5" defer></script>
+</head>
+<body>
+  <main class="frame">
+    <header class="header">
+      <div class="brand"><img src="../images/logo-ngoc-thuy-tien.png" alt="" width="44" height="44"><span>Ngọc Thủy Tiên</span></div>
+      <a class="contact" href="tel:0987358181">Tư vấn cây giống</a>
+    </header>
+    <div class="story" aria-live="polite">
+      <p class="eyebrow">HÀNH TRÌNH CHANH DÂY</p>
+      <h1 id="title">Cây giống<br><em>chanh dây</em></h1>
+      <p id="description">Hành trình bắt đầu từ một cây giống nhỏ trong bầu ươm.</p>
+      <small class="photo-credit" hidden>
+        Ảnh minh họa đã tách nền · <a id="photo-source"></a> ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+      </small>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="shadow"></div>
+      <div class="view">
+        <img class="subject seed" src="./seed.png" alt="" draggable="false" fetchpriority="high">
+        <img class="subject root" src="./root.png?v=5" alt="" draggable="false">
+        <img class="subject green" src="./green.png?v=4" alt="" draggable="false">
+        <img class="subject ripe" src="./ripe.png?v=4" alt="" draggable="false">
+      </div>
+    </div>
+    <aside class="detail">
+      <img src="./nursery.jpg" id="detail-image" alt="Khay cây giống tại vườn ươm">
+      <p id="detail-caption">Cây giống tại vườn ươm</p>
+    </aside>
+    <footer class="controls">
+      <nav aria-label="Các giai đoạn phát triển">
+        <button type="button" data-stage="0" aria-current="step">Cây giống</button>
+        <button type="button" data-stage="1">Bầu rễ</button>
+        <button type="button" data-stage="2">Trái xanh</button>
+        <button type="button" data-stage="3">Trái chín</button>
+      </nav>
+      <p class="hint"><span aria-hidden="true">↓</span> <span id="hint">Cuộn để khám phá</span></p>
+    </footer>
+  </main>
+</body>
+</html>

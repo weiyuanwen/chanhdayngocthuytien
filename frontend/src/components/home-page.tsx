@@ -164,7 +164,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
     }
     busyRef.current=true;
     setBusy(true); setError("");
-    const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), email: form.get("email"), address: [form.get("address"), form.get("address_area")].map(value => String(value ?? "").trim()).filter(Boolean).join(", "), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), product_slug: selected.slug }] };
+    const payload = { customer_name: form.get("customer_name"), phone: form.get("phone"), email: form.get("email"), address: [form.get("address_area"), form.get("address")].map(value => String(value ?? "").trim()).filter(Boolean).join(", "), items: [{ product_name: selected.name, quantity: Number(form.get("quantity")), product_slug: selected.slug }] };
     try {
       attemptRef.current=await orderAttempt(attemptRef.current,payload);
       const orderNumber=await sendOrder(payload,attemptRef.current);
@@ -193,7 +193,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
         <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
         <p className="premium-order-note">CSKH xác nhận quy cách, số lượng và phí vận chuyển trước khi gửi COD. <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem chính sách đổi trả.</Link></p>
-        <section id="videos"><StableVideos videos={gardeningVideos}/></section>
+        <section id="videos"><StableVideos videos={gardeningVideos} nested/></section>
       </div>
     </section>
 

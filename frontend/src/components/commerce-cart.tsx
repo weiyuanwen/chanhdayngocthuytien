@@ -270,7 +270,7 @@ export function CartCheckout({ products, checkout = false }: { products: Product
       return;
     }
     const f = new FormData(e.currentTarget);
-    const address = [f.get("address"), f.get("address_area")]
+    const address = [f.get("address_area"), f.get("address")]
       .map((v) => String(v || "").trim())
       .filter(Boolean)
       .join(", ");

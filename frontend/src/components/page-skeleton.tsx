@@ -126,13 +126,14 @@ function SkeletonHome(){
 }
 
 export function PageSkeleton({variant="content",embedded=false,headerless=false}:{variant?:SkeletonVariant;embedded?:boolean;headerless?:boolean}) {
+  const ContentLandmark = embedded ? "div" : "main";
   const content:ReactNode=variant==="home"?<SkeletonHome/>:variant==="article"?<SkeletonArticle/>:variant==="listing"?<SkeletonListing/>:variant==="product"?<SkeletonProduct/>:(variant==="cart"||variant==="checkout")?<SkeletonCheckout checkout={variant==="checkout"}/>:<><SkeletonTitle/><div className="page-skeleton-reading" aria-hidden="true">{Array.from({length:6},(_,index)=>pulse("page-skeleton-line page-skeleton-paragraph"+(index===5?" is-narrow":""),{animationDelay:index*45+"ms"}))}</div></>;
   return <div className={"page-skeleton-root"+(embedded?" is-embedded":"")} data-page-skeleton={variant} aria-busy="true" aria-label="Đang tải nội dung">
     <span className="sr-only" role="status">Đang tải nội dung, vui lòng đợi…</span>
     {!embedded&&!headerless&&<SkeletonHeader/>}
-    <main className="page-skeleton-main" id={embedded?undefined:"skeleton-content"}>
+    <ContentLandmark className="page-skeleton-main" id={embedded?undefined:"skeleton-content"}>
       {variant!=="home"&&!embedded&&<SkeletonBreadcrumb/>}
       {content}
-    </main>
+    </ContentLandmark>
   </div>;
 }

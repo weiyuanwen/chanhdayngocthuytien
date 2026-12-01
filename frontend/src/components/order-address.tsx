@@ -84,7 +84,7 @@ export function OrderAddress({
   const suffix =
     manual || failed
       ? ""
-      : [ward, province]
+      : [province, ward]
           .map((p) => p?.label)
           .filter(Boolean)
           .join(", ");
