@@ -63,7 +63,9 @@
         @else
             <dl class="wr-metrics">
                 @foreach ($devices as $device => [$label, $color])
-                    @php($latest = $chartRows->last(fn ($row) => $row->device === $device))
+                    @php
+                        $latest = $chartRows->last(fn ($row) => $row->device === $device);
+                    @endphp
                     <div class="wr-metric" style="--wr-series: {{ $color }}">
                         <dt>{{ $label }}</dt>
                         <dd class="wr-value">{{ $latest ? $latest->score . '/100' : 'Chưa đo' }}</dd>
@@ -81,7 +83,9 @@
                 </figcaption>
                 <svg viewBox="0 0 680 205" role="img" aria-label="Điểm PageSpeed theo thời gian, từ 0 đến 100. Xem bảng lịch sử để đọc từng phép đo.">
                     @foreach ([100, 75, 50, 25, 0] as $tick)
-                        @php($y = 24 + (100 - $tick) * 1.5)
+                        @php
+                            $y = 24 + (100 - $tick) * 1.5;
+                        @endphp
                         <line x1="45" x2="658" y1="{{ $y }}" y2="{{ $y }}" stroke="currentColor" opacity=".15" />
                         <text x="36" y="{{ $y + 4 }}" text-anchor="end" fill="currentColor" font-size="13">{{ $tick }}</text>
                     @endforeach
