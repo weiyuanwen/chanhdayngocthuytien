@@ -8,6 +8,8 @@ use App\Support\AdminPermission;
 use App\Support\MediaLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MediaLibraryController extends Controller
 {
@@ -22,6 +24,23 @@ class MediaLibraryController extends Controller
         $items = MediaAsset::query()->latest('id')->paginate(24);
 
         return response()->json($items);
+    }
+
+    public function preview(Request $request, MediaAsset $media, string $size): BinaryFileResponse
+    {
+        $this->authorizeEditor($request);
+
+        $source = Storage::disk('public')->path($media->path);
+        abort_unless(is_file($source), 404);
+
+        $preview = MediaLibrary::previewPath($media, $source, $size === 'small' ? 256 : 640);
+        $response = new BinaryFileResponse($preview ?? $source, headers: [
+            'Content-Type' => $preview ? 'image/webp' : $media->mime_type,
+            'Cache-Control' => 'private, max-age=3600',
+        ], public: false);
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     public function upload(Request $request): JsonResponse
