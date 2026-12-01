@@ -10,7 +10,7 @@ class Article extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'content_blocks', 'image_url', 'source_url', 'is_published', 'published_at',
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'content_blocks', 'focus_keyphrase', 'image_url', 'source_url', 'is_published', 'published_at',
         'seo_title', 'seo_description', 'social_title', 'social_description',
         'social_image_path', 'social_image_alt', 'allow_indexing',
     ];

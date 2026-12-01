@@ -10,7 +10,7 @@ const current=path.join(root,"frontend/src/data/migrated-content.json");
 const privateDir=path.join(root,"backend/storage/app/private/storefront-releases");
 const media=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLytQAAAABJRU5ErkJggg==","base64");
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
-const digest=sha(media),relative="editorial/"+digest.slice(0,2)+"/"+digest+".png";
+const digest=sha(media),relative="editorial/"+digest.slice(0,2)+"/"+digest.slice(0,12)+".png";
 const url="/images/"+relative,source=path.join(root,"backend/storage/app/public",relative);
 const target=path.join(root,"frontend/public/images",relative);
 const candidate=path.join(privateDir,"qa-asset-release-candidate.json");
