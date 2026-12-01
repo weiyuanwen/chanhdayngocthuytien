@@ -2773,3 +2773,18 @@ body {
   line-height: 1.2;
   pointer-events: none;
 }
+
+.order-address .order-address-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.order-address-row > label {
+  min-width: 0;
+}
+
+.order-address-row select {
+  width: 100%;
+  min-width: 0;
+}
