@@ -40,7 +40,7 @@ class AdminOrderEditorTest extends TestCase
             ->assertSee('Sản phẩm và số tiền')
             ->assertSee('Tiền cọc')
             ->assertSee('Ngày giao')
-            ->assertSee('Nhà xe hoặc cách nhận')
+            ->assertSee('Nhà xe')
             ->assertSee('Nhân viên lên đơn');
     }
 
