@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use App\Models\Article;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class ArticlesTable
@@ -16,17 +19,29 @@ class ArticlesTable
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Bài viết')->wrap()->limit(80)->searchable(),
+                    ->label('Bài viết')
+                    ->limit(65)->wrap()
+                    ->tooltip(fn (Article $record): string => $record->title)
+                    ->searchable(),
                 TextColumn::make('slug')
-                    ->label('Đường dẫn')->limit(36)->searchable()->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Đường dẫn')
+                    ->limit(38)->toggleable(isToggledHiddenByDefault: true)
+                    ->searchable(),
                 TextColumn::make('category')
                     ->label('Chuyên mục')
                     ->searchable(),
-                TextColumn::make('excerpt')
-                    ->label('Tóm tắt')->limit(75)->searchable()->toggleable(isToggledHiddenByDefault: true),
-                ImageColumn::make('image_url')->label('Ảnh')->square()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('source_url')
-                    ->label('Nguồn')->limit(40)->searchable()->toggleable(isToggledHiddenByDefault: true),
+                ImageColumn::make('preview_image')->label('Ảnh')
+                    ->state(fn (Article $record): ?string => self::previewUrl($record))
+                    ->square()->size(48)
+                    ->action(Action::make('previewArticleImage')
+                        ->label('Xem ảnh lớn')
+                        ->modalHeading('Xem trước ảnh bài viết')
+                        ->modalContent(fn (Article $record) => view('filament.articles.image-preview', [
+                            'url' => self::previewUrl($record),
+                            'alt' => $record->title,
+                        ]))
+                        ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Đóng')),
                 IconColumn::make('is_published')
                     ->label('Đã xuất bản')
                     ->boolean(),
@@ -35,21 +50,41 @@ class ArticlesTable
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Ngày tạo')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Lần cập nhật cuối')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
-            ->filters([
-                TernaryFilter::make('is_published')->label('Đã xuất bản'),
-            ])
             ->recordActions([
                 EditAction::make(),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    private static function previewUrl(Article $record): ?string
+    {
+        $url = trim((string) $record->image_url);
+        if (preg_match('~^https?://~i', $url) && filter_var($url, FILTER_VALIDATE_URL)) {
+            return $url;
+        }
+
+        if (str_starts_with($url, '/storage/')) {
+            return asset(ltrim($url, '/'));
+        }
+
+        if (str_starts_with($url, '/images/')) {
+            return 'https://chanhdayngocthuytien.com'.$url;
+        }
+
+        return $record->social_image_path ? asset('storage/'.$record->social_image_path) : null;
     }
 }

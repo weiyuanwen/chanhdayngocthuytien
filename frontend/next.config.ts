@@ -14,14 +14,6 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [
-    {source: '/bai-viet', destination: '/kien-thuc', permanent: true},
-    {source: '/trang/ntt-one-2', destination: '/ntt-one-2', permanent: true},
-    {source: '/trang/uu-dai-ntt-one', destination: '/uu-dai-ntt-one', permanent: true},
-    ...content.records.filter(record => record.kind === 'product').map(({ slug }) => ({
-      source: '/san-pham/' + slug,
-      destination: '/' + slug,
-      permanent: true,
-    })),
     {source: '/danh-muc-san-pham/san-pham', destination: '/cua-hang', permanent: true},
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},

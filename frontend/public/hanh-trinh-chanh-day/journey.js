@@ -2,27 +2,27 @@ const chapters = [
   {
     title: ["Cây giống", "chanh dây"],
     description: "Hành trình bắt đầu từ một cây giống nhỏ trong bầu ươm.",
-    photo: "nursery",
+    photo: "/hanh-trinh-chanh-day/nursery.webp",
     caption: "Cây giống tại vườn ươm",
   },
   {
     title: ["Bên trong", "bầu rễ"],
     description: "Nhìn gần bầu đất để thấy những sợi rễ trắng đan quanh gốc cây.",
-    photo: "roots-detail",
+    photo: "/hanh-trinh-chanh-day/roots-detail.webp",
     photoVersion: "?v=5",
     caption: "Cận cảnh bộ rễ",
   },
   {
     title: ["Đậu trái", "trên giàn"],
     description: "Trên giàn, những trái xanh lớn dần giữa các lớp lá.",
-    photo: "vine",
+    photo: "/hanh-trinh-chanh-day/vine.webp",
     caption: "Trái xanh trên giàn",
     source: ["PeaceLoveHarmony", "https://commons.wikimedia.org/wiki/File:Passiflora_edulis_immature_fruit.jpg"],
   },
   {
     title: ["Đến mùa", "trái chín"],
     description: "Trái chín có lớp vỏ sẫm màu, bên trong là phần ruột vàng óng.",
-    photo: "harvest",
+    photo: "/hanh-trinh-chanh-day/harvest.webp",
     caption: "Chanh dây sau thu hoạch",
     source: ["Ivar Leidus", "https://commons.wikimedia.org/wiki/File:Passion_fruits_-_whole_and_halved.jpg"],
   },
@@ -79,7 +79,7 @@ function render() {
   accent.textContent = chapter.title[1];
   title.replaceChildren(chapter.title[0], document.createElement("br"), accent);
   description.textContent = chapter.description;
-  detailImage.src = `./${chapter.photo}.jpg${chapter.photoVersion ?? ""}`;
+  detailImage.src = `${chapter.photo}${chapter.photoVersion ?? ""}`;
   detailImage.alt = chapter.caption;
   caption.textContent = chapter.caption;
   credit.hidden = !chapter.source;

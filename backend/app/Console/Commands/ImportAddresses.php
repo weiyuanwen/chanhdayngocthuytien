@@ -3,102 +3,97 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
-use Throwable;
+use Symfony\Component\Process\Process;
 
 class ImportAddresses extends Command
 {
-    protected $signature = 'addresses:import {--provinces= : Tệp JSON trang đầu của danh sách tỉnh}';
+    protected $signature = 'addresses:import {file? : Use a local JSON snapshot instead of downloading}';
 
-    protected $description = 'Nhập tỉnh, huyện và xã theo địa chỉ cũ từ tinhthanhpho.com';
+    protected $description = 'Import the province, district and ward address catalog';
 
     public function handle(): int
     {
+        $temporaryFile = null;
+
         try {
-            $file = $this->option('provinces') ?: database_path('data-provinces-page-1.json');
-            if (!is_readable($file)) {
-                throw new RuntimeException("Không đọc được tệp: {$file}");
-            }
-            $seed = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-            $provinces = $this->list('provinces', $seed);
-            $districts = [];
-            $wards = [];
-            foreach ($provinces as $province) {
-                $this->line($province['label']);
-                foreach ($this->list("provinces/{$province['code']}/districts") as $district) {
-                    $districts[] = $district + ['province_code' => $province['code']];
-                    foreach ($this->list("districts/{$district['code']}/wards") as $ward) {
-                        $wards[] = $ward + ['district_code' => $district['code']];
-                    }
+            $file = $this->argument('file');
+            if ($file === null) {
+                $temporaryFile = tempnam(sys_get_temp_dir(), 'ntt-addresses-');
+                if ($temporaryFile === false) {
+                    throw new RuntimeException('Cannot create a temporary address snapshot.');
                 }
+
+                (new Process(['python3', base_path('scripts/download-addresses.py'), $temporaryFile]))
+                    ->setTimeout(180)->mustRun();
+
+                $file = $temporaryFile;
             }
-            DB::transaction(function () use ($provinces, $districts, $wards): void {
-                foreach (['provinces' => $provinces, 'districts' => $districts, 'wards' => $wards] as $table => $rows) {
-                    foreach (array_chunk($rows, 250) as $chunk) {
-                        DB::table($table)->upsert($chunk, ['code']);
+            if (! is_file($file) || ! is_readable($file)) {
+                throw new RuntimeException('Cannot read the address snapshot.');
+            }
+
+            $snapshot = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+            $rows = [];
+            $counts = [];
+
+            foreach (['province' => 'provinces', 'district' => 'districts', 'ward' => 'wards'] as $level => $key) {
+                if (empty($snapshot[$key]) || ! is_array($snapshot[$key])) {
+                    throw new RuntimeException("Missing {$key} in snapshot.");
+                }
+
+                foreach ($snapshot[$key] as $unit) {
+                    $code = (string) ($unit['code'] ?? '');
+                    $province = isset($unit['province_code']) ? (string) $unit['province_code'] : null;
+                    $district = isset($unit['district_code']) ? (string) $unit['district_code'] : null;
+                    $id = "{$level}:{$code}";
+                    if (! preg_match('/^\d{1,16}$/D', $code) || empty($unit['name']) || empty($unit['type']) || isset($rows[$id])) {
+                        throw new RuntimeException("Invalid or duplicate address code {$id}.");
                     }
+
+                    if ($level !== 'province' && ! isset($rows["province:{$province}"])) {
+                        throw new RuntimeException("Missing parent province for {$id}.");
+                    }
+
+                    if ($level === 'ward' && ($rows["district:{$district}"]['province_code'] ?? null) !== $province) {
+                        throw new RuntimeException("Invalid parent district for {$id}.");
+                    }
+
+                    $rows[$id] = [
+                        'level' => $level,
+                        'code' => $code,
+                        'name' => $unit['name'],
+                        'type' => $unit['type'],
+                        'province_code' => $province,
+                        'district_code' => $district,
+                    ];
+                }
+
+                $counts[$level] = count($snapshot[$key]);
+            }
+
+            DB::transaction(function () use ($rows): void {
+                foreach (array_chunk($rows, 500) as $batch) {
+                    DB::table('address_units')->upsert(array_values($batch), ['level', 'code'], [
+                        'name', 'type', 'province_code', 'district_code',
+                    ]);
                 }
             });
-            $this->info(sprintf('Đã nhập %d tỉnh, %d huyện, %d xã.', count($provinces), count($districts), count($wards)));
+
+            foreach ($counts as $level => $count) {
+                $this->info("Imported {$count} {$level} records.");
+            }
 
             return self::SUCCESS;
-        } catch (Throwable $error) {
+        } catch (\Exception $error) {
             $this->error($error->getMessage());
 
             return self::FAILURE;
-        }
-    }
-
-    private function list(string $path, ?array $seed = null): array
-    {
-        $limit = $seed['metadata']['limit'] ?? 100;
-        $rows = [];
-        for ($page = 1; $page <= 100; $page++) {
-            $result = $page === 1 && $seed !== null ? $seed : Cache::store('file')->remember(
-                "addresses:v1:{$path}:{$limit}:{$page}",
-                now()->addDay(),
-                function () use ($path, $limit, $page): array {
-                    usleep(700_000);
-                    $request = Http::acceptJson()->timeout(15);
-                    $token = config('services.tinhthanhpho.token');
-                    if (is_string($token) && $token !== '') {
-                        $request = $request->withToken($token);
-                    }
-                    $result = $request->get("https://tinhthanhpho.com/api/v1/{$path}", [
-                        'limit' => $limit,
-                        'page' => $page,
-                    ])->throw()->json();
-                    $this->validatePage($result, $path, $page);
-
-                    return $result;
-                }
-            );
-            $this->validatePage($result, $path, $page);
-            foreach ($result['data'] as $entry) {
-                $code = $entry['code'];
-                $name = $entry['name'];
-                $prefix = $entry['type'].' ';
-                $rows[$code] = ['code' => $code, 'label' => str_starts_with($name, $prefix) ? $name : $prefix.$name];
+        } finally {
+            if ($temporaryFile) {
+                unlink($temporaryFile);
             }
-            if (count($rows) === $result['metadata']['total']) {
-                return array_values($rows);
-            }
-            if (!$result['data']) {
-                break;
-            }
-        }
-        throw new RuntimeException("Danh sách chưa đủ dữ liệu: {$path}");
-    }
-
-    private function validatePage(mixed $result, string $path, int $page): void
-    {
-        if (!is_array($result) || ($result['success'] ?? false) !== true
-            || !is_array($result['data'] ?? null) || !is_int($result['metadata']['total'] ?? null)
-            || ($result['metadata']['page'] ?? null) !== $page) {
-            throw new RuntimeException("Phản hồi địa chỉ không hợp lệ: {$path}, trang {$page}");
         }
     }
 }

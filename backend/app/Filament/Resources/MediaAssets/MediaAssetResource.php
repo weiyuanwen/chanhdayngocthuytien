@@ -11,10 +11,13 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -64,20 +67,33 @@ class MediaAssetResource extends Resource
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
                 ->maxSize(8192)->image()->required()->visibleOn('create')
                 ->helperText('JPEG, PNG, WebP, AVIF · tối đa 8 MB · tự kiểm tra và chống trùng ảnh'),
+            ImageEntry::make('preview')
+                ->label('Xem trước ảnh')->imageHeight(240)
+                ->state(fn (MediaAsset $record): string => route('admin.media.preview', [$record, 'large']))
+                ->alt(fn (MediaAsset $record): string => $record->alt_text ?: $record->filename)
+                ->visibleOn('edit'),
+            View::make('filament.media-assets.path')->visibleOn('edit'),
             TextInput::make('alt_text')->label('Mô tả thay thế (alt)')->maxLength(255),
-            TextInput::make('path')->label('Đường dẫn xuất bản')->disabled()->visibleOn('edit')
-                ->helperText('Sao chép URL /storage/... để chèn vào nội dung; ảnh được đóng gói khi phát hành Next.js.'),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('public_url')->label('Ảnh')->getStateUsing(fn (MediaAsset $record) => $record->public_url)->square(),
-            TextColumn::make('filename')->label('Tên tệp')->searchable(),
+            ImageColumn::make('preview')->label('Ảnh xem trước')
+                ->state(fn (MediaAsset $record): string => route('admin.media.preview', [$record, 'small']))
+                ->imageHeight(72)->imageWidth(96)
+                ->extraImgAttributes(['loading' => 'lazy', 'decoding' => 'async'])
+                ->alt(fn (MediaAsset $record): string => $record->alt_text ?: $record->filename)
+                ->url(fn (MediaAsset $record): string => $record->public_url)->openUrlInNewTab(),
+            TextColumn::make('filename')->label('Tên tệp')
+                ->formatStateUsing(fn (MediaAsset $record): string => substr($record->sha256, 0, 6).'.'.pathinfo($record->path, PATHINFO_EXTENSION))
+                ->tooltip(fn (MediaAsset $record): string => $record->filename)
+                ->searchable(['filename', 'sha256']),
             TextColumn::make('alt_text')->label('Mô tả')->limit(35)->searchable(),
-            TextColumn::make('public_url')->label('URL')->getStateUsing(fn (MediaAsset $record) => $record->public_url)->copyable(),
-            TextColumn::make('size_bytes')->label('Dung lượng')->formatStateUsing(fn (int $state) => round($state / 1024).' KB')->sortable(),
+            ViewColumn::make('public_url')->label('Đường dẫn ảnh')
+                ->view('filament.media-assets.path')->disabledClick(),
+            TextColumn::make('size_bytes')->label('Dung lượng gốc')->formatStateUsing(fn (int $state) => round($state / 1024).' KB')->sortable(),
             TextColumn::make('archived_status')->label('Trạng thái')->badge()
                 ->getStateUsing(fn (MediaAsset $record) => $record->archived_at ? 'Đã lưu trữ' : 'Đang dùng')
                 ->color(fn (MediaAsset $record) => $record->archived_at ? 'gray' : 'success'),

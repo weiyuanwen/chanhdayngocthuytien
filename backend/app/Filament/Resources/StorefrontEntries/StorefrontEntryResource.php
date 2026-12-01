@@ -23,6 +23,8 @@ class StorefrontEntryResource extends Resource
 {
     protected static ?string $model = StorefrontEntry::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $navigationLabel = 'Trang và mô tả sản phẩm';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';

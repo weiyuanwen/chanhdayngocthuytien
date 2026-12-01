@@ -5,16 +5,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type Place = { code: string; label: string };
 
+const centralHighlandProvinceCodes = new Set(["62", "64", "66", "67", "68"]);
+
 function PlaceSelect({
   label,
   query,
   onSelect,
   onError,
+  disabled = false,
+  allowedCodes,
+  onOther,
 }: {
   label: string;
   query: string;
   onSelect: (place?: Place) => void;
   onError: () => void;
+  disabled?: boolean;
+  allowedCodes?: ReadonlySet<string>;
+  onOther?: () => void;
 }) {
   const [places, setPlaces] = useState<Place[]>([]);
   useEffect(() => {
@@ -32,7 +40,9 @@ function PlaceSelect({
           !rows.every((p) => typeof p.code === "string" && typeof p.label === "string")
         )
           throw new Error("Invalid address data");
-        setPlaces(rows);
+        const options = allowedCodes ? rows.filter(({ code }) => allowedCodes.has(code)) : rows;
+        if (!options.length) throw new Error("No matching address data");
+        setPlaces(options);
       })
       .catch(() => {
         if (!controller.signal.aborted) onError();
@@ -42,24 +52,28 @@ function PlaceSelect({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, onError]);
+  }, [query, onError, allowedCodes]);
 
   return (
     <label>
       {label}
       <select
         required
+        disabled={disabled}
         defaultValue=""
         onChange={(event) => {
-          onSelect(places.find((place) => place.code === event.currentTarget.value));
+          const value = event.currentTarget.value;
+          if (value === "other" && onOther) onOther();
+          else onSelect(places.find((place) => place.code === value));
         }}
       >
-        <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : "Đang tải…"}</option>
+        <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : disabled ? "Chưa có danh sách" : "Đang tải…"}</option>
         {places.map((place) => (
           <option key={place.code} value={place.code}>
             {place.label}
           </option>
         ))}
+        {onOther && <option value="other">Tỉnh khác</option>}
       </select>
     </label>
   );
@@ -73,10 +87,9 @@ export function OrderAddress({
   invalid?: boolean;
 }) {
   const [province, setProvince] = useState<Place>();
+  const [district, setDistrict] = useState<Place>();
   const [ward, setWard] = useState<Place>();
-  // Entering the full current address is always possible; the source is a
-  // versioned, independently reviewed 2026 province/ward dataset.
-  const [manual, setManual] = useState(true);
+  const [manual, setManual] = useState(false);
   const [failed, setFailed] = useState(false);
   const [street, setStreet] = useState("");
   const streetInput = useRef<HTMLInputElement>(null);
@@ -84,7 +97,7 @@ export function OrderAddress({
   const suffix =
     manual || failed
       ? ""
-      : [province, ward]
+      : [ward, district, province]
           .map((p) => p?.label)
           .filter(Boolean)
           .join(", ");
@@ -98,28 +111,49 @@ export function OrderAddress({
           Nhập số nhà, thôn/xóm, xã/phường và tỉnh/thành phố hiện tại. CSKH xác nhận trước khi giao hàng.
         </p>
       )}
-      {!manual && !failed && (
+      {!manual && (
         <>
-          <small>
-            Địa chỉ 2 cấp sau 01/07/2025 ·{" "}
-            <a href="https://diachiviet.com/du-lieu-mo/" target="_blank" rel="noopener noreferrer">
-              Nguồn dữ liệu mở, CC BY 4.0
-            </a>
-          </small>
-          <PlaceSelect
-            label="Tỉnh/thành phố"
-            query="?scheme=current"
-            onError={showManualEntry}
-            onSelect={(place) => {
-              setProvince(place);
-              setWard(undefined);
-            }}
-          />
-          {province && (
+          <small>Địa chỉ cũ trước sáp nhập</small>
+          <div className="order-address-row">
             <PlaceSelect
-              key={province.code}
-              label="Xã/phường/đặc khu"
-              query={`?scheme=current&province=${province.code}`}
+              label="Tỉnh/thành phố"
+              query="?scheme=legacy"
+              allowedCodes={centralHighlandProvinceCodes}
+              onOther={() => {
+                setProvince(undefined);
+                setDistrict(undefined);
+                setWard(undefined);
+                setManual(true);
+              }}
+              disabled={failed}
+              onError={showManualEntry}
+              onSelect={(place) => {
+                setProvince(place);
+                setDistrict(undefined);
+                setWard(undefined);
+              }}
+            />
+            {province ? (
+              <PlaceSelect
+                key={province.code}
+                label="Quận/huyện"
+                query={`?province=${province.code}`}
+                disabled={failed}
+                onError={showManualEntry}
+                onSelect={(place) => { setDistrict(place); setWard(undefined); }}
+              />
+            ) : (
+              <label>Quận/huyện
+                <select disabled><option>Chọn tỉnh trước</option></select>
+              </label>
+            )}
+          </div>
+          {district && (
+            <PlaceSelect
+              key={district.code}
+              label="Xã/phường"
+              query={`?district=${district.code}`}
+              disabled={failed}
               onError={showManualEntry}
               onSelect={setWard}
             />
@@ -132,13 +166,14 @@ export function OrderAddress({
         onClick={() => {
           // Reading the live DOM also preserves input typed before hydration.
           if (streetInput.current) setStreet(streetInput.current.value);
-          setManual(!(manual || failed));
+          setManual(!manual);
           setFailed(false);
           setProvince(undefined);
+          setDistrict(undefined);
           setWard(undefined);
         }}
       >
-        {manual || failed ? "Chọn tỉnh/xã từ danh sách" : "Nhập địa chỉ đầy đủ"}
+        {manual ? "Chọn địa chỉ từ danh sách" : "Nhập địa chỉ đầy đủ"}
       </button>
       {(manual || failed || ward) && (
         <label>

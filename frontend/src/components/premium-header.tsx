@@ -1,5 +1,7 @@
 "use client";
 
+import { defaultNavigation, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
+import { getPublicJson } from "@/lib/public-json";
 import { CartLink } from "@/components/cart-link";
 import { loadSearchIndex } from "@/lib/search-index";
 import dynamic from "next/dynamic";
@@ -17,14 +19,26 @@ function warmSearch(){
   void loadSearchIndex().catch(()=>{});
 }
 
-const groups = [
-  { label: "Cây giống", links: [["NTT ONE", "/giong-chanh-day-ntt-one"], ["NTT GOLD", "/giong-chanh-day-ntt-gold"], ["Đài Nông 1", "/giong-chanh-day-dai-nong-1"], ["SUMMIT", "/giong-chanh-day-summit"]], extra: [["Tất cả cây giống", "/cua-hang"], ["Thông tin 4 dòng giống", "/landing-page-4-loai-giong"], ["Giỏ hàng", "/gio-hang"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
-  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", "/gioi-thieu"], ["Địa chỉ vườn ươm", "/lien-he"], ["Khu vực cung ứng", "/khu-vuc"]] },
-  { label: "Kỹ thuật", links: [["Video kỹ thuật", "/video-ky-thuat"], ["Kiến thức nhà vườn", "/kien-thuc"]], extra: [["Bán giống theo khu vực", "/category/ban-giong-chanh-day"], ["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
-  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", "/giao-hang-van-chuyen"], ["Đổi trả", "/chinh-sach-doi-tra-hang"], ["Hỗ trợ đơn hàng", "/tai-khoan"]] },
-];
-
 export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
+  const [navigation, setNavigation] = useState<Partial<WebsiteNavigation>>(defaultNavigation);
+  useEffect(() => {
+    const controller = new AbortController();
+    getPublicJson("/api/homepage", 5000, controller.signal)
+      .then(data => {
+        if (data && typeof data === "object" && !controller.signal.aborted) setNavigation(data as Partial<WebsiteNavigation>);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const groups = (navigation.header_groups ?? defaultNavigation.header_groups)
+    .filter(group => group.visible)
+    .map(group => ({
+      label: group.label,
+      links: visibleMenuLinks(group.links).map(({ label, href }) => [label, href]),
+      extra: visibleMenuLinks(group.extra).map(({ label, href }) => [label, href]),
+    }));
+  const directLinks = visibleMenuLinks(navigation.header_links ?? defaultNavigation.header_links);
   const [active, setActive] = useState<number | null>(null);
   const [lastDesktop, setLastDesktop] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -77,6 +91,17 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   }
   function route(href: string) {
     return !home && href.startsWith("#") ? "/" + href : href;
+  }
+  function navigateHome(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    close();
+    if (window.location.pathname !== "/") return;
+    event.preventDefault();
+    if (window.location.hash || window.location.search) window.history.pushState(null, "", "/");
+    requestAnimationFrame(() => {
+      document.getElementById("home")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
   }
   function navigateAnchor(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     close();
@@ -187,10 +212,10 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
       <div className="container premium-nav">
-        <Link prefetch={false} href={home?"#home":"/"} className="premium-brand" onClick={e=>navigateAnchor(e,"#home")}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
+        <Link prefetch={false} href="/" className="premium-brand" onClick={navigateHome}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
           {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => hoverDesktop(e,i)} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i && (e.detail===0 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches))close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link prefetch={false} href="/lien-he" onPointerEnter={e=>{if(e.pointerType==="mouse"){cancelHover();setActive(null);}}} onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+          {directLinks.map(({ label, href }) => <Link key={label} prefetch={false} href={route(href)} onPointerEnter={e=>{if(e.pointerType==="mouse"){cancelHover();setActive(null);}}} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}
         </nav>
         <div className="premium-nav-actions">
           <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onPointerEnter={warmSearch} onFocus={warmSearch} onPointerDown={warmSearch} onClick={()=>{warmSearch();cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}><Search className="premium-search-open-icon" size={21} aria-hidden="true"/><X className="premium-search-dismiss-icon" size={21} aria-hidden="true"/></button>
@@ -205,7 +230,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       <div id="premium-search-panel" role="region" aria-label="Tìm kiếm toàn website" className={"premium-mega premium-search-panel" + (searchOpen ? " is-expanded" : "")} inert={!searchOpen}><div className="premium-mega-clip">{searchReady&&<HeaderSearch open={searchOpen} inputRef={searchInput} onNavigate={()=>close()}/>}</div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
         {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link prefetch={false} key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
-        <Link prefetch={false} href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+        {directLinks.map(({ label, href }) => <Link key={label} prefetch={false} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}
         <section className="menu-discovery" aria-label="Khám phá và tiện ích nhà vườn">
           <p className="menu-discovery-kicker">BẮT ĐẦU MÙA VỤ MỚI</p>
           <Link prefetch={false} className="menu-discovery-feature" href="/cua-hang" onClick={e=>navigateAnchor(e,"/cua-hang")}>

@@ -1,0 +1,85 @@
+.dealer-page {
+  --dealer-ink: #193327;
+  --dealer-line: #d8dfcf;
+  min-height: 100svh;
+  padding: 16px 14px 32px;
+  background: #f5f3e9;
+  color: var(--dealer-ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.dealer-wrap { width: min(100%, 720px); margin-inline: auto; }
+.dealer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.dealer-page :focus-visible { outline: 3px solid #24583e; outline-offset: 3px; }
+
+.dealer-form {
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--dealer-line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.dealer-form h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 5vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.dealer-form > p { margin: 0 0 12px; }
+.dealer-form form { display: grid; gap: 12px; }
+.dealer-form label, .dealer-form legend { font-weight: 600; }
+.dealer-form small { font-size: .85rem; font-weight: 400; }
+
+.dealer-form input:not([type="radio"]):not([type="checkbox"]),
+.dealer-form select,
+.dealer-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid #778778;
+  border-radius: 6px;
+  font-size: 16px;
+  color: inherit;
+}
+
+.dealer-form input[aria-invalid="true"] { border-color: #9d1824; }
+.dealer-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dealer-form .dealer-choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.dealer-choice input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: #24583e; }
+.dealer-field-error { display: block; color: #9d1824; font-size: .875rem; }
+
+.dealer-form .dealer-form-notice {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #eef0d9;
+  font-size: .875rem;
+}
+.dealer-form-notice a { font-weight: 700; text-decoration: underline; }
+.dealer-page .dealer-cta { width: 100%; min-height: 50px; background: #24583e; color: #fff; font-size: 1rem; }
+.dealer-page .dealer-cta:hover { background: #193327; }
+
+@media (min-width: 680px) {
+  .dealer-page { padding-block: 32px 64px; }
+  .dealer-form form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dealer-form form > :is(fieldset, .dealer-choice, button, p) { grid-column: 1 / -1; }
+}

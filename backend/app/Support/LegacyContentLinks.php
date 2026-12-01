@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Article;
+use App\Models\HomepageContent;
+use App\Models\Product;
+use DOMDocument;
+use DOMXPath;
+
+class LegacyContentLinks
+{
+    private ?array $paths = null;
+
+    public function rewrite(string $html): string
+    {
+        if (! str_contains($html, 'href=')) {
+            return $html;
+        }
+
+        $document = new DOMDocument;
+        $document->loadHTML('<meta charset="UTF-8"><body>'.$html.'</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        foreach ((new DOMXPath($document))->query('//body//a[@href]') as $link) {
+            $href = $link->getAttribute('href');
+            $parts = parse_url($href);
+            if ($parts === false) {
+                continue;
+            }
+
+            $host = strtolower($parts['host'] ?? '');
+            $path = $parts['path'] ?? '/';
+            if ($host !== '' && ! in_array($host, ['chanhdayngocthuytien.vn', 'www.chanhdayngocthuytien.vn'], true)) {
+                continue;
+            }
+            if ($host === '' && ! str_starts_with($href, '/')) {
+                continue;
+            }
+
+            $path = rtrim($path, '/') ?: '/';
+            if (in_array($path, ['/tai-khoan', '/gio-hang'], true)) {
+                $parent = $link->parentNode;
+                if ($parent?->nodeName === 'p' && trim($parent->textContent) === 'Xem thêm: '.trim($link->textContent)) {
+                    $parent->parentNode->removeChild($parent);
+                } else {
+                    $link->removeAttribute('href');
+                    $link->removeAttribute('target');
+                }
+                continue;
+            }
+
+            $target = $this->paths()[$path] ?? null;
+            if ($target !== null) {
+                $fragment = isset($parts['fragment']) && ! str_contains($target, '#') ? '#'.$parts['fragment'] : '';
+                $link->setAttribute('href', $target.$fragment);
+                $link->removeAttribute('target');
+            }
+        }
+
+        $result = '';
+        foreach ($document->getElementsByTagName('body')->item(0)?->childNodes ?? [] as $node) {
+            $result .= $document->saveHTML($node);
+        }
+
+        return $result;
+    }
+
+    private function paths(): array
+    {
+        if ($this->paths !== null) {
+            return $this->paths;
+        }
+
+        $paths = [
+            '/' => '/', '/trang-chu' => '/', '/trang-chu-ntt-v4' => '/',
+            '/thanh-toan' => '/trang/chinh-sach-thanh-toan',
+            '/cua-hang' => '/#products', '/san-pham' => '/#products',
+            '/thuong-hieu/ngoc-thuy-tien' => '/trang/gioi-thieu',
+            '/category/kinh-nghiem-trong-chanh-day' => '/bai-viet',
+            '/category/ban-giong-chanh-day' => '/#products',
+            '/video-ky-thuat' => '/video-ky-thuat',
+            '/video-kinh-nghiem-trong-chanh-day' => '/video-ky-thuat',
+        ];
+        foreach (Article::query()->where('is_published', true)->pluck('slug') as $slug) {
+            $paths['/'.$slug] = '/bai-viet/'.$slug;
+        }
+        foreach (HomepageContent::staticPages(HomepageContent::find(1)?->published ?? []) as $page) {
+            $paths['/'.$page['slug']] = '/trang/'.$page['slug'];
+        }
+        foreach (Product::query()->where('is_active', true)->pluck('slug') as $slug) {
+            $paths['/giong-'.$slug] = '/san-pham/'.$slug;
+        }
+
+        return $this->paths = $paths;
+    }
+}

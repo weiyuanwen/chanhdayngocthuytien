@@ -13,24 +13,41 @@ export async function GET(request: Request) {
     (province && district)
   ) return new Response(null, { status: 400 });
 
-  const path = scheme === "current"
-    ? province ? `current/provinces/${province}/wards` : "current/provinces"
-    : district ? `districts/${district}/wards` : province ? `provinces/${province}/districts` : "provinces";
+  const path = province ? `current/provinces/${province}/wards` : "current/provinces";
   const origin = backendOrigin();
   if (!origin || origin.origin === new URL(request.url).origin) return new Response(null, { status: 503 });
 
   try {
-    const response = await fetch(new URL(`/api/address/${path}`, origin), {
-      headers: { Accept: "application/json" },
-      next: { revalidate: 300 },
-      redirect: "error",
-      signal: AbortSignal.timeout(4000),
-    });
-    if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
-      return Response.json(await response.json(), { headers: { "Cache-Control": "no-store" } });
+    const upstream = new URL(scheme === "legacy" ? "/api/addresses" : `/api/address/${path}`, origin);
+    if (scheme === "legacy") {
+      if (province) upstream.searchParams.set("province", province);
+      if (district) upstream.searchParams.set("district", district);
+      upstream.searchParams.set("per_page", "100");
+    }
+
+    const signal = AbortSignal.timeout(4000);
+    const places: unknown[] = [];
+    for (let page = 1; page <= 10; page++) {
+      if (scheme === "legacy") upstream.searchParams.set("page", String(page));
+      const response = await fetch(upstream, {
+        headers: { Accept: "application/json" },
+        next: { revalidate: 300 },
+        redirect: "error",
+        signal,
+      });
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) break;
+      const data = await response.json();
+      const headers = { "Cache-Control": "no-store" };
+      if (scheme === "current") {
+        if (Array.isArray(data)) return Response.json(data, { headers });
+        break;
+      }
+      if (!Array.isArray(data?.data) || !Number.isInteger(data.last_page)) break;
+      places.push(...data.data);
+      if (page >= data.last_page) return Response.json(places, { headers });
     }
   } catch {
-    // Checkout defaults to manual entry when the optional legacy list fails.
+    // Checkout offers manual entry when the address list is unavailable.
   }
   return new Response(null, { status: 503 });
 }

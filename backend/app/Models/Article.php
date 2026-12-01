@@ -2,14 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
 {
-    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'source_url', 'is_published', 'published_at'];
+    use SoftDeletes;
+
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'content_blocks', 'focus_keyphrase', 'image_url', 'source_url', 'is_published', 'published_at',
+        'seo_title', 'seo_description', 'social_title', 'social_description',
+        'social_image_path', 'social_image_alt', 'allow_indexing',
+    ];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'published_at' => 'datetime'];
+        return ['content_blocks' => 'array', 'allow_indexing' => 'boolean', 'is_published' => 'boolean', 'published_at' => 'datetime'];
     }
 }

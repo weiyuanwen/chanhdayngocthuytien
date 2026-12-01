@@ -19,6 +19,12 @@ final class AdminPermission
         'storefront-entries' => ['admin', 'editor'],
         'orders' => ['admin', 'sales'],
         'consultations' => ['admin', 'support'],
+        'customers' => ['admin', 'sales', 'support'],
+        'carriers' => ['admin', 'sales'],
+        'staff-members' => ['admin'],
+        'google-reports' => ['admin', 'editor'],
+        'homepage' => ['admin', 'editor'],
+        'website-settings' => ['admin'],
     ];
 
     public static function role(?User $user): ?string

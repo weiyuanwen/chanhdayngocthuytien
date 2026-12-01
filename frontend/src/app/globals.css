@@ -2744,3 +2744,47 @@ body {
     animation: none;
   }
 }
+
+@media (min-width: 1024px) {
+  .journal.article-index > .container {
+    width: min(1280px, calc(100% - 64px));
+  }
+}
+
+@media (min-width: 1200px) {
+  .article-grid.article-index-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.product-photo .product-sale-tag {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  right: -32px;
+  width: 128px;
+  padding: 4px 0;
+  transform: rotate(45deg);
+  background: #a40e19;
+  color: #fff;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.order-address .order-address-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.order-address-row > label {
+  min-width: 0;
+}
+
+.order-address-row select {
+  width: 100%;
+  min-width: 0;
+}

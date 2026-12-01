@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Articles\Pages\CreateArticle;
+use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\MediaAssets\Pages\CreateMediaAsset;
 use App\Models\Article;
 use App\Models\MediaAsset;
@@ -11,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class AdminMediaLibraryTest extends TestCase
@@ -29,14 +32,14 @@ class AdminMediaLibraryTest extends TestCase
         Storage::fake('public');
         $picture = $this->validImage();
         $this->post('/admin/media-api', ['image' => $picture])->assertForbidden();
-        $sales = User::factory()->create();
+        $sales = User::factory()->create(['email' => 'sales@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role' => 'sales'])->save();
         $this->actingAs($sales)->post('/admin/media-api', ['image' => $this->validImage()])->assertForbidden();
-        $editor = User::factory()->create();
+        $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->actingAs($editor);
         $res = $this->postJson('/admin/media-api', ['image' => $this->validImage()])->assertCreated();
-        $this->assertStringStartsWith('/storage/editorial/', $res->json('url'));
+        $this->assertMatchesRegularExpression('~^/storage/editorial/[a-f0-9]{2}/[a-f0-9]{12}\.png$~D', $res->json('url'));
         $this->assertDatabaseCount('media_assets', 1);
         $path = MediaAsset::firstOrFail()->path;
         Storage::disk('public')->assertExists($path);
@@ -55,7 +58,7 @@ class AdminMediaLibraryTest extends TestCase
     public function test_filament_media_resource_accepts_image_and_creates_a_public_record(): void
     {
         Storage::fake('public');
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
         Livewire::test(CreateMediaAsset::class)
@@ -66,10 +69,119 @@ class AdminMediaLibraryTest extends TestCase
         Storage::disk('public')->assertExists(MediaAsset::firstOrFail()->path);
     }
 
-    public function test_export_packages_public_media_into_hashed_frontend_paths(): void
+    public function test_media_library_renders_a_preview_and_copyable_public_path(): void
     {
         Storage::fake('public');
         $asset = MediaLibrary::register($this->validImage());
+        $asset->update(['alt_text' => 'Ảnh quả chanh dây']);
+        $this->actingAs(User::factory()->create([
+            'email' => 'editor@chanhdayngocthuytien.vn',
+            'admin_role' => 'editor',
+        ]));
+
+        $this->get('/admin/media-assets')
+            ->assertOk()
+            ->assertSeeHtml('src="'.url('/admin/media-api/'.$asset->id.'/preview/small').'"')
+            ->assertSeeHtml('alt="Ảnh quả chanh dây"')
+            ->assertSeeText('Dung lượng gốc')
+            ->assertSeeText('523321.png')
+            ->assertSeeHtml('value="'.$asset->public_url.'"')
+            ->assertSeeHtml('x-on:click.stop="copyPath()"')
+            ->assertDontSee('Sao chép đường dẫn', false);
+
+        $this->get('/admin/media-assets/'.$asset->id.'/edit')
+            ->assertOk()
+            ->assertSeeHtml('src="'.url('/admin/media-api/'.$asset->id.'/preview/large').'"')
+            ->assertSeeHtml('value="'.$asset->public_url.'"')
+            ->assertSeeHtml('x-on:click.stop="copyPath()"')
+            ->assertDontSee('Sao chép đường dẫn', false);
+    }
+
+    public function test_media_preview_serves_smaller_webp_and_keeps_the_original(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $canvas = imagecreatetruecolor(1200, 800);
+        imagefilledrectangle($canvas, 0, 0, 1199, 799, imagecolorallocate($canvas, 20, 105, 40));
+        ob_start();
+        imagepng($canvas);
+        $png = ob_get_clean();
+        $asset = MediaLibrary::register(UploadedFile::fake()->createWithContent('garden.png', $png));
+        $url = '/admin/media-api/'.$asset->id.'/preview/small';
+
+        $this->get($url)->assertForbidden();
+        $this->actingAs(User::factory()->create([
+            'email' => 'editor@chanhdayngocthuytien.vn',
+            'admin_role' => 'editor',
+        ]));
+
+        $preview = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertTrue($preview->headers->hasCacheControlDirective('private'));
+        $file = $preview->baseResponse->getFile()->getPathname();
+        $dimensions = getimagesize($file);
+        $this->assertSame(256, $dimensions[0]);
+        $this->assertLessThan(strlen($png), filesize($file));
+        $this->assertSame($png, Storage::disk('public')->get($asset->path));
+        $this->assertSame($file, $this->get($url)->assertOk()->baseResponse->getFile()->getPathname());
+    }
+
+    public function test_editor_can_select_a_cover_and_preview_its_library_url_before_saving(): void
+    {
+        Storage::fake('public');
+        $asset = MediaLibrary::register($this->validImage());
+        $asset->update(['alt_text' => 'Vườn chanh dây']);
+        $this->actingAs(User::factory()->create([
+            'email' => 'editor@chanhdayngocthuytien.vn',
+            'admin_role' => 'editor',
+        ]));
+
+        Livewire::test(CreateArticle::class)
+            ->set('data.title', 'Bài có ảnh bìa')
+            ->set('data.image_url', $asset->public_url)
+            ->assertSeeHtml('src="'.$asset->public_url.'"')
+            ->assertSee('Đường dẫn ảnh bìa')
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('articles', ['slug' => 'bai-co-anh-bia', 'image_url' => $asset->public_url]);
+    }
+
+    public function test_editor_cannot_select_archived_media_and_can_keep_an_existing_cover(): void
+    {
+        Storage::fake('public');
+        $asset = MediaLibrary::register($this->validImage());
+        $asset->update(['archived_at' => now()]);
+        $this->actingAs(User::factory()->create([
+            'email' => 'editor@chanhdayngocthuytien.vn',
+            'admin_role' => 'editor',
+        ]));
+        $article = Article::create([
+            'title' => 'Bài đã có ảnh',
+            'slug' => 'bai-da-co-anh',
+            'image_url' => '/images/articles/anh-cu.webp',
+        ]);
+
+        Livewire::test(EditArticle::class, ['record' => $article->id])
+            ->assertSee('/images/articles/anh-cu.webp')
+            ->call('save')->assertHasNoFormErrors()
+            ->set('data.image_url', $asset->public_url)
+            ->call('save')->assertHasFormErrors(['image_url']);
+
+        $this->assertSame('/images/articles/anh-cu.webp', $article->fresh()->image_url);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_export_packages_new_and_legacy_editorial_media(bool $useLegacyPath): void
+    {
+        Storage::fake('public');
+        $asset = MediaLibrary::register($this->validImage());
+        $articleImagePath = $asset->path;
+        if ($useLegacyPath) {
+            $articleImagePath = 'editorial/'.substr($asset->sha256, 0, 2).'/'.$asset->sha256.'.png';
+            Storage::disk('public')->copy($asset->path, $articleImagePath);
+        }
+        $articleImageUrl = '/storage/'.$articleImagePath;
         $post = ['kind' => 'post', 'id' => 10, 'slug' => 'media-test', 'url' => '', 'title' => 'Media test',
             'summary' => '', 'html' => '<p>Old</p>', 'image' => '', 'date' => '2026-01-01T00:00:00',
             'modified' => '2026-01-01T00:00:00', 'categories' => [], 'gallery' => [], 'extraImages' => [], 'videos' => []];
@@ -77,16 +189,17 @@ class AdminMediaLibraryTest extends TestCase
         $output = $input.'.json';
         file_put_contents($input, json_encode(['records' => [$post], 'categories' => [], 'videos' => []]));
         Article::create(['title' => 'Media test', 'slug' => 'media-test',
-            'is_published' => true, 'body' => '<p><img src="'.$asset->public_url.'" alt="Fruit"></p>',
-            'image_url' => $asset->public_url]);
+            'is_published' => true, 'body' => '<p><img src="'.$articleImageUrl.'" alt="Fruit"></p>',
+            'image_url' => $articleImageUrl]);
         try {
             $this->artisan('content:export-storefront', ['snapshot' => $input, 'output' => $output])->assertSuccessful();
             $data = json_decode(file_get_contents($output), true);
             $this->assertCount(1, $data['media']);
             $this->assertSame($asset->sha256, $data['media'][0]['sha256']);
-            $this->assertSame('/images/'.$asset->path, $data['media'][0]['source']);
-            $this->assertSame('/images/'.$asset->path, $data['records'][0]['image']);
-            $this->assertStringContainsString('/images/'.$asset->path, $data['records'][0]['html']);
+            $this->assertSame('/images/'.$articleImagePath, $data['media'][0]['source']);
+            $mediaPost = collect($data['records'])->firstWhere('slug', 'media-test');
+            $this->assertSame('/images/'.$articleImagePath, $mediaPost['image']);
+            $this->assertStringContainsString('/images/'.$articleImagePath, $mediaPost['html']);
         } finally {
             @unlink($input);
             @unlink($output);

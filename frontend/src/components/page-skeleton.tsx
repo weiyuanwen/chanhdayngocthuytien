@@ -1,3 +1,4 @@
+import { PageLoaderMark } from "@/components/page-loader";
 import type { CSSProperties, ReactNode } from "react";
 
 export type SkeletonVariant =
@@ -131,6 +132,7 @@ export function PageSkeleton({variant="content",embedded=false,headerless=false}
   return <div className={"page-skeleton-root"+(embedded?" is-embedded":"")} data-page-skeleton={variant} aria-busy="true" aria-label="Đang tải nội dung">
     <span className="sr-only" role="status">Đang tải nội dung, vui lòng đợi…</span>
     {!embedded&&!headerless&&<SkeletonHeader/>}
+    {!embedded && <div className="page-skeleton-loader"><PageLoaderMark /></div>}
     <ContentLandmark className="page-skeleton-main" id={embedded?undefined:"skeleton-content"}>
       {variant!=="home"&&!embedded&&<SkeletonBreadcrumb/>}
       {content}

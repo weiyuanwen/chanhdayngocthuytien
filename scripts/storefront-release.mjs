@@ -19,7 +19,7 @@ const safePath = input => {
 };
 const mediaSource = uri => path.join(root,"backend/storage/app/public",uri.slice("/images/".length));
 const targetMedia = uri => path.join(root,"frontend/public",uri.slice(1));
-const validMedia = uri => /^\/images\/editorial\/[a-f0-9]{2}\/[a-f0-9]{64}\.(jpg|png|webp|avif)$/.test(uri);
+const validMedia = uri => /^\/images\/editorial\/[a-f0-9]{2}\/(?:[a-f0-9]{12}|[a-f0-9]{64})\.(jpg|png|webp|avif)$/.test(uri);
 const load = async file => {
   const raw = await fs.readFile(file,"utf8");
   const data = JSON.parse(raw);

@@ -16,10 +16,12 @@ export function maintenanceResponse(api = false) {
 <title>Trang đang bảo trì | Ngọc Thủy Tiên</title>
 <style>
 body{margin:0;background:#f5f3e9;color:#24583e;font:17px/1.6 system-ui,sans-serif}
-main{min-height:100svh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+body{min-height:100svh;display:grid;grid-template-rows:1fr auto}
+main{display:grid;place-items:center;padding:24px;box-sizing:border-box}
 section{width:min(100%,34rem);border-top:4px solid #7d9c54;padding-top:24px}
 h1{font-size:clamp(28px,5vw,42px);line-height:1.2}
 a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;background:#24583e;color:#fff}
+footer{padding:12px 24px;background:#193327;color:#fff;text-align:center}
 a:focus-visible{outline:3px solid #24583e;outline-offset:3px}
 </style>
 </head>
@@ -28,6 +30,6 @@ a:focus-visible{outline:3px solid #24583e;outline-offset:3px}
 <h1>Trang đang bảo trì</h1>
 <p>Bạn vui lòng quay lại sau. Nếu cần đặt cây, hãy gọi nhà vườn.</p>
 <a href="tel:0987358181">Gọi 0987 35 81 81</a>
-</section></main></body>
+</section></main><footer>Nhà vườn Ngọc Thủy Tiên · Gia Lai</footer></body>
 </html>`, { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }

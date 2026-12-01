@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,16 +22,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Anonymous checkout has a low per-IP ceiling and an independent global
-        // ceiling to protect the DB if an attacker distributes requests across IPs.
-        // These limits require a SHARED cache store across production replicas.
-        RateLimiter::for('checkout', fn (Request $request) => [
-            Limit::perMinute(10)->by('orders:ip:'.$request->ip()),
-            Limit::perMinute(120)->by('orders:global'),
-        ]);
-        RateLimiter::for('consultations', fn (Request $request) => [
-            Limit::perMinute(5)->by('consultations:ip:'.$request->ip()),
-            Limit::perMinute(60)->by('consultations:global'),
-        ]);
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:51200']]);
+
+        RateLimiter::for('checkout', function (Request $request): array {
+            return [
+                Limit::perMinute(10)->by('checkout:ip:'.$request->ip()),
+                Limit::perMinute(120)->by('checkout:global'),
+            ];
+        });
+
+        RateLimiter::for('consultations', fn (Request $request) =>
+            Limit::perMinute(5)->by('consultations:ip:'.$request->ip())
+        );
     }
 }

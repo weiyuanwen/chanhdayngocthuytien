@@ -1,0 +1,164 @@
+import { PageLoader } from "@/components/page-loader";
+import "./product.css";
+import { Suspense } from "react";
+import { JsonLd } from "@/components/json-ld";
+import { seedlingNavigation } from "@/data/seedling-navigation";
+import { Breadcrumb } from "@/components/breadcrumb";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cacheLife } from "next/cache";
+import { PremiumHeader } from "@/components/premium-header";
+import { ContactFloat } from "@/components/contact-float";
+import { externalEditorialSource, safeWebUrl } from "@/data/blog-api";
+import { siteUrl } from "@/lib/site-seo";
+import { contentOrigin } from "@/lib/public-site-settings";
+
+type Product = {
+  slug: string;
+  name: string;
+  price: number;
+  compare_price?: number | null;
+  sku?: string | null;
+  brand_name?: string | null;
+  brand_url?: string | null;
+  category_url?: string | null;
+  details_html?: string | null;
+  description: string | null;
+  details: string | null;
+  growing_notes: string | null;
+  plants_per_box: number | null;
+  image_url: string | null;
+  social_image_url: string | null;
+  image_alt: string | null;
+  source_url: string | null;
+  tag: string | null;
+};
+
+type Props = { params: Promise<{ slug: string }> };
+
+function seedlingTitle(name: string) {
+  return `Cây giống chanh dây ${name.replace(/^chanh dây\s+/i, "")}`;
+}
+
+async function getProduct(slug: string): Promise<Product> {
+  "use cache";
+  cacheLife("minutes");
+  const base = contentOrigin();
+  if (!base) throw new Error("Chưa cấu hình kết nối danh mục.");
+  const response = await fetch(`${base.replace(/\/$/, "")}/api/products/${encodeURIComponent(slug)}`, {
+    signal: AbortSignal.timeout(4000),
+  });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error("Không tải được thông tin sản phẩm.");
+  return response.json();
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct((await params).slug);
+  const title = `${seedlingNavigation.some(({ slug }) => slug === product.slug) ? seedlingTitle(product.name) : product.name} | Ngọc Thủy Tiên`;
+  const description = product.description || `Xem quy cách và giá ${product.name} tại nhà vườn Ngọc Thủy Tiên. Gọi để xác nhận số lượng và lịch giao cây.`;
+  const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
+  const image = safeWebUrl(product.social_image_url) ?? safeWebUrl(product.image_url) ?? "/images/social/og-home.jpg";
+  const images = [{ url: image, alt: product.image_alt || product.name }];
+
+  return {
+    title, description, alternates: { canonical },
+    openGraph: { title, description, url: canonical, images, type: "website", locale: "vi_VN" },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+export default function ProductPage(props: Props) {
+  return <Suspense fallback={<PageLoader />}>
+    <PageContent {...props} />
+  </Suspense>;
+}
+
+async function PageContent({ params }: Props) {
+  const product = await getProduct((await params).slug);
+  const image = safeWebUrl(product.image_url);
+  const source = externalEditorialSource(product.source_url);
+  const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
+  const comparePrice = product.compare_price && product.compare_price > product.price ? product.compare_price : null;
+  const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
+  const isSeedling = seedlingNavigation.some(({ slug }) => slug === product.slug);
+  const brandUrl = "/trang/gioi-thieu";
+
+  return <div className="premium-home premium-article">
+    <JsonLd data={{
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      url: canonical,
+      description: product.description || undefined,
+      image: image || undefined,
+      sku: product.sku || undefined,
+      brand: product.brand_name ? { "@type": "Brand", name: product.brand_name } : undefined,
+      offers: Number(product.price) > 0 ? {
+        "@type": "Offer", url: canonical, price: Number(product.price), priceCurrency: "VND",
+      } : undefined,
+    }} />
+    <PremiumHeader home={false} />
+    <main className="article-page">
+    <article className="article-detail seedling-detail">
+      <Breadcrumb current={product.name} parents={[{ href: "/#products", label: "Cây giống" }]} />
+      <div className={`seedling-hero${image ? " seedling-hero-with-photo" : ""}`}>
+        <div className="seedling-summary">
+          <h1>{isSeedling ? seedlingTitle(product.name) : product.name}</h1>
+          {product.description && <p className="seedling-description">{product.description}</p>}
+          <div className="seedling-price">
+            <strong>{money.format(product.price)}</strong><span>/ thùng</span>
+            {comparePrice && <del aria-label={`Giá gốc ${money.format(comparePrice)}`}>{money.format(comparePrice)}</del>}
+          </div>
+          <dl className="seedling-facts">
+            {product.plants_per_box && <div><dt>Quy cách</dt><dd>{product.plants_per_box}&nbsp;cây/thùng</dd></div>}
+            {product.sku && <div><dt>Mã giống</dt><dd>{product.sku}</dd></div>}
+            {product.brand_name && <div><dt>Thương hiệu</dt><dd><Link href={brandUrl}>{product.brand_name}</Link></dd></div>}
+          </dl>
+          <a className="premium-primary" href="tel:0987358181">Gọi tư vấn giống này</a>
+          <p className="seedling-help">Nhà vườn xác nhận giá, số lượng và lịch giao khi tư vấn.</p>
+        </div>
+        {image && <figure className="seedling-photo">
+          <Image src={image} alt={product.image_alt || product.name} width={1024} height={1024}
+            sizes="(max-width: 740px) calc(100vw - 32px), (max-width: 1240px) 48vw, 560px"
+            unoptimized={!image.startsWith("https://chanhdayngocthuytien.vn/wp-content/uploads/")}
+            fetchPriority="high" />
+        </figure>}
+      </div>
+      <div className="article-detail-body">
+        {product.details_html ? <section aria-labelledby="product-description-title">
+          <h2 id="product-description-title">Thông tin chi tiết</h2>
+          <div className="static-page-body" dangerouslySetInnerHTML={{ __html: product.details_html }} />
+        </section> : product.details && <section>
+          <h2>Thông tin chi tiết</h2><p style={{ whiteSpace: "pre-line" }}>{product.details}</p>
+        </section>}
+        {product.growing_notes && <section><h2>Lưu ý cho nhà vườn</h2><p style={{ whiteSpace: "pre-line" }}>{product.growing_notes}</p></section>}
+        {isSeedling && <section>
+          <h2>Khi nhận cây giống</h2>
+          <ul>
+            <li>Đối chiếu tên giống và số lượng cây với thông tin đã xác nhận.</li>
+            <li>Kiểm tra thân, lá và bầu cây khi mở thùng. Nếu thấy cây hư hại, chụp ảnh và liên hệ nhà vườn.</li>
+            <li>Trao đổi với kỹ thuật viên về thời điểm xuống giống phù hợp với đất và nguồn nước tại vườn.</li>
+          </ul>
+          <p><Link href="/video-ky-thuat">Xem video kỹ thuật trồng chanh dây</Link></p>
+        </section>}
+        <aside className="article-advice">
+          <strong>Cần tư vấn chọn giống?</strong>
+          <p>Trao đổi với nhà vườn về điều kiện trồng, số lượng cây và lịch giao.</p>
+          <a href="tel:0987358181">Gọi 0987 35 81 81</a>
+        </aside>
+        {isSeedling && <section>
+          <h2>Các giống chanh dây khác</h2>
+          <ul className="seedling-related">{seedlingNavigation.filter(({ slug }) => slug !== product.slug).map(({ name, slug }) =>
+            <li key={slug}><Link href={`/san-pham/${slug}`}>Cây giống chanh dây {name}</Link></li>
+          )}</ul>
+        </section>}
+        {source && <p className="article-source"><a href={source} rel="noreferrer">Xem bài giới thiệu gốc</a></p>}
+      </div>
+    </article>
+    </main>
+    <ContactFloat />
+  </div>;
+}

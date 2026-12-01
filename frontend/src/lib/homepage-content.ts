@@ -1,0 +1,27 @@
+export type HomepageContent = {
+  hero_title: string;
+  hero_subtitle: string;
+  hero_description: string;
+  hero_button: string;
+  hero_image_url?: string | null;
+  journey_title: string;
+  journey_description: string;
+  contact_title: string;
+  contact_subtitle: string;
+  contact_phone: string;
+  technical_phone: string;
+  contact_address: string;
+  contact_email: string;
+  zalo_url: string;
+  messenger_url: string;
+  tiktok_url: string;
+  facebook_url: string;
+  row_spacing: string | number;
+  plant_spacing: string | number;
+  support_title: string;
+  support_description: string;
+  shipping_description: string;
+  policy_url: string;
+  video_categories?: { key: string; title: string; videos: { id: string; title: string }[] }[];
+  videos: { id: string; title: string }[];
+};

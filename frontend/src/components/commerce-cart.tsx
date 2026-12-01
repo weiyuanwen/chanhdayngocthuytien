@@ -270,7 +270,7 @@ export function CartCheckout({ products, checkout = false }: { products: Product
       return;
     }
     const f = new FormData(e.currentTarget);
-    const address = [f.get("address_area"), f.get("address")]
+    const address = [f.get("address"), f.get("address_area")]
       .map((v) => String(v || "").trim())
       .filter(Boolean)
       .join(", ");
@@ -287,7 +287,6 @@ export function CartCheckout({ products, checkout = false }: { products: Product
       const payload = {
         customer_name: f.get("customer_name"),
         phone: f.get("phone"),
-        email: f.get("email"),
         address,
         note: f.get("note"),
         items: lines.map((l) => ({
@@ -416,18 +415,6 @@ export function CartCheckout({ products, checkout = false }: { products: Product
                 disabled={busy}
                 aria-invalid={errorField === "phone" || undefined}
                 aria-describedby={errorField === "phone" ? "order-error" : undefined}
-              />
-            </label>
-            <label>
-              Email (không bắt buộc)
-              <input
-                name="email"
-                type="email"
-                maxLength={254}
-                autoComplete="email"
-                disabled={busy}
-                aria-invalid={errorField === "email" || undefined}
-                aria-describedby={errorField === "email" ? "order-error" : undefined}
               />
             </label>
             <OrderAddress disabled={busy} invalid={errorField === "address"} />

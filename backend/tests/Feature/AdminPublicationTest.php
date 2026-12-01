@@ -33,9 +33,9 @@ class AdminPublicationTest extends TestCase
 
     public function test_editor_generates_preview_and_admin_approves_exact_digest(): void
     {
-        $editor = User::factory()->create();
+        $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($editor);
         $job = PublicationService::createCandidate($editor, $this->snapshot());
@@ -48,7 +48,7 @@ class AdminPublicationTest extends TestCase
 
     public function test_filament_create_publication_page_runs_preview_and_persists_candidate(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['email' => 'admin2@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
         $path = $this->snapshot();
@@ -63,7 +63,7 @@ class AdminPublicationTest extends TestCase
 
     public function test_approval_requires_unchanged_snapshot_and_never_publishes_automatically(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['email' => 'admin3@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
         $job = PublicationService::createCandidate($admin, $this->snapshot());

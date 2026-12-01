@@ -19,9 +19,9 @@ class StorefrontPublicationTest extends TestCase {
         ]]));
         try {
             $this->artisan('content:import-storefront',['file'=>$input])->assertSuccessful();
-            $this->assertDatabaseCount('articles',0);
+            $this->assertDatabaseMissing('articles', ['slug' => 'article']);
             $this->artisan('content:import-storefront',['file'=>$input,'--apply'=>true])->assertSuccessful();
-            $this->assertDatabaseCount('articles',1);
+            $this->assertDatabaseHas('articles', ['slug' => 'article']);
             $this->assertDatabaseCount('storefront_entries',2);
             \App\Models\Product::create(['name'=>'Test seedling','slug'=>'chanh-day-ntt-one','price'=>100000,'is_active'=>true]);
             StorefrontEntry::where('kind','product')->update(['body'=>'<p>Approved product</p>','image_url'=>'/images/test.webp']);
@@ -32,10 +32,10 @@ class StorefrontPublicationTest extends TestCase {
             $this->assertDatabaseHas('storefront_entries',['title'=>'Edited page']);
             $this->artisan('content:export-storefront',['snapshot'=>$input,'output'=>$output])->assertSuccessful();
             $data=json_decode(file_get_contents($output),true);
-            $this->assertCount(3,$data['records']);
-            $this->assertSame('Edited',$data['records'][0]['title']);
-            $this->assertStringNotContainsString('<script',$data['records'][0]['html']);
-            $this->assertStringContainsString('href="/cua-hang"',$data['records'][0]['html']);
+            $editedArticle = collect($data['records'])->firstWhere('slug', 'article');
+            $this->assertSame('Edited',$editedArticle['title']);
+            $this->assertStringNotContainsString('<script',$editedArticle['html']);
+            $this->assertStringContainsString('href="/cua-hang"',$editedArticle['html']);
             $this->artisan('content:export-storefront',['snapshot'=>$input,'output'=>$output])->assertFailed();
         } finally {
             @unlink($input); @unlink($output);

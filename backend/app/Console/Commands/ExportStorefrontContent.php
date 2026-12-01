@@ -4,12 +4,13 @@ namespace App\Console\Commands;
 
 use App\Models\Article;
 use App\Models\ContentRedirect;
-use App\Models\MediaAsset;
 use App\Models\Product;
 use App\Models\StorefrontEntry;
+use App\Support\MediaLibrary;
 use App\Support\ProductEditorial;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -67,8 +68,8 @@ class ExportStorefrontContent extends Command
             if (blank($url)) {
                 return '';
             }
-            if (preg_match('~^/storage/(editorial/[a-f0-9]{2}/[a-f0-9]{64}\\.(?:jpg|png|webp|avif))$~D', $url, $matches)) {
-                $asset = MediaAsset::query()->where('path', $matches[1])->first();
+            if (preg_match('~^/storage/('.MediaLibrary::EDITORIAL_PATH.')$~D', $url, $matches)) {
+                $asset = MediaLibrary::findByPublishedPath($matches[1]);
                 if (! $asset || ! Storage::disk('public')->exists($matches[1])) {
                     throw new \RuntimeException('CMS media not found: '.$url);
                 }
@@ -85,7 +86,7 @@ class ExportStorefrontContent extends Command
             if (preg_match('~(?:https?://)?(?:www\\.)?chanhdayngocthuytien\\.vn(?:/|\\b)~i', $html)) {
                 throw new \RuntimeException('Content still contains WordPress references.');
             }
-            $html = preg_replace_callback('~/storage/editorial/[a-f0-9]{2}/[a-f0-9]{64}\\.(?:jpg|png|webp|avif)~',
+            $html = preg_replace_callback('~/storage/'.MediaLibrary::EDITORIAL_PATH.'~',
                 fn ($match) => $localImage($match[0]), (string) $html);
 
             return $sanitizer->sanitize($html);
@@ -103,7 +104,8 @@ class ExportStorefrontContent extends Command
                 if (! $r && in_array($a->slug, $originalSlugs, true)) {
                     throw new \RuntimeException('Article slug collides with an existing page: '.$a->slug);
                 }
-                if (blank($a->body)) {
+                $body = $this->articleBody($a);
+                if (blank($body)) {
                     throw new \RuntimeException('Empty published article: '.$a->slug);
                 }
                 if (! preg_match('/^[a-z0-9-]+$/D', $a->slug)) {
@@ -113,7 +115,7 @@ class ExportStorefrontContent extends Command
                 $r = $r ?? ['kind' => 'post', 'id' => $a->id, 'slug' => $a->slug, 'url' => '', 'categories' => [], 'gallery' => [], 'extraImages' => [], 'videos' => []];
                 $r['title'] = $a->title;
                 $r['summary'] = $a->excerpt ?? '';
-                $r['html'] = $safeBody($a->body);
+                $r['html'] = $safeBody($body);
                 $r['image'] = $localImage($a->image_url);
                 $r['date'] = $a->published_at?->toIso8601String() ?? ($r['date'] ?? '');
                 $r['modified'] = $a->updated_at?->toIso8601String() ?? $r['date'];
@@ -172,10 +174,10 @@ class ExportStorefrontContent extends Command
             $data['redirects'] = ContentRedirect::query()->orderBy('source_path')->get(['source_path', 'destination_path'])
                 ->map(fn ($redirect) => ['source' => $redirect->source_path, 'destination' => $redirect->destination_path])->all();
             $published = json_encode($records, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            preg_match_all('~/images/(editorial/[a-f0-9]{2}/[a-f0-9]{64}\\.(?:jpg|png|webp|avif))~', $published, $mediaMatches);
+            preg_match_all('~/images/('.MediaLibrary::EDITORIAL_PATH.')~', $published, $mediaMatches);
             $data['media'] = [];
             foreach (array_unique($mediaMatches[1]) as $path) {
-                $asset = MediaAsset::query()->where('path', $path)->first();
+                $asset = MediaLibrary::findByPublishedPath($path);
                 $disk = Storage::disk('public');
                 if (! $asset || ! $disk->exists($path) || hash_file('sha256', $disk->path($path)) !== $asset->sha256) {
                     throw new \RuntimeException('Published media checksum mismatch: '.$path);
@@ -200,5 +202,30 @@ class ExportStorefrontContent extends Command
         $this->info('Exported '.count($records).' public records to a new file. Review, validate assets and build before deployment.');
 
         return self::SUCCESS;
+    }
+
+    private function articleBody(Article $article): string
+    {
+        if (filled($article->body)) {
+            return $article->body;
+        }
+
+        return collect($article->content_blocks ?? [])->map(function (array $block): string {
+            $data = $block['data'] ?? [];
+
+            return match ($block['type'] ?? null) {
+                'text' => Str::markdown((string) ($data['text'] ?? ''), [
+                    'html_input' => 'strip', 'allow_unsafe_links' => false,
+                ]),
+                'rich_text' => (string) ($data['html'] ?? ''),
+                'image' => filled($data['path'] ?? null)
+                    ? '<figure><img src="/storage/'.e($data['path']).'" alt="'.e($data['alt'] ?? '').'"></figure>'
+                    : '',
+                'video' => filled($data['url'] ?? null)
+                    ? '<p><a href="'.e($data['url']).'">'.e($data['title'] ?? 'Xem video').'</a></p>'
+                    : '',
+                default => '',
+            };
+        })->implode("\n");
     }
 }
