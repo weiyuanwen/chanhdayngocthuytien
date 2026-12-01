@@ -10,7 +10,6 @@ import Link from "next/link";
 import { X, Check } from "lucide-react";
 import { PlantCalculator } from "@/components/premium-home";
 import { PremiumHeader } from "@/components/premium-header";
-import { SiteFooter } from "@/components/site-footer";
 import { ContactFloat } from "@/components/contact-float";
 import { StoreSearchField } from "./store-search-field";
 type HomeArticle={slug:string;title:string;summary:string;image:string;date:string;category:string};
@@ -62,7 +61,6 @@ type ApiProduct = { slug: string; name: string; category: string; description: s
 const formatMoney = new Intl.NumberFormat("vi-VN");
 const money = (value: number) => formatMoney.format(value) + " ₫";
 const StableVideos = memo(TechnicalVideos);
-const StableFooter = memo(SiteFooter);
 const StableContact = memo(ContactFloat);
 const StableCalculator = memo(PlantCalculator);
 const callConsultant = () => window.location.assign("tel:0987358181");
@@ -206,7 +204,6 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
     <section className="contact-band" id="contact"><div className="container contact-inner"><div><div className="section-kicker">CÙNG BẮT ĐẦU MỘT VỤ MÙA TỐT</div><h2>Vườn mình đang cần<br/><em>giống nào nhỉ?</em></h2></div><a href="tel:0987358181" className="contact-call"><span>Gọi đội ngũ Ngọc Thủy Tiên</span><strong>0987 35 81 81</strong></a></div></section>
 
     </main>
-    <StableFooter />
 
     <StableContact />
     <dialog ref={dialogRef} className="order-modal premium-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();closeOrder();}} onPointerDown={e=>{backdropDown.current=e.target===e.currentTarget;}} onClick={e=>{if(backdropDown.current&&e.target===e.currentTarget)closeOrder();backdropDown.current=false;}}><div className="premium-dialog-content" key={orderSession}>{selected&&<><button ref={modalCloseRef} type="button" disabled={busy} className="modal-close" onClick={closeOrder} aria-label="Đóng"><X size={23}/></button>{sent ? <div className="success-state"><span className="success-icon"><Check size={24}/></span><div className="section-kicker">ĐÃ GỬI YÊU CẦU {receipt&&" #"+receipt}</div><h2 id="order-title" tabIndex={-1}>Cảm ơn bạn đã<br/><em>tin tưởng Ngọc Thủy Tiên.</em></h2><p>Đội ngũ chăm sóc khách hàng sẽ liên hệ để xác nhận sản phẩm, số lượng và phí vận chuyển trước khi gửi hàng COD.</p><button type="button" className="button button-primary" onClick={closeOrder}>Hoàn tất</button></div> : <><div className="section-kicker">CHÚNG TÔI SẼ GỌI XÁC NHẬN</div><h2 id="order-title" className="order-form-title">Nhập thông tin đặt hàng</h2><div className="selected-product"><div className="selected-thumb" style={{ backgroundImage: `url("${selected.image}")` }}/><div><small>SẢN PHẨM BẠN CHỌN</small><strong>{selected.name}</strong><span>{money(selected.price)} / thùng</span></div></div><form onSubmit={submitOrder}><label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name"/></label><div className="form-row"><label>Số điện thoại (bắt buộc)<input name="phone" required type="tel" minLength={9} maxLength={18} placeholder="09xx xxx xxx" autoComplete="tel"/></label><label>Số thùng<input name="quantity" inputMode="numeric" type="number" min="1" max="999" value={quantity} onChange={e=>setQuantity(e.target.value)} required/></label></div><OrderAddress/>{error && <p className="form-error" role="alert">{error}</p>}<div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity)>=1&&Number(quantity)<=999&&Number.isInteger(Number(quantity))?money(selected.price*Number(quantity)):"—"}</strong></div><button className="button button-primary submit-button" disabled={busy} aria-busy={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu"}</button></form></>}</>}</div></dialog>
