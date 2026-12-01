@@ -78,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={beVietnamPro.variable}>
       <head><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
-      <body>{children}<Suspense fallback={null}><NavigationSkeleton /></Suspense><GoogleAnalytics /></body>
+      <body><Suspense fallback={null}><NavigationSkeleton /></Suspense>{children}<GoogleAnalytics /></body>
     </html>
   );
 }

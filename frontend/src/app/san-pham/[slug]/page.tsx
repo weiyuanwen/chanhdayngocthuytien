@@ -1,3 +1,4 @@
+import { PageLoader } from "@/components/page-loader";
 import "./product.css";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function ProductPage(props: Props) {
-  return <Suspense fallback={<main className="article-page" role="status">Đang tải nội dung…</main>}>
+  return <Suspense fallback={<PageLoader />}>
     <PageContent {...props} />
   </Suspense>;
 }

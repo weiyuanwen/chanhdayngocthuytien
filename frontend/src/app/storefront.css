@@ -1,5 +1,5 @@
 /* Shared visual language for the migrated storefront. */
-/* Route-boundary skeletons keep the same visual geometry and do not load assets. */
+/* Route-boundary skeletons keep the destination page geometry. */
 .navigation-skeleton-overlay {
   position: fixed;
   inset: 74px 0 0;
@@ -25,6 +25,20 @@
   .premium-search-loading-rows {
     grid-template-columns: 1fr;
   }
+}
+.page-skeleton-loader {
+  position: absolute;
+  inset: clamp(5.5rem, 17svh, 12rem) 0 auto;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.page-skeleton-root:not(.is-embedded) {
+  position: relative;
+}
+.page-skeleton-loader + .page-skeleton-main {
+  opacity: 0.34;
 }
 .page-skeleton-root .sr-only {
   position: absolute;
