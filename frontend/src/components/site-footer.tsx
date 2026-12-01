@@ -23,9 +23,9 @@ export function SiteFooter() {
     <footer className="footer">
       <div className="container footer-main">
         <div className="footer-brand">
-          <a href="/" className="brand" aria-label="Giống Chanh Dây Ngọc Thủy Tiên">
+          <Link href="/" className="brand" aria-label="Giống Chanh Dây Ngọc Thủy Tiên">
             <Image className="footer-logo" src="/images/logo-ngoc-thuy-tien.png" alt="Logo Ngọc Thủy Tiên" width={499} height={500}/>
-          </a>
+          </Link>
           <p>Ngọc Thủy Tiên chuyên sản xuất và cung cấp cây giống chanh dây khỏe mạnh, đồng đều; đồng hành cùng nhà vườn từ lựa chọn giống đến kỹ thuật canh tác.</p>
           <strong className="footer-company">CÔNG TY TNHH SX &amp; TM NGỌC THỦY TIÊN</strong>
           <span className="footer-tax">MSDN: 5901198058</span>
@@ -61,7 +61,7 @@ export function SiteFooter() {
           <Link key={index} href={href.startsWith("#") ? "/" + href : href}>{label}</Link>
         )}
       </div>
-      <div className="container footer-bottom"><span>© 2026 <strong>Công Ty TNHH SX &amp; TM Ngọc Thủy Tiên</strong></span><a href="/">Trang chủ</a></div>
+      <div className="container footer-bottom"><span>© 2026 <strong>Công Ty TNHH SX &amp; TM Ngọc Thủy Tiên</strong></span><Link href="/">Trang chủ</Link></div>
     </footer>
   </div>;
 }

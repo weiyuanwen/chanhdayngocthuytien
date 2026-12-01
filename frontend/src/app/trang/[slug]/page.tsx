@@ -3,11 +3,14 @@ import { externalEditorialSource } from "@/data/blog-api";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PremiumHeader } from "@/components/premium-header";
+import { SiteFooter } from "@/components/site-footer";
 import { ContactFloat } from "@/components/contact-float";
 import { contentOrigin } from "@/lib/public-site-settings";
+import styles from "./about-page.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 type StaticPage = { slug: string; title: string; summary?: string | null; body: string; source_url?: string | null };
@@ -58,6 +61,45 @@ async function PageContent({ params }: Props) {
   const page = await getStaticPage((await params).slug);
 
   const source = externalEditorialSource(page.source_url);
+
+  if (page.slug === "gioi-thieu") {
+    return <div className="premium-home">
+      <PremiumHeader home={false} />
+      <main className={styles.page} id="article-content" tabIndex={-1}>
+        <div className={styles.container}>
+          <Breadcrumb current={page.title} />
+          <article>
+            <header className={styles.hero}>
+              <div className={styles.intro}>
+                <h1>Nhà vườn <span>Ngọc Thủy Tiên</span></h1>
+                <p>{page.summary?.trim() || "Vườn ươm cây giống chanh dây tại Chư Sê, Gia Lai, đồng hành cùng bà con từ chọn giống đến chăm sóc sau trồng."}</p>
+                <div className={styles.actions}>
+                  <Link href="/trang/giong-chanh-day-ngoc-thuy-tien">Khám phá cây giống</Link>
+                  <Link href="/#contact">Liên hệ nhà vườn</Link>
+                </div>
+              </div>
+              <Image
+                className={styles.photo}
+                src="/images/nursery/nursery-800.webp"
+                alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai"
+                width={800}
+                height={600}
+                sizes="(max-width: 760px) 100vw, 56vw"
+                preload
+              />
+            </header>
+            <div className={styles.story}>
+              <div className={`article-detail-body ${styles.body}`}
+                dangerouslySetInnerHTML={{ __html: page.body }} />
+              {source && <a className={styles.source} href={source} rel="noreferrer">Xem thông tin nguồn</a>}
+            </div>
+          </article>
+        </div>
+      </main>
+      <SiteFooter />
+      <ContactFloat />
+    </div>;
+  }
 
   return <div className="premium-home premium-article">
     <PremiumHeader home={false} />
