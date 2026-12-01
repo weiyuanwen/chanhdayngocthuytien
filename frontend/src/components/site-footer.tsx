@@ -4,15 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CompanyMap } from "@/components/premium-home";
+import { defaultNavigation, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
 import type { HomepageContent } from "@/lib/homepage-content";
 
 export function SiteFooter() {
-  const [content, setContent] = useState<HomepageContent>();
+  const [content, setContent] = useState<HomepageContent & Partial<WebsiteNavigation>>();
 
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/homepage", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() as Promise<HomepageContent> : undefined)
+      .then((response) => response.ok ? response.json() as Promise<HomepageContent & Partial<WebsiteNavigation>> : undefined)
       .then((result) => { if (result && !controller.signal.aborted) setContent(result); })
       .catch(() => {});
     return () => controller.abort();
@@ -30,24 +31,14 @@ export function SiteFooter() {
           <span className="footer-tax">MSDN: 5901198058</span>
         </div>
 
-        <div className="footer-group">
-          <h3>CÂY GIỐNG CHANH DÂY</h3>
-          <a href="/san-pham/chanh-day-ntt-one">Giống Chanh Dây NTT ONE</a>
-          <a href="/san-pham/chanh-day-ntt-gold">Giống Chanh Dây NTT GOLD</a>
-          <a href="/san-pham/chanh-day-dai-nong-1">Giống Chanh Dây Đài Nông 1</a>
-          <a href="/san-pham/chanh-day-summit">Giống Chanh Dây SUMMIT</a>
-          <a href="/#products">Xem Tất Cả Cây Giống</a>
-        </div>
-
-        <div className="footer-group">
-          <h3>KIẾN THỨC NHÀ VƯỜN</h3>
-          <a href="/bai-viet">Kỹ Thuật Trồng Chanh Dây</a>
-          <a href="/bai-viet">Chăm Sóc Chanh Dây</a>
-          <a href="/bai-viet">Bệnh Hại Chanh Dây</a>
-          <a href="/bai-viet">Dinh Dưỡng Chanh Dây</a>
-          <Link href="/video-ky-thuat">Video Kỹ Thuật</Link>
-          <a href="/lien-he">Liên Hệ Kỹ Thuật</a>
-        </div>
+        {(content?.footer_groups ?? defaultNavigation.footer_groups).filter(group => group.visible).map((group, index) =>
+          <div className="footer-group" key={index}>
+            <h3>{group.label}</h3>
+            {visibleMenuLinks(group.links).map(({ label, href }, linkIndex) =>
+              <Link key={linkIndex} href={href.startsWith("#") ? "/" + href : href}>{label}</Link>
+            )}
+          </div>
+        )}
 
         <div className="footer-group footer-contact-info">
           <h3>LIÊN HỆ NGỌC THỦY TIÊN</h3>
@@ -66,12 +57,9 @@ export function SiteFooter() {
       </div>
 
       <div className="container footer-legal">
-        <a href="/trang/chinh-sach-bao-mat-thong-tin">Bảo mật</a>
-        <Link href="/trang/giao-hang-van-chuyen">Vận chuyển</Link>
-        <Link href="/trang/chinh-sach-thanh-toan">Thanh toán</Link>
-        <a href="/trang/chinh-sach-doi-tra-hang">Đổi trả</a>
-        <Link href="/trang/chinh-sach-gia">Chính sách giá</Link>
-        <a href="/lien-he">Liên hệ</a>
+        {visibleMenuLinks(content?.footer_links ?? defaultNavigation.footer_links).map(({ label, href }, index) =>
+          <Link key={index} href={href.startsWith("#") ? "/" + href : href}>{label}</Link>
+        )}
       </div>
       <div className="container footer-bottom"><span>© 2026 <strong>Công Ty TNHH SX &amp; TM Ngọc Thủy Tiên</strong></span><a href="/">Trang chủ</a></div>
     </footer>

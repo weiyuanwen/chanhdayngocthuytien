@@ -1,21 +1,33 @@
 "use client";
+import { defaultNavigation, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
 import type { HomepageContent } from "@/lib/homepage-content";
 
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import Image from "next/image";
-import { seedlingNavigation } from "@/data/seedling-navigation";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X, Phone, Search, Play, MapPin, Navigation, Calculator, Headphones } from "lucide-react";
 
-const groups = [
-  { label: "Cây giống", links: seedlingNavigation.map(({ name, slug }) => [name, `/san-pham/${slug}`]), extra: [["Xem tất cả cây giống", "#products"], ["So sánh các giống", "#compare"], ["Tính số cây cần trồng", "#calculator"]] },
-  { label: "Vườn ươm", links: [["Năng lực sản xuất", "#about"], ["Hành trình cây giống", "#journey"]], extra: [["Giới thiệu công ty", "/trang/gioi-thieu"], ["Địa chỉ vườn ươm", "/lien-he"]] },
-  { label: "Kỹ thuật", links: [["Video kỹ thuật", "/video-ky-thuat"], ["Bài viết", "/bai-viet"]], extra: [["Hỗ trợ kỹ thuật", "tel:0966926778"]] },
-  { label: "Hỗ trợ", links: [["Tư vấn chọn giống", "#calculator"], ["Liên hệ", "/lien-he"]], extra: [["Vận chuyển", "/trang/giao-hang-van-chuyen"], ["Đổi trả", "/trang/chinh-sach-doi-tra-hang"]] },
-];
-
 export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
+  const [navigation, setNavigation] = useState<WebsiteNavigation>(defaultNavigation);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/homepage", { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const published: Partial<WebsiteNavigation> = await response.json();
+        if (!controller.signal.aborted) setNavigation({
+          ...defaultNavigation,
+          header_groups: published.header_groups ?? defaultNavigation.header_groups,
+          header_links: published.header_links ?? defaultNavigation.header_links,
+        });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const groups = navigation.header_groups.filter(group => group.visible);
+  const directLinks = visibleMenuLinks(navigation.header_links);
+
   const [active, setActive] = useState<number | null>(null);
   const [lastDesktop, setLastDesktop] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -125,8 +137,8 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
       <div className="container premium-nav">
         <Link href="/" className="premium-brand" onClick={navigateHome}><Image src="/images/logo-ngoc-thuy-tien.png" alt="" width={62} height={62} sizes="(max-width: 767px) 102px, 43px" quality={75}/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
-          {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
-          <Link href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+          {groups.map((g, i) => <button key={i} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => { if (e.pointerType==="mouse" && desktopOpen && active!==i) {cancelHover(); hoverTimer.current=setTimeout(()=>selectDesktop(i),90);} }} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i)close();else selectDesktop(i); }}>{g.label}</button>)}
+          {directLinks.map(({ label, href }, index) => <Link key={index} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}
         </nav>
         <div className="premium-nav-actions">
           <Link className="premium-icon" href={route("#products")} aria-label="Tìm cây giống" onClick={e=>navigateAnchor(e,"#products")}><Search size={21}/></Link>
@@ -135,11 +147,11 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
         </div>
       </div>
       <div id="premium-mega" className={"premium-mega" + (desktopOpen ? " is-expanded" : "")} inert={!desktopOpen}><div className="premium-mega-clip">
-        <div className="container premium-mega-content"><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{group.links.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><div><p>Thông tin hữu ích</p>{group.extra.map(([name, href]) => <Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div><aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
+        <div className="container premium-mega-content">{group && <><div><p>Khám phá {group.label.toLocaleLowerCase("vi")}</p>{visibleMenuLinks(group.links).map(({ label, href }, index) => <Link key={index} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}</div><div>{visibleMenuLinks(group.extra).length > 0 && <p>Thông tin hữu ích</p>}{visibleMenuLinks(group.extra).map(({ label, href }, index) => <Link key={index} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}</div></>}<aside><p>Chọn đúng giống cho vườn của bạn.</p><a href="tel:0987358181"><Phone size={17}/> 0987 35 81 81</a></aside></div>
       </div></div>
       <div id="premium-mobile-nav" className={"premium-mega premium-mobile-nav" + (mobile ? " is-expanded" : "")} inert={!mobile}><div className="premium-mega-clip"><nav className="container premium-mobile-list" aria-label="Menu mobile">
-        {groups.map((g,i) => <div key={g.label}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...g.links,...g.extra].map(([name,href])=><Link key={name} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{name}</Link>)}</div></div></div>)}
-        <Link href="/lien-he" onClick={e=>navigateAnchor(e,"/lien-he")}>Liên hệ</Link>
+        {groups.map((g,i) => <div key={i}><button type="button" aria-expanded={mobileGroup===i} aria-controls={"premium-mobile-group-"+i} onClick={() => setMobileGroup(current=>current===i?null:i)}>{g.label}<ChevronDown size={20}/></button><div id={"premium-mobile-group-"+i} className={"premium-mobile-sub"+(mobileGroup===i?" is-expanded":"")} inert={mobileGroup!==i}><div>{[...visibleMenuLinks(g.links), ...visibleMenuLinks(g.extra)].map(({label,href}, index)=><Link key={index} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}</div></div></div>)}
+        {directLinks.map(({ label, href }, index) => <Link key={index} href={route(href)} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}
         <section className="menu-discovery" aria-label="Khám phá và tiện ích nhà vườn">
           <p className="menu-discovery-kicker">BẮT ĐẦU MÙA VỤ MỚI</p>
           <Link className="menu-discovery-feature" href={route("#products")} onClick={e=>navigateAnchor(e,"#products")}>
