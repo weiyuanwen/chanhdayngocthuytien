@@ -2,7 +2,17 @@ import Script from "next/script";
 
 export function GoogleAnalytics() {
   const id = process.env.NEXT_PUBLIC_GA4_ID;
-  if (process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview" || !id || !/^G-[A-Z0-9]+$/.test(id)) return null;
+  if (process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview") return null;
+
+  if (!id || !/^G-[A-Z0-9]+$/.test(id)) {
+    return <Script id="ga4-gateway-config" strategy="afterInteractive">{`
+      if (location.hostname === 'chanhdayngocthuytien.vn' || location.hostname === 'www.chanhdayngocthuytien.vn') {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag('config', 'G-283T9XPDB7', { send_page_view: false });
+      }
+    `}</Script>;
+  }
 
   return <>
     <Script id="ga4-init" strategy="afterInteractive">{`
