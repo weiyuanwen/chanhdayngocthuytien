@@ -113,6 +113,17 @@ export async function submitRequest(
     throw new SubmissionError("Chưa xác nhận được mã yêu cầu. Vui lòng thử lại cùng thông tin.");
   return number as number;
 }
-export function sendOrder(payload: object, attempt: OrderAttempt) {
-  return submitRequest("orders", payload, attempt);
+export async function sendOrder(payload: object, attempt: OrderAttempt) {
+  const orderNumber = await submitRequest("orders", payload, attempt);
+  try {
+    const analytics = window as Window & { dataLayer?: unknown[] };
+    analytics.dataLayer ??= [];
+    analytics.dataLayer.push({
+      event: "order_form_success",
+      form_type: "seedling_order",
+    });
+  } catch {
+    // Analytics must not interrupt the confirmation of a saved order.
+  }
+  return orderNumber;
 }
