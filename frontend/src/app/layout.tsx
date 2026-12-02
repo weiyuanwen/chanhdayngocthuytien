@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/site-footer";
 import { GoogleAnalytics } from "@/components/google-analytics";
+import { MetaPixel } from "@/components/meta-pixel";
 import { NavigationSkeleton } from "@/components/navigation-skeleton";
 import { Suspense } from "react";
 import { siteOrigin } from "@/lib/site-seo";
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SiteFooter />
         <GoogleAnalytics />
+        <Suspense fallback={null}><MetaPixel /></Suspense>
       </body>
     </html>
   );
