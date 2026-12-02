@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Models\Order;
+use App\Support\OrderStatuses;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -34,11 +35,8 @@ class OrdersTable
                     ->label('Điện thoại')
                     ->searchable(),
                 TextColumn::make('status')
-                    ->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
-                        'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy', default => $state,
-                    })->color(fn (string $state): string => match ($state) {
-                        'pending_confirmation' => 'warning', 'cancelled' => 'danger', 'completed' => 'success', default => 'info'
+                    ->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => OrderStatuses::label($state))->color(fn (string $state): string => match ($state) {
+                        'pending_confirmation' => 'warning', 'cancelled', 'customer_cancelled' => 'gray', 'returned' => 'danger', 'completed' => 'success', default => 'info'
                     }),
                 TextColumn::make('subtotal')
                     ->label('Tạm tính')->numeric(decimalPlaces: 0)->suffix(' ₫')
@@ -59,10 +57,7 @@ class OrdersTable
             ])
             ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
             ->filters([
-                SelectFilter::make('status')->label('Trạng thái')->options([
-                    'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
-                    'shipping' => 'Đang giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã hủy',
-                ]),
+                SelectFilter::make('status')->label('Trạng thái')->options(fn (): array => OrderStatuses::options()),
             ])
             ->recordActions([
                 EditAction::make(),

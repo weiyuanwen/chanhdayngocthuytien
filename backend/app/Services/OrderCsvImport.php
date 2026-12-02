@@ -7,9 +7,11 @@ use App\Models\Carrier;
 use App\Models\StaffMember;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\OrderStatuses;
 use DateTimeImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use OpenSpout\Common\Exception\OpenSpoutException;
 use Rap2hpoutre\FastExcel\FastExcel;
 use RuntimeException;
@@ -66,6 +68,7 @@ class OrderCsvImport
                 $occurrences = [];
                 $line = 0;
                 $headers = [];
+                $statusLookup = OrderStatuses::importLookup();
 
                 foreach ($reader->importLazy($file) as $cells) {
                     $line++;
@@ -77,7 +80,7 @@ class OrderCsvImport
                     if ($line === 1) {
                         $headers = array_map(fn (string $cell): string => OrderAddresses::normalize(ltrim($cell, "\xEF\xBB\xBF")), $row);
                         if (! in_array($headers, [self::HEADERS_WITH_DEPOSIT, self::SIMPLIFIED_HEADERS, self::CURRENT_HEADERS, self::HEADERS], true)) {
-                            throw new RuntimeException('Tệp cần đúng mẫu 17 cột A–Q, từ Ghi chú đến Nguồn, hoặc đúng cấu trúc mẫu đã được hỗ trợ trước đó.');
+                            throw new RuntimeException($this->headerError($row, $headers));
                         }
 
                         continue;
@@ -90,8 +93,14 @@ class OrderCsvImport
                     $counts['total']++;
 
                     try {
-                        if (count($row) !== count($headers) || $row[1] === '' || ! mb_check_encoding(implode('', $row), 'UTF-8')) {
-                            throw new RuntimeException('Thiếu thông tin, sai số cột hoặc sai định dạng UTF-8.');
+                        if (count($row) !== count($headers)) {
+                            throw new RuntimeException('Có '.count($row).' cột, cần '.count($headers).' cột như hàng tiêu đề.');
+                        }
+                        if ($row[1] === '') {
+                            throw new RuntimeException('Thiếu tên khách hàng ở cột B.');
+                        }
+                        if (! mb_check_encoding(implode('', $row), 'UTF-8')) {
+                            throw new RuntimeException('Ký tự không hợp lệ. Hãy lưu tệp dưới dạng CSV UTF-8 rồi nhập lại.');
                         }
 
                         $source = array_combine($headers, $row);
@@ -109,7 +118,7 @@ class OrderCsvImport
                         $hash = hash('sha256', json_encode($row, JSON_THROW_ON_ERROR));
                         $occurrences[$hash] = ($occurrences[$hash] ?? 0) + 1;
                         $key = hash('sha256', $hash.':'.$occurrences[$hash]);
-                        $created = DB::transaction(fn (): bool => $this->importRow($row, $key, $source, $this->money($received)));
+                        $created = DB::transaction(fn (): bool => $this->importRow($row, $key, $source, $this->money($received), $statusLookup));
                         $counts[$created ? 'created' : 'skipped']++;
                     } catch (QueryException $exception) {
                         throw $exception;
@@ -132,7 +141,39 @@ class OrderCsvImport
         }
     }
 
-    private function importRow(array $row, string $key, array $source, ?int $received): bool
+    private function headerError(array $row, array $headers): string
+    {
+        $template = file_get_contents(resource_path('templates/mau-theo-doi-don-hang.csv'));
+        $labels = str_getcsv(trim(ltrim($template, "\xEF\xBB\xBF")), escape: '');
+        $errors = ['Hàng tiêu đề (dòng 1) chưa khớp mẫu 17 cột A–Q.'];
+
+        if (count($headers) !== count(self::HEADERS)) {
+            $errors[] = 'Tệp có '.count($headers).' cột; mẫu chuẩn có 17 cột.';
+        }
+
+        foreach (self::HEADERS as $index => $expected) {
+            if (($headers[$index] ?? null) === $expected) {
+                continue;
+            }
+
+            $column = chr(ord('A') + $index);
+            $label = $labels[$index] ?? $expected;
+            $actual = Str::limit(mb_scrub($row[$index] ?? '', 'UTF-8'), 80);
+            $errors[] = $actual === ''
+                ? "Cột {$column}: thiếu tiêu đề «{$label}»."
+                : "Cột {$column}: đang là «{$actual}», cần «{$label}».";
+        }
+
+        if (($headers[0] ?? null) === 'stt') {
+            $errors[] = 'Cột A: xóa các số thứ tự bên dưới trước khi đổi tiêu đề thành GHI CHÚ.';
+        }
+
+        $errors[] = 'Sửa tiêu đề hoặc tải tệp mẫu CSV, rồi nhập lại.';
+
+        return implode(PHP_EOL, $errors);
+    }
+
+    private function importRow(array $row, string $key, array $source, ?int $received, array $statusLookup): bool
     {
         if (Order::withTrashed()->where('import_key', $key)->exists()) {
             return false;
@@ -141,14 +182,8 @@ class OrderCsvImport
         [$note, $name, $status, $delivery, $variety, $quantity, $address, $province, $phone,
             $unitPrice, $total, $deposit, $carrier, $type, $employee, $closed, $channel] = $row;
 
-        $status = match (OrderAddresses::normalize($status)) {
-            'da giao' => 'completed',
-            'chua giao' => 'confirmed',
-            'huy hang', 'da huy' => 'cancelled',
-            'hoan hang' => 'returned',
-            '' => 'pending_confirmation',
-            default => throw new RuntimeException('Tình trạng đơn không nằm trong mẫu.'),
-        };
+        $status = $statusLookup[OrderAddresses::normalize($status)]
+            ?? throw new RuntimeException('Tình trạng đơn chưa có trong Cài đặt → Đơn hàng.');
 
         $type = match (OrderAddresses::normalize($type)) {
             'khach moi' => 'new',

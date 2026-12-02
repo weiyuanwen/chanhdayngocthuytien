@@ -45,7 +45,7 @@
                                             @endif
                                             <small>{{ $order->created_at?->format('d/m/Y H:i') }} · {{ number_format($order->subtotal, 0, ',', '.') }} ₫</small>
                                         </div>
-                                        <x-filament::badge>{{ \App\Models\Order::STATUSES[$order->status] ?? $order->status }}</x-filament::badge>
+                                        <x-filament::badge>{{ \App\Support\OrderStatuses::label($order->status) }}</x-filament::badge>
                                         @if (\App\Filament\Resources\Orders\OrderResource::canEdit($order))
                                             <x-filament::link :href="\App\Filament\Resources\Orders\OrderResource::getUrl('edit', ['record' => $order])">Xem đơn</x-filament::link>
                                         @endif

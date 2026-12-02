@@ -6,7 +6,7 @@ use App\Filament\Resources\Orders\OrderResource;
 use App\Services\OrderCsvImport;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
-use Filament\Notifications\Notification;
+use Filament\Schemas\Schema;
 use Illuminate\Database\QueryException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
@@ -22,6 +22,15 @@ final class ImportOrdersCsvAction
             ->modalHeading('Nhập bảng theo dõi đơn hàng')
             ->modalDescription('Chọn CSV UTF-8 hoặc Excel (.xlsx) theo mẫu 17 cột A–Q, từ Ghi chú đến Nguồn. Cột L là Tiền cọc, cột M là Nhà xe. Dòng hợp lệ được lưu, đơn trùng được bỏ qua.')
             ->modalSubmitActionLabel('Nhập đơn hàng')
+            ->mountUsing(function (Schema $schema, $livewire): void {
+                $livewire->orderImportError = null;
+                $livewire->orderImportResult = null;
+                $schema->fill();
+            })
+            ->modalContent(fn ($livewire) => view('filament.orders.import-feedback', [
+                'error' => $livewire->orderImportError,
+                'result' => $livewire->orderImportResult,
+            ]))
             ->extraModalFooterActions([
                 Action::make('downloadOrderTemplate')
                     ->label('Tải tệp mẫu CSV')
@@ -46,35 +55,24 @@ final class ImportOrdersCsvAction
                     ->storeFiles(false)
                     ->required(),
             ])
-            ->action(function (array $data, Action $action): void {
+            ->action(function (array $data, Action $action, $livewire): void {
                 abort_unless(OrderResource::canCreate(), 403);
+                $livewire->orderImportError = null;
+                $livewire->orderImportResult = null;
 
                 $file = $data['file'] ?? null;
                 abort_unless($file instanceof TemporaryUploadedFile, 422);
 
                 try {
-                    $counts = app(OrderCsvImport::class)->run($file);
+                    $livewire->orderImportResult = app(OrderCsvImport::class)->run($file);
                 } catch (QueryException $exception) {
                     report($exception);
-                    Notification::make()->danger()->title('Không nhập được đơn hàng')
-                        ->body('Không lưu được dữ liệu. Lần nhập đã được hủy.')->send();
-                    $action->halt();
-
-                    return;
+                    $livewire->orderImportError = 'Không lưu được dữ liệu. Lần nhập đã được hủy.';
                 } catch (RuntimeException $exception) {
-                    Notification::make()->danger()->title('Không nhập được đơn hàng')
-                        ->body($exception->getMessage())->send();
-                    $action->halt();
-
-                    return;
+                    $livewire->orderImportError = $exception->getMessage();
                 }
 
-                $notification = Notification::make()
-                    ->title('Kết quả nhập đơn hàng')
-                    ->body(new \Illuminate\Support\HtmlString(view('filament.orders.import-result', $counts)->render()))
-                    ->persistent();
-
-                ($counts['failed'] > 0 ? $notification->warning() : $notification->success())->send();
+                $action->halt();
             });
     }
 }

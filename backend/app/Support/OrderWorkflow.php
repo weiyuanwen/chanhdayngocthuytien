@@ -26,14 +26,21 @@ final class OrderWorkflow
 
     public static function canTransition(string $from, string $to): bool
     {
-        return $from === $to || in_array($to, self::NEXT[$from] ?? [], true);
+        return $from === $to || array_key_exists($to, self::options($from));
     }
 
     public static function options(string $current): array
     {
         $allowed = [$current, ...(self::NEXT[$current] ?? [])];
 
-        return array_intersect_key(self::STATUSES, array_flip($allowed));
+        $builtIn = \App\Models\Order::STATUSES;
+        $custom = OrderStatuses::custom();
+        $options = array_intersect_key($builtIn + $custom, array_flip($allowed));
+        if (in_array($current, ['pending_confirmation', 'confirmed', 'preparing', 'shipping'], true)) {
+            $options += $custom;
+        }
+
+        return $options + [$current => $current];
     }
 
     public static function validate(string $from, string $to): void

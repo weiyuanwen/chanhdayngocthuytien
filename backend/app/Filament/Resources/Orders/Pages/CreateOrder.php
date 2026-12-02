@@ -4,11 +4,14 @@ namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Pages\Concerns\HasOrderImportFeedback;
 use App\Services\OrderCustomer;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateOrder extends CreateRecord
 {
+    use HasOrderImportFeedback;
+
     protected static string $resource = OrderResource::class;
 
     protected ?bool $hasDatabaseTransactions = true;

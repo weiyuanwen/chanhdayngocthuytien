@@ -113,8 +113,8 @@ class OrderForm
                                 ->searchable()->native(false)->placeholder('Chọn nhà xe'),
                             TextInput::make('note')->label('Ghi chú')->columnSpan(['md' => 2]),
                             TextEntry::make('status_history')->label('Lịch sử xử lý')->state(fn (?Order $record): array => $record?->statusEvents->map(fn ($event) => ($event->created_at?->format('d/m/Y H:i') ?? '').' — '.
-                                    (OrderWorkflow::STATUSES[$event->previous_status] ?? $event->previous_status).' → '.
-                                    (OrderWorkflow::STATUSES[$event->next_status] ?? $event->next_status)
+                                    \App\Support\OrderStatuses::label($event->previous_status).' → '.
+                                    \App\Support\OrderStatuses::label($event->next_status)
                             )->all() ?? [])->listWithLineBreaks()->columnSpanFull(),
                             DateTimePicker::make('confirmed_at')->label('Đã xác nhận lúc')->disabled()->dehydrated(false),
                         ]),

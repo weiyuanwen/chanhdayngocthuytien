@@ -4,6 +4,10 @@ namespace App\Filament\Pages;
 
 use App\Models\WebsiteSetting;
 use App\Support\AdminPermission;
+use App\Support\OrderStatuses;
+use Filament\Actions\Action;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Actions;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -49,6 +53,28 @@ class WebsiteSettings extends Page
                     Textarea::make('maintenance_message')->label('Thông báo bảo trì')->maxLength(500),
                     Toggle::make('sitemap_enabled')->label('Bật sơ đồ trang web')->default(true)
                         ->helperText('Sơ đồ trang web lấy danh sách bài đã xuất bản và cho phép lập chỉ mục mỗi khi được truy cập.'),
+                ]),
+                Tab::make('Đơn hàng')->schema([
+                    TextEntry::make('available_order_statuses')
+                        ->label('Tình trạng đơn hàng đang dùng')
+                        ->state(fn (): array => array_values(OrderStatuses::options()))
+                        ->listWithLineBreaks(),
+                    Actions::make([
+                        Action::make('addOrderStatus')
+                            ->label('Thêm tình trạng đơn hàng')
+                            ->modalHeading('Thêm tình trạng đơn hàng')
+                            ->modalDescription('Tình trạng bổ sung dùng để kết thúc xử lý đơn và được nhận diện khi nhập CSV hoặc Excel.')
+                            ->schema([TextInput::make('label')->label('Tên tình trạng')->required()->maxLength(80)])
+                            ->modalSubmitActionLabel('Lưu tình trạng')
+                            ->action(function (array $data): void {
+                                abort_unless(static::canAccess(), 403);
+                                if (! OrderStatuses::add(trim($data['label']))) {
+                                    throw ValidationException::withMessages(['label' => 'Tên tình trạng này đã có.']);
+                                }
+
+                                Notification::make()->success()->title('Đã thêm tình trạng đơn hàng')->send();
+                            }),
+                    ]),
                 ]),
                 Tab::make('Google')->schema([
                     TextInput::make('gtm_id')->label('Mã Google Tag Manager')->regex('/^GTM-[A-Z0-9]+$/D')->maxLength(30),
