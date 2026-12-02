@@ -82,6 +82,89 @@ class OrderAddresses
         return ['address' => implode(', ', $parts), ...$codes];
     }
 
+    public function splitImportedAddress(string $address, ?string $provinceCode): ?array
+    {
+        $structured = $this->splitStructuredAddress($address);
+        if ($structured && (! $provinceCode || $structured['province_code'] === $provinceCode)) {
+            return $structured;
+        }
+
+        $province = $this->matchSuffix($address, 'province');
+        if ($province && $provinceCode && $province['code'] !== $provinceCode) {
+            return null;
+        }
+
+        $provinceCode ??= $province['code'] ?? null;
+        $localAddress = $province['remaining'] ?? $address;
+        $district = $this->matchSuffix($localAddress, 'district', $provinceCode);
+        $districtCode = $district['code'] ?? null;
+        $provinceCode ??= $district['province_code'] ?? null;
+        $street = $district['remaining'] ?? $localAddress;
+
+        $ward = $this->matchSuffix($street, 'ward', $provinceCode, $districtCode);
+        $provinceCode ??= $ward['province_code'] ?? null;
+        $districtCode ??= $ward['district_code'] ?? null;
+
+        if (! $provinceCode || ! $districtCode || blank($street)) {
+            return null;
+        }
+
+        // Keep the locality as part of a place name, such as “Bưu điện Tú An”.
+        if ($ward && $ward['separated'] && filled($ward['remaining'])) {
+            $street = $ward['remaining'];
+        }
+
+        return [
+            'address' => $street,
+            'province_code' => $provinceCode,
+            'district_code' => $districtCode,
+            'ward_code' => $ward['code'] ?? null,
+        ];
+    }
+
+    private function matchSuffix(string $address, string $level, ?string $province = null, ?string $district = null): ?array
+    {
+        $units = DB::table('address_units')->where('level', $level)
+            ->when($province, fn ($query) => $query->where('province_code', $province))
+            ->when($district, fn ($query) => $query->where('district_code', $district))
+            ->get(['code', 'name', 'type', 'province_code', 'district_code']);
+
+        preg_match_all('/[\p{L}\p{N}]+/u', $address, $tokens, PREG_OFFSET_CAPTURE);
+        foreach (array_slice($tokens[0], -12) as [, $offset]) {
+            $originalSuffix = substr($address, $offset);
+            $suffix = self::normalize($originalSuffix);
+            $matches = $units->filter(fn ($unit): bool => $suffix === self::normalize($unit->name)
+                || $suffix === self::normalize($unit->type.' '.$unit->name));
+
+            if ($matches->count() > 1 && preg_match('/[^\x00-\x7F]/u', $originalSuffix)) {
+                $withAccents = static fn (string $value): string => trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', Str::lower($value)));
+                $exactMatches = $matches->filter(fn ($unit): bool => in_array($withAccents($originalSuffix), [
+                    $withAccents($unit->name),
+                    $withAccents($unit->type.' '.$unit->name),
+                ], true));
+                if ($exactMatches->count() === 1) {
+                    $matches = $exactMatches;
+                }
+            }
+
+            if ($matches->isNotEmpty()) {
+                $prefix = substr($address, 0, $offset);
+                $match = $matches->first();
+
+
+                return $matches->count() === 1 ? [
+                    'code' => (string) $match->code,
+                    'province_code' => $match->province_code,
+                    'district_code' => $match->district_code,
+                    'separated' => preg_match('/[,;:–—-]\s*$/u', $prefix) === 1,
+                    'remaining' => preg_replace('/[\s,;:–—-]+$/u', '', $prefix),
+                ] : null;
+            }
+        }
+
+        return null;
+    }
+
     public static function normalize(string $value): string
     {
         return trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($value, 'vi'))));

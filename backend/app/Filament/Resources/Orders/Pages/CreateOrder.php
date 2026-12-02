@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Services\OrderCustomer;
 use Filament\Resources\Pages\CreateRecord;
@@ -11,6 +12,11 @@ class CreateOrder extends CreateRecord
     protected static string $resource = OrderResource::class;
 
     protected ?bool $hasDatabaseTransactions = true;
+
+    protected function getHeaderActions(): array
+    {
+        return [ImportOrdersCsvAction::make()];
+    }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

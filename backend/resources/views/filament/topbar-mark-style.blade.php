@@ -62,6 +62,19 @@
         row-gap: 1.5rem;
     }
 
+    @media (width < 1024px) {
+        .fi-panel-admin .fi-topbar {
+            position: relative;
+        }
+
+        .fi-panel-admin .fi-topbar > .ntt-topbar-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    }
+
     @media (max-width: 767px) {
         .fi-panel-admin :is(.fi-btn, .fi-sidebar-item-btn, .fi-tabs-item) {
             min-height: 2.75rem;

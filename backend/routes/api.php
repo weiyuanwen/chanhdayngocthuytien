@@ -5,10 +5,14 @@ use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Support\LegacyContentLinks;
+use App\Support\StaticPageImages;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/homepage', fn () => response()->json(\App\Models\HomepageContent::publicContent()));
-Route::get('/static-pages/{slug}', function (string $slug, LegacyContentLinks $legacyLinks) {
+Route::get('/static-page-images/{filename}', [StaticPageImages::class, 'show'])
+    ->where('filename', StaticPageImages::FILE_PATTERN);
+
+Route::get('/static-pages/{slug}', function (string $slug, LegacyContentLinks $legacyLinks, StaticPageImages $images) {
     $published = \App\Models\HomepageContent::find(1)?->published ?? [];
     $page = collect(\App\Models\HomepageContent::staticPages($published))->firstWhere('slug', $slug);
     abort_unless($page, 404);
@@ -16,7 +20,7 @@ Route::get('/static-pages/{slug}', function (string $slug, LegacyContentLinks $l
     return response()->json([
         'title' => $page['title'], 'slug' => $page['slug'],
         'summary' => $page['summary'] ?? null, 'source_url' => $page['source_url'] ?? null,
-        'body' => $legacyLinks->rewrite(str($page['body'] ?? '')->sanitizeHtml()->toString()),
+        'body' => $images->rewrite($legacyLinks->rewrite(str($page['body'] ?? '')->sanitizeHtml()->toString())),
     ]);
 })->where('slug', '[a-z0-9-]+');
 Route::get('/website-settings', fn () => response()->json(\App\Models\WebsiteSetting::current()->publicOptions()));

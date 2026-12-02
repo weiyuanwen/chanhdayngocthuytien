@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
 use App\Filament\Resources\Orders\OrderResource;
 use Filament\Resources\Pages\ListRecords;
 
@@ -11,6 +12,6 @@ class ListOrders extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [ImportOrdersCsvAction::make()];
     }
 }
