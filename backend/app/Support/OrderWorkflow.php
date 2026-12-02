@@ -40,7 +40,7 @@ final class OrderWorkflow
             $options += $custom;
         }
 
-        return $options + [$current => $current];
+        return $options + [$current => OrderStatuses::label($current)];
     }
 
     public static function validate(string $from, string $to): void
