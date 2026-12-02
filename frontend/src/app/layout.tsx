@@ -18,6 +18,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
+  other: {
+    "facebook-domain-verification": "eve6a8cc6m1wmpx4pfd7v3abrn3kpc",
+  },
   title: "Nhà vườn Ngọc Thủy Tiên | Giống chanh dây Gia Lai",
   description: "Cây giống chanh dây khỏe mạnh, tư vấn chọn giống và hỗ trợ kỹ thuật cùng nhà vườn Ngọc Thủy Tiên tại Gia Lai.",
   openGraph: {
