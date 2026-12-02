@@ -9,7 +9,12 @@ export function GoogleAnalytics() {
       if (location.hostname === 'chanhdayngocthuytien.vn' || location.hostname === 'www.chanhdayngocthuytien.vn') {
         window.dataLayer = window.dataLayer || [];
         window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
         window.gtag('config', 'G-283T9XPDB7', { send_page_view: false });
+        const loader = document.createElement('script');
+        loader.async = true;
+        loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-283T9XPDB7';
+        document.head.appendChild(loader);
       }
     `}</Script>;
   }
