@@ -19,7 +19,7 @@ import { contentOrigin } from "@/lib/public-site-settings";
 type Props={params:Promise<{slug:string}>};
 type AdminStaticPage={title:string;slug:string;summary?:string|null;body:string};
 export const ensureStatic = "navigation";
-const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/ntt-one-2","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
+const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/ntt-one-2","chinh-sach-doi-tra-hang":"/trang/chinh-sach-doi-tra-hang","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
 const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"")+"…";
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
