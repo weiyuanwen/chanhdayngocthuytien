@@ -38,6 +38,7 @@ jobs:
       - run: npm run lint:css
       - run: npm run build
       - run: node ../scripts/test-asset-aliases.mjs
+      - run: node ../scripts/test-published-articles.mjs
       - run: node ../scripts/test-sanitizer-security.mjs
       - run: node ../scripts/test-publication-media.mjs
       - name: Browser smoke — Global Search
