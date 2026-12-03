@@ -8,7 +8,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PremiumHeader } from "@/components/premium-header";
-import { SiteFooter } from "@/components/site-footer";
 import { ContactFloat } from "@/components/contact-float";
 import { contentOrigin } from "@/lib/public-site-settings";
 import { showsPolicySummary } from "@/lib/policy-page";
@@ -98,7 +97,6 @@ async function PageContent({ params }: Props) {
           </article>
         </div>
       </main>
-      <SiteFooter />
       <ContactFloat />
     </div>;
   }

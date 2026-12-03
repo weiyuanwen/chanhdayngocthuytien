@@ -5,8 +5,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PremiumHeader } from "@/components/premium-header";
-import { fetchBlogPage } from "@/data/blog-api";
-import { contentOrigin } from "@/lib/public-site-settings";
+import { articleCard, posts } from "@/data/storefront";
+
+const ARTICLES_PER_PAGE = 12;
+const total = posts.length;
+const lastPage = Math.max(1, Math.ceil(total / ARTICLES_PER_PAGE));
 
 type SearchParams = Promise<{ page?: string | string[] }>;
 
@@ -16,7 +19,7 @@ function pageHref(page: number) {
 
 function pageNumber(value?: string | string[]) {
   if (value === undefined) return 1;
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value) || Number(value) > lastPage) {
     notFound();
   }
   return Number(value);
@@ -32,20 +35,18 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 async function ArticleList({ searchParams }: { searchParams: SearchParams }) {
   const page = pageNumber((await searchParams).page);
-  const origin = contentOrigin();
-  const result = origin ? await fetchBlogPage(origin, page).catch(() => null) : null;
-  if (!result) return <p role="status">Chưa tải được bài viết. Vui lòng thử lại sau.</p>;
-
-  const { articles, lastPage, total } = result;
-  if (page > lastPage) notFound();
   if (!total) return <p>Chưa có bài viết được xuất bản.</p>;
+
+  // Use the same reviewed snapshot as the public article detail routes.
+  const start = (page - 1) * ARTICLES_PER_PAGE;
+  const articles = posts.slice(start, start + ARTICLES_PER_PAGE).map(articleCard);
 
   return <>
     <div className="article-grid article-index-grid">
       {articles.map(article => <Link href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}>
         <div className="article-image">
-          <Image unoptimized={!article.image.startsWith("/")} src={article.image} alt={article.imageAlt}
-            width={article.imageWidth} height={article.imageHeight} sizes="(max-width: 640px) 100vw, (max-width: 1199px) 50vw, (max-width: 1344px) 25vw, 320px" />
+          <Image src={article.image || "/images/logo-ngoc-thuy-tien.png"} alt={article.image ? article.title : ""}
+            width={900} height={500} sizes="(max-width: 640px) 100vw, (max-width: 1199px) 50vw, (max-width: 1344px) 25vw, 320px" />
         </div>
         <div className="article-meta">{article.category}</div>
         <h3>{article.title}</h3>
