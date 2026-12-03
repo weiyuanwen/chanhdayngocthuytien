@@ -665,6 +665,10 @@
   min-width: 0;
   padding: 12px 0 24px;
 }
+.store-prose :where(p, div, section, figure, picture, img, video, iframe, embed, object, table, pre) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
 .store-prose p {
   margin: 0 0 1em;
 }
@@ -700,10 +704,13 @@
 }
 .store-prose img {
   display: block;
+  width: auto;
+  height: auto !important;
   max-width: 100%;
-  height: auto;
+  object-fit: contain;
   border-radius: 10px;
   margin: 18px auto;
+  float: none !important;
 }
 .store-prose figure {
   margin: 20px 0;
