@@ -4,6 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Models\WebsiteSetting;
 use App\Support\AdminPermission;
+use App\Support\R2Media;
+use Filament\Actions\Action;
+use Filament\Schemas\Components\Actions;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -70,6 +73,22 @@ class WebsiteSettings extends Page
                     TextInput::make('pagespeed_url')->label('Địa chỉ trang cần đo tốc độ')->url()->maxLength(2048),
                     Toggle::make('clear_google_credentials')->label('Xóa JSON GA4 và khóa PageSpeed đã lưu'),
                 ]),
+                Tab::make('Cloudflare')->schema([
+                    Toggle::make('r2_enabled')->label('Lưu ảnh thư viện lên Cloudflare R2'),
+                    TextInput::make('r2_account_id')->label('Mã tài khoản Cloudflare')->regex('/^[a-f0-9]{32}$/D'),
+                    TextInput::make('r2_bucket')->label('Tên kho ảnh (bucket)')
+                        ->regex('/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/D'),
+                    TextInput::make('r2_public_host')->label('Tên miền phân phối ảnh')
+                        ->placeholder('media.chanhdayngocthuytien.vn')
+                        ->regex('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/D')->maxLength(253)
+                        ->helperText('Nhập tên miền đã kết nối với kho ảnh, không kèm https://.'),
+                    TextInput::make('r2_key')->label('Mã khóa truy cập')->password()->autocomplete('new-password')->maxLength(255),
+                    TextInput::make('r2_secret')->label('Khóa bí mật')->password()->autocomplete('new-password')->maxLength(255)
+                        ->helperText('Nhập cả hai khóa khi cấu hình hoặc đổi khóa. Để trống để giữ khóa đã lưu.'),
+                    Actions::make([
+                        Action::make('checkR2')->label('Kiểm tra kết nối đã lưu')->action(fn () => $this->checkR2()),
+                    ]),
+                ]),
                 Tab::make('Facebook')->schema([
                     TextInput::make('facebook_pixel_id')->label('Mã theo dõi Facebook (Meta Pixel)')->regex('/^\d+$/D')->maxLength(30),
                     TextInput::make('facebook_verification')->label('Mã xác minh tên miền Facebook')->regex('/^[A-Za-z0-9_-]+$/D')->maxLength(255),
@@ -95,10 +114,44 @@ class WebsiteSettings extends Page
             : 'Chưa lưu khóa API PageSpeed.';
     }
 
+    private function checkR2(): void
+    {
+        try {
+            $disk = R2Media::disk(WebsiteSetting::current());
+            $disk->getClient()->listObjectsV2(['Bucket' => $disk->getConfig()['bucket'], 'MaxKeys' => 1]);
+        } catch (\Exception) {
+            Notification::make()->title('Không kết nối được Cloudflare R2')
+                ->body('Kiểm tra mã tài khoản, tên kho và quyền của cặp khóa đã lưu.')->danger()->send();
+
+            return;
+        }
+
+        Notification::make()->title('Đã kết nối được kho ảnh Cloudflare R2')->success()->send();
+    }
+
     public function save(): void
     {
         $data = $this->form->getState();
         $setting = WebsiteSetting::current();
+        $key = $data['r2_key'] ?? null;
+        $secret = $data['r2_secret'] ?? null;
+        unset($data['r2_key'], $data['r2_secret']);
+
+        if (filled($key) !== filled($secret)) {
+            throw ValidationException::withMessages(['data.r2_secret' => 'Vui lòng nhập cả hai khóa R2.']);
+        }
+
+        if (filled($key)) {
+            $setting->r2_credentials = ['key' => $key, 'secret' => $secret];
+        }
+
+        if (! empty($data['r2_enabled']) && (
+            blank($data['r2_account_id'] ?? null) || blank($data['r2_bucket'] ?? null)
+            || blank($setting->getAttributes()['r2_credentials'] ?? null)
+        )) {
+            throw ValidationException::withMessages(['data.r2_enabled' => 'Cần nhập mã tài khoản, tên kho và cặp khóa để bật R2.']);
+        }
+
         $clearCredentials = ! empty($data['clear_google_credentials']);
         $updateCredentials = $clearCredentials
             || filled($data['ga4_json'] ?? null)
@@ -148,6 +201,7 @@ class WebsiteSettings extends Page
                 'credentials' => $setting->getAttributes()['credentials'],
                 'options' => $setting->getAttributes()['options'],
                 'updated_at' => now(),
+                'r2_credentials' => $setting->getAttributes()['r2_credentials'] ?? null,
             ]);
         } else {
             if ($updateCredentials) {

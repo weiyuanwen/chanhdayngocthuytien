@@ -146,7 +146,16 @@ final class MediaLibrary
                 throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
             }
 
+            try {
+                $remote = $existing?->disk === 'r2' || R2Media::upload($path, $target, $mime);
+            } catch (\Exception) {
+                throw ValidationException::withMessages(['upload' => 'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra kết nối trong Cài đặt.']);
+            }
+
             if ($existing) {
+                if ($remote && $existing->disk !== 'r2') {
+                    $existing->update(['disk' => 'r2']);
+                }
                 if ($existing->archived_at) {
                     $existing->update(['archived_at' => null]);
                 }
@@ -155,7 +164,7 @@ final class MediaLibrary
             }
 
             return MediaAsset::create([
-                'sha256' => $digest, 'disk' => 'public', 'path' => $path, 'filename' => mb_substr($filename, 0, 250),
+                'sha256' => $digest, 'disk' => $remote ? 'r2' : 'public', 'path' => $path, 'filename' => mb_substr($filename, 0, 250),
                 'mime_type' => $mime, 'size_bytes' => $size, 'uploaded_by' => $userId,
             ]);
         });

@@ -94,6 +94,8 @@ class MediaAssetResource extends Resource
             ViewColumn::make('public_url')->label('Đường dẫn ảnh')
                 ->view('filament.media-assets.path')->disabledClick(),
             TextColumn::make('size_bytes')->label('Dung lượng gốc')->formatStateUsing(fn (int $state) => round($state / 1024).' KB')->sortable(),
+            TextColumn::make('disk')->label('Nơi lưu')->badge()
+                ->formatStateUsing(fn (string $state): string => $state === 'r2' ? 'Cloudflare R2' : 'Máy chủ'),
             TextColumn::make('archived_status')->label('Trạng thái')->badge()
                 ->getStateUsing(fn (MediaAsset $record) => $record->archived_at ? 'Đã lưu trữ' : 'Đang dùng')
                 ->color(fn (MediaAsset $record) => $record->archived_at ? 'gray' : 'success'),
