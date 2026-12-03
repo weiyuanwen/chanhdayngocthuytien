@@ -1,4 +1,9 @@
-@php($path = $getRecord()->public_url)
+@php
+    $record = $getRecord();
+    $path = \Illuminate\Support\Facades\Route::has('article-images.show')
+        ? route('article-images.show', ['path' => $record->path])
+        : asset(ltrim($record->public_url, '/'));
+@endphp
 
 <div
     class="space-y-1"
@@ -39,6 +44,10 @@
             x-on:keydown.enter.prevent.stop="copyPath()"
         />
     </x-filament::input.wrapper>
+
+    <x-filament::button type="button" color="gray" size="sm" x-on:click.stop="copyPath()">
+        Sao chép liên kết
+    </x-filament::button>
 
     <p class="text-sm" role="status" x-text="feedback"></p>
 </div>

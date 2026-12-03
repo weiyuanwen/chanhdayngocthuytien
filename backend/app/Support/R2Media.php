@@ -38,10 +38,10 @@ final class R2Media
         return $host ? 'https://'.$host.'/'.$path : null;
     }
 
-    public static function upload(string $path, string $source, string $mime): bool
+    public static function upload(string $path, string $source, string $mime, bool $force = false): bool
     {
         $setting = WebsiteSetting::current();
-        if (empty($setting->options['r2_enabled'])) {
+        if (! $force && empty($setting->options['r2_enabled'])) {
             return false;
         }
 

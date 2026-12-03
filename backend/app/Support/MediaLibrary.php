@@ -92,7 +92,7 @@ final class MediaLibrary
         return self::store($file->getRealPath(), $file->getClientOriginalName(), $mime, $file->getSize(), $userId);
     }
 
-    public static function registerStored(string $source, ?int $userId = null): MediaAsset
+    public static function registerStored(string $source, ?int $userId = null, ?string $destination = null): MediaAsset
     {
         $disk = Storage::disk('public');
         if (! preg_match('~^editorial/incoming/[a-zA-Z0-9_.-]+$~D', $source) || ! $disk->exists($source)) {
@@ -109,20 +109,28 @@ final class MediaLibrary
             $disk->delete($source);
             throw ValidationException::withMessages(['upload' => 'Tệp không phải ảnh an toàn.']);
         }
-        $asset = self::store($fullPath, basename($source), $mime, $size, $userId);
+        $asset = self::store($fullPath, basename($source), $mime, $size, $userId, $destination, rejectDuplicate: true);
         $disk->delete($source);
 
         return $asset;
     }
 
-    private static function store(string $source, string $filename, string $mime, int $size, ?int $userId): MediaAsset
+    private static function store(string $source, string $filename, string $mime, int $size, ?int $userId, ?string $destination = null, bool $rejectDuplicate = false): MediaAsset
     {
         $digest = hash_file('sha256', $source);
         $shortPath = self::shortPath($digest, $mime);
 
-        return Cache::lock('editorial-media:'.$shortPath, 60)->block(10, function () use ($source, $filename, $mime, $size, $userId, $digest, $shortPath): MediaAsset {
+        return Cache::lock('editorial-media:'.$shortPath, 60)->block(10, function () use ($source, $filename, $mime, $size, $userId, $digest, $shortPath, $destination, $rejectDuplicate): MediaAsset {
             $disk = Storage::disk('public');
             $existing = MediaAsset::query()->where('sha256', $digest)->first();
+            if ($existing && $rejectDuplicate) {
+                $message = $existing->archived_at
+                    ? 'Ảnh này đã có trong mục Đã xóa tạm. Hãy khôi phục ảnh để dùng lại.'
+                    : 'Ảnh này đã có trong Thư viện ảnh. Hãy sao chép liên kết từ ảnh hiện có.';
+
+                throw ValidationException::withMessages(['data.upload' => $message]);
+            }
+
             $path = $existing?->path ?? $shortPath;
 
             if (! $existing && (MediaAsset::query()->where('path', $path)->exists()
@@ -147,9 +155,18 @@ final class MediaLibrary
             }
 
             try {
-                $remote = $existing?->disk === 'r2' || R2Media::upload($path, $target, $mime);
-            } catch (\Exception) {
-                throw ValidationException::withMessages(['upload' => 'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra kết nối trong Cài đặt.']);
+                $remote = $existing?->disk === 'r2' || ($destination !== 'public'
+                    && R2Media::upload($path, $target, $mime, force: $destination === 'r2'));
+            } catch (\Exception $error) {
+                $message = 'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra cấu hình trong Cài đặt.';
+                for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
+                    if ($cause instanceof \Aws\Exception\AwsException && $cause->getAwsErrorCode() === 'AccessDenied') {
+                        $message = 'Cloudflare R2 từ chối ghi ảnh. Hãy dùng cặp khóa có quyền Object Read & Write trên kho ảnh đã chọn.';
+                        break;
+                    }
+                }
+
+                throw ValidationException::withMessages(['upload' => $message, 'data.upload' => $message]);
             }
 
             if ($existing) {

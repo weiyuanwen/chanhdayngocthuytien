@@ -90,7 +90,7 @@ class ExportStorefrontContent extends Command
             $html = preg_replace_callback('~/storage/'.MediaLibrary::EDITORIAL_PATH.'~',
                 fn ($match) => $localImage($match[0]), (string) $html);
 
-            return $sanitizer->sanitize($html);
+            return $sanitizer->sanitize(ArticleImages::normalizeCopiedLinks($html));
         };
         try {
             foreach ($articles as $a) {

@@ -98,7 +98,7 @@ class ArticleController extends Controller
             ->allowRelativeMedias()->allowLinkSchemes(['https', 'http', 'tel', 'mailto'])
             ->allowMediaSchemes([])->withMaxInputLength(1000000);
 
-        $safe = (new HtmlSanitizer($config))->sanitize($html);
+        $safe = (new HtmlSanitizer($config))->sanitize(ArticleImages::normalizeCopiedLinks($html));
 
         return ArticleImages::rewrite($safe, fn (string $path): string => url(ArticleImages::PREFIX.$path));
     }
