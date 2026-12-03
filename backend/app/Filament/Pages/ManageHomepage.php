@@ -111,7 +111,16 @@ class ManageHomepage extends Page
                 Tab::make('Trang tĩnh')->schema([
                     Repeater::make('static_pages')->label('Danh sách trang tĩnh')->defaultItems(0)->maxItems(30)
                         ->addActionLabel('Thêm trang tĩnh')->deletable(false)->collapsed()
-                        ->itemLabel(fn (array $state) => $state['title'] ?? null)->columns(2)->schema([
+                        ->itemLabel(fn (array $state) => $state['title'] ?? null)
+                        ->extraItemActions([
+                            Action::make('previewStaticPage')->label('Xem trước trang này')->icon('heroicon-o-eye')
+                                ->tooltip('Xem đúng nội dung đang nhập của trang này')
+                                ->modalHeading(fn (array $arguments, Repeater $component): string => 'Xem trước: '.($component->getItemStateSnapshot($arguments['item'])['title'] ?? 'Trang tĩnh'))
+                                ->modalContent(fn (array $arguments, Repeater $component) => view('filament.pages.static-page-preview', [
+                                    'page' => $component->getItemStateSnapshot($arguments['item']),
+                                ]))
+                                ->modalSubmitAction(false)->modalCancelActionLabel('Đóng'),
+                        ])->columns(2)->schema([
                             TextInput::make('title')->label('Tiêu đề trang')->maxLength(120)->required()->live(onBlur: true)
                                 ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
                                     if (filled($state) && blank($get('slug'))) {
@@ -252,7 +261,7 @@ class ManageHomepage extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('preview')->label('Xem trước nội dung')->color('gray')
+            Action::make('preview')->label('Xem trước trang chủ')->color('gray')
                 ->modalHeading('Xem trước nội dung trang chủ')
                 ->modalContent(fn () => view('filament.pages.homepage-preview', ['preview' => $this->data]))
                 ->modalSubmitAction(false)->modalCancelActionLabel('Đóng'),
