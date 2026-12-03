@@ -10,7 +10,13 @@ const nextConfig: NextConfig = {
   // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
   distDir: process.env.VERCEL ? ".next" : ".next-local",
   allowedDevOrigins: ["127.0.0.1", "localhost"],
-  images: { qualities: [65, 75], remotePatterns: [{ protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" }] },
+  images: {
+    qualities: [65, 75],
+    remotePatterns: [
+      { protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/products/**" },
+    ],
+  },
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [

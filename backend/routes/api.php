@@ -27,6 +27,8 @@ Route::get('/website-settings', fn () => response()->json(\App\Models\WebsiteSet
 Route::get('/addresses', AddressController::class);
 
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{slug}/images/{variant}/{filename}', [ProductController::class, 'image'])
+    ->where(['slug' => '[a-z0-9-]+', 'variant' => 'cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)']);
 Route::get('/products/{slug}', [ProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/articles', [ArticleController::class, 'index']);
 Route::get('/articles/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+');
