@@ -80,6 +80,8 @@ class WebsiteSettings extends Page
                         ->regex('/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/D'),
                     TextInput::make('r2_public_host')->label('Tên miền phân phối ảnh')
                         ->placeholder('media.chanhdayngocthuytien.vn')
+                        ->mutateStateForValidationUsing(fn (?string $state): ?string => self::normalizeR2Host($state))
+                        ->dehydrateStateUsing(fn (?string $state): ?string => self::normalizeR2Host($state))
                         ->regex('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/D')->maxLength(253)
                         ->helperText('Nhập tên miền đã kết nối với kho ảnh, không kèm https://.'),
                     TextInput::make('r2_key')->label('Mã khóa truy cập')->password()->autocomplete('new-password')->maxLength(255),
@@ -112,6 +114,11 @@ class WebsiteSettings extends Page
         return filled(config('google_reporting.pagespeed_key'))
             ? 'Đang dùng khóa từ cấu hình máy chủ.'
             : 'Chưa lưu khóa API PageSpeed.';
+    }
+
+    private static function normalizeR2Host(?string $host): ?string
+    {
+        return $host === null ? null : strtolower(\Illuminate\Support\Str::trim($host));
     }
 
     private function checkR2(): void
