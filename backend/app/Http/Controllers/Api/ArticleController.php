@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -97,7 +98,9 @@ class ArticleController extends Controller
             ->allowRelativeMedias()->allowLinkSchemes(['https', 'http', 'tel', 'mailto'])
             ->allowMediaSchemes([])->withMaxInputLength(1000000);
 
-        return (new HtmlSanitizer($config))->sanitize($html);
+        $safe = (new HtmlSanitizer($config))->sanitize($html);
+
+        return ArticleImages::rewrite($safe, fn (string $path): string => url(ArticleImages::PREFIX.$path));
     }
 
     private function paginationPayload(\Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator): array

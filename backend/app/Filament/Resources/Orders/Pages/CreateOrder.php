@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders\Pages;
 use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\Concerns\HasOrderImportFeedback;
+use App\Services\OrderAddresses;
 use App\Services\OrderCustomer;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -23,6 +24,7 @@ class CreateOrder extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        $data = app(OrderAddresses::class)->normalizeForSave($data);
         $data = array_replace($data, OrderCustomer::link($data));
         $data['payment_method'] = 'cod';
 

@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\ContentRedirect;
 use App\Models\Product;
 use App\Models\StorefrontEntry;
+use App\Support\ArticleImages;
 use App\Support\MediaLibrary;
 use App\Support\ProductEditorial;
 use Illuminate\Console\Command;
@@ -115,7 +116,10 @@ class ExportStorefrontContent extends Command
                 $r = $r ?? ['kind' => 'post', 'id' => $a->id, 'slug' => $a->slug, 'url' => '', 'categories' => [], 'gallery' => [], 'extraImages' => [], 'videos' => []];
                 $r['title'] = $a->title;
                 $r['summary'] = $a->excerpt ?? '';
-                $r['html'] = $safeBody($body);
+                $r['html'] = ArticleImages::rewrite(
+                    $safeBody($body),
+                    fn (string $path): string => $localImage('/storage/'.$path),
+                );
                 $r['image'] = $localImage($a->image_url);
                 $r['date'] = $a->published_at?->toIso8601String() ?? ($r['date'] ?? '');
                 $r['modified'] = $a->updated_at?->toIso8601String() ?? $r['date'];
@@ -206,11 +210,7 @@ class ExportStorefrontContent extends Command
 
     private function articleBody(Article $article): string
     {
-        if (filled($article->body)) {
-            return $article->body;
-        }
-
-        return collect($article->content_blocks ?? [])->map(function (array $block): string {
+        $blocks = collect($article->content_blocks ?? [])->map(function (array $block): string {
             $data = $block['data'] ?? [];
 
             return match ($block['type'] ?? null) {
@@ -227,5 +227,7 @@ class ExportStorefrontContent extends Command
                 default => '',
             };
         })->implode("\n");
+
+        return implode("\n", array_filter([$article->body, $blocks], fn ($html): bool => filled($html)));
     }
 }

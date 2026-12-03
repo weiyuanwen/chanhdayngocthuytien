@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
+use App\Support\MediaLibrary;
 use App\Support\StaticPageImages;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,8 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}/images/{variant}/{filename}', [ProductController::class, 'image'])
     ->where(['slug' => '[a-z0-9-]+', 'variant' => 'cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)']);
 Route::get('/products/{slug}', [ProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/article-images/{path}', [ArticleImages::class, 'show'])
+    ->where('path', MediaLibrary::EDITORIAL_PATH);
 Route::get('/articles', [ArticleController::class, 'index']);
 Route::get('/articles/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+');
 // Both article lists are paginated; v2 keeps its bounded, metadata-only contract.

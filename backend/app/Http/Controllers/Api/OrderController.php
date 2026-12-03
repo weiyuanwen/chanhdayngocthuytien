@@ -98,7 +98,7 @@ class OrderController extends Controller
                 if ($payload['address_only']) {
                     $address['province_code'] = $address['district_code'] = $address['ward_code'] = null;
                 } elseif (! $address['province_code']) {
-                    $address = app(OrderAddresses::class)->splitStructuredAddress($address['address']) ?? $address;
+                    $address = app(OrderAddresses::class)->normalizeForSave($address);
                 }
                 $customer = OrderCustomer::link([
                     ...$address, 'phone' => $payload['phone'], 'customer_name' => $payload['customer_name'],

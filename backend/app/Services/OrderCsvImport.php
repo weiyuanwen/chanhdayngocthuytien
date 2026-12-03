@@ -45,6 +45,7 @@ class OrderCsvImport
 
     private const HEADER_ALIASES = [
         'tinh trang don hang' => 'tinh trang',
+        'tinh trang dh' => 'tinh trang',
         'ngay giao hang' => 'ngay giao',
         'so dien thoai' => 'sdt',
     ];
@@ -79,8 +80,12 @@ class OrderCsvImport
 
                     if ($line === 1) {
                         $headers = array_map(fn (string $cell): string => OrderAddresses::normalize(ltrim($cell, "\xEF\xBB\xBF")), $row);
-                        if (! in_array($headers, [self::HEADERS_WITH_DEPOSIT, self::SIMPLIFIED_HEADERS, self::CURRENT_HEADERS, self::HEADERS], true)) {
-                            throw new RuntimeException($this->headerError($row, $headers));
+                        $canonical = self::canonicalHeaders($headers);
+                        $supported = array_map(self::canonicalHeaders(...), [
+                            self::HEADERS_WITH_DEPOSIT, self::SIMPLIFIED_HEADERS, self::CURRENT_HEADERS, self::HEADERS,
+                        ]);
+                        if (! in_array($canonical, $supported, true)) {
+                            throw new RuntimeException($this->headerError($row, $canonical));
                         }
 
                         continue;
@@ -141,6 +146,11 @@ class OrderCsvImport
         }
     }
 
+    private static function canonicalHeaders(array $headers): array
+    {
+        return array_map(fn (string $header): string => self::HEADER_ALIASES[$header] ?? $header, $headers);
+    }
+
     private function headerError(array $row, array $headers): string
     {
         $template = file_get_contents(resource_path('templates/mau-theo-doi-don-hang.csv'));
@@ -168,7 +178,7 @@ class OrderCsvImport
             $errors[] = 'Cột A: xóa các số thứ tự bên dưới trước khi đổi tiêu đề thành GHI CHÚ.';
         }
 
-        $errors[] = 'Sửa tiêu đề hoặc tải tệp mẫu CSV, rồi nhập lại.';
+        $errors[] = 'Sửa tiêu đề hoặc tải tệp mẫu Excel, rồi nhập lại.';
 
         return implode(PHP_EOL, $errors);
     }
@@ -194,7 +204,6 @@ class OrderCsvImport
         };
         $channel = $this->channel($channel);
         $provinceCode = $this->addresses->matchProvince($province);
-        $districtCode = $this->addresses->matchDistrict($provinceCode, $address);
         $quantity = str_replace(',', '.', $quantity);
         if (! preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D', $quantity)) {
             throw new RuntimeException('Số lượng không hợp lệ.');
@@ -217,12 +226,9 @@ class OrderCsvImport
         $customerData = [
             'customer_name' => $name, 'phone' => $phone, 'address' => $address,
             'customer_type' => $type, 'channel' => $channel,
-            'province_code' => $provinceCode, 'district_code' => $districtCode,
+            'province_code' => $provinceCode,
         ];
-        $location = $this->addresses->splitImportedAddress($address, $provinceCode);
-        if ($location) {
-            $customerData = array_replace($customerData, $location);
-        }
+        $customerData = $this->addresses->normalizeForSave($customerData);
         $customer = OrderCustomer::link($customerData);
         $primary = Customer::normalizePhone(preg_split('/[\r\n\/;,]+/', $phone)[0]);
         $carrierName = $this->label($carrier);

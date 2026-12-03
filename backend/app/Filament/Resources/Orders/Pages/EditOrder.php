@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Services\OrderAddresses;
 use App\Services\OrderCustomer;
 use App\Support\OrderWorkflow;
 use Filament\Resources\Pages\EditRecord;
@@ -33,6 +34,7 @@ class EditOrder extends EditRecord
                 $data['channel'] = 'website';
             }
 
+            $data = app(OrderAddresses::class)->normalizeForSave($data);
             $data = array_replace($data, OrderCustomer::link($data));
             if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
                 $data['confirmed_at'] = now();

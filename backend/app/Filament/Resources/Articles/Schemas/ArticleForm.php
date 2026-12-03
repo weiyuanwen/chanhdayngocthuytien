@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Articles\Schemas;
 use App\Filament\Resources\MediaAssets\MediaAssetResource;
 use App\Models\Article;
 use App\Models\MediaAsset;
+use App\Support\ArticleImages;
 use App\Support\ArticleSeo;
 use App\Support\MediaLibrary;
 use Filament\Actions\Action;
@@ -30,6 +31,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder as Query;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ArticleForm
 {
@@ -71,14 +73,29 @@ class ArticleForm
                 Builder::make('content_blocks')
                     ->label('Nội dung bài viết')
                     ->addActionLabel('Thêm đoạn văn, ảnh hoặc video')
+                    ->helperText('Chọn “Văn bản có ảnh” để viết nội dung có định dạng và dán ảnh vào giữa đoạn.')
                     ->columnSpanFull()
                     ->blocks([
                         Block::make('text')->label('Đoạn văn')->schema([
                             MarkdownEditor::make('text')->label('Nội dung')->disableToolbarButtons(['attachFiles'])->live(debounce: 800)->required(),
                         ]),
-                        Block::make('rich_text')->label('Đoạn văn có định dạng')->schema([
+                        Block::make('rich_text')->label('Văn bản có ảnh')->schema([
                             RichEditor::make('html')->label('Nội dung')
-                                ->disableToolbarButtons(['attachFiles'])->live(debounce: 800)->required(),
+                                ->helperText('Dán ảnh từ bộ nhớ tạm hoặc dùng nút chèn ảnh. Hỗ trợ JPG, PNG, WebP và AVIF, tối đa 8 MB mỗi ảnh.')
+                                ->fileAttachments(true)
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsAcceptedFileTypes(array_keys(MediaLibrary::MIMES))
+                                ->fileAttachmentsMaxSize(8192)
+                                ->saveUploadedFileAttachmentUsing(
+                                    fn (TemporaryUploadedFile $file): string => MediaLibrary::register($file, auth()->id())->path,
+                                )
+                                ->getFileAttachmentUrlUsing(
+                                    fn ($file): ?string => is_string($file)
+                                        && preg_match('~^'.MediaLibrary::EDITORIAL_PATH.'$~D', $file)
+                                        ? ArticleImages::PREFIX.$file : null,
+                                )
+                                ->preventFileAttachmentPathTampering()
+                                ->live(debounce: 800)->required(),
                         ]),
                         Block::make('image')->label('Ảnh')->schema([
                             AdminImageUpload::configure(

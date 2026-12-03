@@ -32,25 +32,6 @@ class OrderAddresses
         return null;
     }
 
-    public function matchDistrict(?string $province, string $address): ?string
-    {
-        $segments = preg_split('/[,;\n-]+/', $address);
-        $address = ' '.self::normalize($address).' ';
-        $matches = [];
-
-        foreach (self::options('district', $province) as $code => $name) {
-            $needle = self::normalize($name);
-            if (str_contains($address, " huyen {$needle} ")
-                || str_contains($address, " thi xa {$needle} ")
-                || str_contains($address, " thanh pho {$needle} ")
-                || in_array($needle, array_map(self::normalize(...), $segments), true)) {
-                $matches[] = (string) $code;
-            }
-        }
-
-        return count($matches) === 1 ? $matches[0] : null;
-    }
-
     public function splitStructuredAddress(string $address): ?array
     {
         $parts = array_map('trim', explode(',', $address));
@@ -79,7 +60,23 @@ class OrderAddresses
             $codes[$level.'_code'] = $matches->first()->code;
         }
 
-        return ['address' => implode(', ', $parts), ...$codes];
+        $street = implode(', ', array_filter($parts, fn (string $part): bool => $part !== ''));
+
+        return $street === '' ? null : ['address' => $street, ...$codes];
+    }
+
+    public function normalizeForSave(array $data): array
+    {
+        if (blank($data['address'] ?? null) || filled($data['ward_code'] ?? null)) {
+            return $data;
+        }
+
+        $location = $this->splitImportedAddress($data['address'], $data['province_code'] ?? null);
+        if (! $location || (filled($data['district_code'] ?? null) && $data['district_code'] !== $location['district_code'])) {
+            return $data;
+        }
+
+        return array_replace($data, $location);
     }
 
     public function splitImportedAddress(string $address, ?string $provinceCode): ?array
@@ -96,16 +93,17 @@ class OrderAddresses
 
         $provinceCode ??= $province['code'] ?? null;
         $localAddress = $province['remaining'] ?? $address;
-        $district = $this->matchSuffix($localAddress, 'district', $provinceCode);
+        $ward = $this->matchSuffix($localAddress, 'ward', $provinceCode, explicitOnly: true);
+        $district = $ward ? null : $this->matchSuffix($localAddress, 'district', $provinceCode);
         $districtCode = $district['code'] ?? null;
         $provinceCode ??= $district['province_code'] ?? null;
         $street = $district['remaining'] ?? $localAddress;
 
-        $ward = $this->matchSuffix($street, 'ward', $provinceCode, $districtCode);
+        $ward ??= $this->matchSuffix($street, 'ward', $provinceCode, $districtCode);
         $provinceCode ??= $ward['province_code'] ?? null;
         $districtCode ??= $ward['district_code'] ?? null;
 
-        if (! $provinceCode || ! $districtCode || blank($street)) {
+        if (! $provinceCode || (! $districtCode && ! $province)) {
             return null;
         }
 
@@ -115,14 +113,14 @@ class OrderAddresses
         }
 
         return [
-            'address' => $street,
+            'address' => filled($street) ? $street : $address,
             'province_code' => $provinceCode,
             'district_code' => $districtCode,
             'ward_code' => $ward['code'] ?? null,
         ];
     }
 
-    private function matchSuffix(string $address, string $level, ?string $province = null, ?string $district = null): ?array
+    private function matchSuffix(string $address, string $level, ?string $province = null, ?string $district = null, bool $explicitOnly = false): ?array
     {
         $units = DB::table('address_units')->where('level', $level)
             ->when($province, fn ($query) => $query->where('province_code', $province))
@@ -133,8 +131,32 @@ class OrderAddresses
         foreach (array_slice($tokens[0], -12) as [, $offset]) {
             $originalSuffix = substr($address, $offset);
             $suffix = self::normalize($originalSuffix);
-            $matches = $units->filter(fn ($unit): bool => $suffix === self::normalize($unit->name)
-                || $suffix === self::normalize($unit->type.' '.$unit->name));
+            $explicitWard = $level === 'ward' && preg_match('/^(?:xa|phuong|thi tran|dac khu) (.+)$/D', $suffix, $wardName);
+            if ($explicitOnly && ! $explicitWard) {
+                continue;
+            }
+
+            $prefix = substr($address, 0, $offset);
+            if ($level === 'district' && preg_match('/(?:^| )(?:xa|phuong|thi tran|dac khu)$/D', self::normalize($prefix))) {
+                continue;
+            }
+
+            $separated = preg_match('/[,;:–—-]\s*$/u', $prefix) === 1;
+            $bareNameAllowed = $prefix === '' || $separated || ($level === 'ward' && $district);
+            $matches = $units->filter(fn ($unit): bool => ($bareNameAllowed && $suffix === self::normalize($unit->name))
+                || $suffix === self::normalize($unit->type.' '.$unit->name)
+                || ($explicitWard && $wardName[1] === self::normalize($unit->name)));
+
+            if ($matches->isEmpty() && $explicitWard && $province && strlen($wardName[1]) >= 5) {
+                // Correct only a repeated-letter typo, within a known province.
+                $collapse = static fn (string $name): string => preg_replace('/([a-z])\1+/', '$1', $name);
+                $matches = $units->filter(function ($unit) use ($collapse, $wardName): bool {
+                    $name = self::normalize($unit->name);
+
+                    return $collapse($wardName[1]) === $collapse($name)
+                        && levenshtein($wardName[1], $name) === 1;
+                });
+            }
 
             if ($matches->count() > 1 && preg_match('/[^\x00-\x7F]/u', $originalSuffix)) {
                 $withAccents = static fn (string $value): string => trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', Str::lower($value)));
@@ -148,15 +170,13 @@ class OrderAddresses
             }
 
             if ($matches->isNotEmpty()) {
-                $prefix = substr($address, 0, $offset);
                 $match = $matches->first();
-
 
                 return $matches->count() === 1 ? [
                     'code' => (string) $match->code,
                     'province_code' => $match->province_code,
                     'district_code' => $match->district_code,
-                    'separated' => preg_match('/[,;:–—-]\s*$/u', $prefix) === 1,
+                    'separated' => $explicitWard || $separated,
                     'remaining' => preg_replace('/[\s,;:–—-]+$/u', '', $prefix),
                 ] : null;
             }

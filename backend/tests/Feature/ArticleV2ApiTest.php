@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Support\MediaLibrary;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -54,4 +57,44 @@ class ArticleV2ApiTest extends TestCase
         $this->getJson('/api/articles')->assertDontSee('scheduled');
         $this->getJson('/api/v2/articles')->assertJsonMissing(['slug'=>'scheduled']);
     }
+    public function test_inline_editorial_image_survives_api_and_storefront_export(): void
+    {
+        Storage::fake('public');
+        $asset = MediaLibrary::register(UploadedFile::fake()->image('fruit.png', 10, 10));
+        $path = '/api/article-images/'.$asset->path;
+        Article::create([
+            'title' => 'Ảnh trong bài', 'slug' => 'anh-trong-bai', 'is_published' => true,
+            'body' => '<p>Nội dung cũ</p>',
+            'content_blocks' => [['type' => 'rich_text', 'data' => [
+                'html' => '<p>Nội dung mới</p><img src="'.$path.'" alt="Quả chanh dây" onerror="alert(1)"><img src="data:image/png;base64,ABC">',
+            ]]],
+        ]);
+
+        $html = $this->getJson('/api/v2/articles/anh-trong-bai')->assertOk()->json('content_blocks.0.data.html');
+        $this->assertStringContainsString('src="'.url($path).'"', $html);
+        $this->assertStringContainsString('alt="Quả chanh dây"', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('data:image', $html);
+        $this->get($path)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $input = tempnam(sys_get_temp_dir(), 'article-snapshot-');
+        $output = $input.'.output.json';
+        try {
+            file_put_contents($input, '{"records":[],"categories":[]}');
+            $this->artisan('content:export-storefront', ['snapshot' => $input, 'output' => $output])->assertSuccessful();
+            $snapshot = json_decode(file_get_contents($output), true, flags: JSON_THROW_ON_ERROR);
+            $published = collect($snapshot['records'])->firstWhere('slug', 'anh-trong-bai');
+            $this->assertStringContainsString('Nội dung cũ', $published['html']);
+            $this->assertStringContainsString('src="/images/'.$asset->path.'"', $published['html']);
+            $this->assertStringNotContainsString('onerror', $published['html']);
+            $this->assertContains('/images/'.$asset->path, array_column($snapshot['media'], 'source'));
+        } finally {
+            unlink($input);
+            if (is_file($output)) {
+                unlink($output);
+            }
+        }
+    }
+
 }

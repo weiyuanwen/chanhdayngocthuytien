@@ -1,4 +1,5 @@
 <div>
+    <div style="margin-bottom: .75rem;">{{ $download }}</div>
     @if ($error)
         <section role="alert" style="border: 1px solid var(--danger-500); border-radius: .75rem; padding: 1rem;">
             <strong>Không nhập được đơn hàng</strong>

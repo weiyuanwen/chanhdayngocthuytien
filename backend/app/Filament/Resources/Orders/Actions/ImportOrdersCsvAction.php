@@ -27,22 +27,23 @@ final class ImportOrdersCsvAction
                 $livewire->orderImportResult = null;
                 $schema->fill();
             })
-            ->modalContent(fn ($livewire) => view('filament.orders.import-feedback', [
+            ->modalContent(fn ($livewire, Action $action) => view('filament.orders.import-feedback', [
                 'error' => $livewire->orderImportError,
                 'result' => $livewire->orderImportResult,
+                'download' => $action->getModalAction('downloadOrderTemplate'),
             ]))
-            ->extraModalFooterActions([
+            ->registerModalActions([
                 Action::make('downloadOrderTemplate')
-                    ->label('Tải tệp mẫu CSV')
+                    ->label('Tải tệp mẫu Excel')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('gray')
                     ->action(function () {
                         abort_unless(OrderResource::canCreate(), 403);
 
                         return response()->download(
-                            resource_path('templates/mau-theo-doi-don-hang.csv'),
-                            'mau-theo-doi-don-hang.csv',
-                            ['Content-Type' => 'text/csv; charset=UTF-8'],
+                            resource_path('templates/mau-theo-doi-don-hang.xlsx'),
+                            'mau-theo-doi-don-hang.xlsx',
+                            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
                         );
                     }),
             ])
