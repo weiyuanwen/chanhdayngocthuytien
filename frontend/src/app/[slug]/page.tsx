@@ -14,13 +14,27 @@ import { JsonLd } from "@/components/json-ld";
 import { pageMetadata, siteUrl } from "@/lib/site-seo";
 import { Phone } from "lucide-react";
 import { responsiveProductEditorial } from "@/data/product-editorial";
+import { cacheLife } from "next/cache";
+import { contentOrigin } from "@/lib/public-site-settings";
 type Props={params:Promise<{slug:string}>};
+type AdminStaticPage={title:string;slug:string;summary?:string|null;body:string};
 export const ensureStatic = "navigation";
 const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/ntt-one-2","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
 const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"")+"…";
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
 export function generateStaticParams(){return [...new Set([...pages,...products,...posts].map(r=>r.slug).concat(Object.keys(aliases)))].map(slug=>({slug}));}
+async function getAdminPaymentPolicy():Promise<AdminStaticPage|null>{
+ "use cache";
+ cacheLife("minutes");
+ const origin=contentOrigin();
+ if(!origin)return null;
+ try{
+  const response=await fetch(`${origin}/api/static-pages/chinh-sach-thanh-toan`,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(4000)});
+  if(!response.ok)return null;
+  return await response.json();
+ }catch{return null;}
+}
 const pageCopy: Record<string, { title?: string; description: string }> = {
   "giong-chanh-day-ntt-one": {
     description: "Tìm hiểu NTT ONE, dòng giống cải tiến từ Đài Nông 1. Xem ảnh cây, quy cách 102 cây mỗi thùng và cách gửi yêu cầu đặt giống.",
@@ -67,12 +81,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const record = getProduct(slug) || getPage(slug);
   if (!record) return {};
+  const adminPolicy = slug === "chinh-sach-thanh-toan" ? await getAdminPaymentPolicy() : null;
   const copy = pageCopy[slug];
   return {
     ...pageMetadata({
       path: "/" + slug,
-      title: copy?.title ?? record.title,
-      description: copy?.description ?? description(record),
+      title: adminPolicy?.title ?? copy?.title ?? record.title,
+      description: copy?.description ?? (adminPolicy?.summary?.trim() || description(record)),
       image: record.image || record.extraImages[0],
     }),
     ...(["gio-hang", "thanh-toan", "tai-khoan"].includes(slug)
@@ -82,7 +97,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function ProductGrid(){return <ShopCatalog products={products.map(p=>({slug:p.slug,title:p.title,image:p.image,sku:p.sku||"",summary:short(p.summary,115),price:p.price||0}))}/>;}
-export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),r=getPage(slug);
+export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPolicy=slug==="chinh-sach-thanh-toan"?await getAdminPaymentPolicy():null,r=sourcePage&&adminPolicy?{...sourcePage,title:adminPolicy.title,summary:adminPolicy.summary??sourcePage.summary,html:adminPolicy.body}:sourcePage;
  if(product)return <StorefrontShell><JsonLd data={{
    "@context": "https://schema.org",
    "@type": "Product",
