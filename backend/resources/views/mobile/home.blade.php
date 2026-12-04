@@ -1,10 +1,36 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" prefix="og: https://ogp.me/ns#">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Cây giống chanh dây | Ngọc Thủy Tiên</title>
-    <meta name="description" content="Chọn giống chanh dây phù hợp và đăng ký để vườn ươm Ngọc Thủy Tiên gọi tư vấn.">
+    @php
+        $pageTitle = 'Cây giống chanh dây | Ngọc Thủy Tiên';
+        $pageDescription = 'Chọn giống chanh dây phù hợp và đăng ký để vườn ươm Ngọc Thủy Tiên gọi tư vấn.';
+        $shareUrl = 'https://m.chanhdayngocthuytien.vn/';
+        $shareImage = $shareUrl.'images/social/og-mobile.jpg';
+        $shareImageAlt = 'Vườn ươm cây giống chanh dây Ngọc Thủy Tiên';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <link rel="canonical" href="{{ $shareUrl }}">
+    <link rel="icon" href="{{ asset('images/favicon-ntt.ico') }}" sizes="32x32">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-n.png') }}" sizes="64x64">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="Chanh Dây Ngọc Thủy Tiên">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $shareUrl }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ $shareImageAlt }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
+    <meta name="twitter:image:alt" content="{{ $shareImageAlt }}">
     @include('mobile.google-tag')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -65,7 +91,7 @@
                     @endphp
                     <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/10 bg-white p-2 shadow-sm">
                         @if ($photo)
-                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}" class="aspect-square w-full rounded-lg bg-lime-50 object-contain p-1">
+                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}" class="h-[clamp(6.5rem,29vw,9rem)] w-full rounded-lg bg-lime-50 object-contain p-1">
                         @endif
                         <h3 class="mt-2 text-sm leading-tight font-extrabold sm:text-base">{{ $product->name }}</h3>
                         @if (filled($product->description) || $product->plants_per_box > 0)
