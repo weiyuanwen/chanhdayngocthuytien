@@ -88,11 +88,11 @@
         .order-chart-grid > div { min-width: 0; }
     </style>
     <section class="order-period" aria-labelledby="order-period-title" wire:loading.attr="aria-busy"
-        wire:target="from,until,selectPeriod">
+        wire:target="applyPeriod,selectPeriod">
         <header class="order-period-header">
             <div>
                 <h2 id="order-period-title">Kỳ báo cáo</h2>
-                <p>Tính theo ngày giao hoặc ngày tạo nếu đơn chưa có ngày giao.</p>
+                <p>Lọc các đơn đã giao thành công theo ngày giao.</p>
             </div>
             @unless ($invalidPeriod)
                 <p class="order-period-range" aria-live="polite">
@@ -104,20 +104,27 @@
         </header>
 
         <div class="order-period-controls">
-            <div class="order-period-dates">
+            <form class="order-period-dates" wire:submit="applyPeriod">
                 <label class="order-period-field">
                     <span>Từ ngày</span>
                     <x-filament::input.wrapper>
-                        <x-filament::input type="date" wire:model.change="from" />
+                        <x-filament::input type="date" wire:model="filterFrom" />
                     </x-filament::input.wrapper>
                 </label>
                 <label class="order-period-field">
                     <span>Đến ngày</span>
                     <x-filament::input.wrapper>
-                        <x-filament::input type="date" wire:model.change="until" />
+                        <x-filament::input type="date" wire:model="filterUntil" />
                     </x-filament::input.wrapper>
                 </label>
-            </div>
+                <div class="col-span-full">
+                    @error('filterFrom') <p role="alert">{{ $message }}</p> @enderror
+                    @error('filterUntil') <p role="alert">{{ $message }}</p> @enderror
+                    <x-filament::button type="submit" wire:loading.attr="disabled" wire:target="applyPeriod,selectPeriod">
+                        Xem thống kê
+                    </x-filament::button>
+                </div>
+            </form>
 
             <div class="order-period-shortcuts" role="group" aria-label="Chọn nhanh kỳ báo cáo">
                 @foreach ($presets as $key => $preset)

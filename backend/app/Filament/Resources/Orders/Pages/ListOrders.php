@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders\Pages;
 use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\Concerns\HasOrderImportFeedback;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListOrders extends ListRecords
@@ -15,6 +16,9 @@ class ListOrders extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [ImportOrdersCsvAction::make()];
+        return [
+            CreateAction::make()->label('Tạo đơn hàng'),
+            ImportOrdersCsvAction::make(),
+        ];
     }
 }

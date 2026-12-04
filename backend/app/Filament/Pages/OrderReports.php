@@ -40,6 +40,10 @@ class OrderReports extends Page
 
     public string $from;
 
+    public ?string $filterFrom = null;
+
+    public ?string $filterUntil = null;
+
     public string $until;
 
     public function mount(): void
@@ -48,6 +52,8 @@ class OrderReports extends Page
         $month = $latest ? Carbon::parse($latest) : now();
         $this->from = $month->copy()->startOfMonth()->toDateString();
         $this->until = $month->copy()->endOfMonth()->toDateString();
+        $this->filterFrom = $this->from;
+        $this->filterUntil = $this->until;
     }
 
     public function selectPeriod(string $period): void
@@ -55,8 +61,23 @@ class OrderReports extends Page
         $preset = $this->periodPresets()[$period] ?? null;
 
         if ($preset) {
-            [$this->from, $this->until] = $preset['range'];
+            [$this->filterFrom, $this->filterUntil] = $preset['range'];
+            $this->applyPeriod();
         }
+    }
+
+    public function applyPeriod(): void
+    {
+        $this->validate([
+            'filterFrom' => ['required', 'date_format:Y-m-d'],
+            'filterUntil' => ['required', 'date_format:Y-m-d', 'after_or_equal:filterFrom'],
+        ], [
+            'filterFrom.*' => 'Vui lòng chọn ngày bắt đầu hợp lệ.',
+            'filterUntil.*' => 'Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.',
+        ]);
+
+        $this->from = $this->filterFrom;
+        $this->until = $this->filterUntil;
     }
 
     private function periodPresets(): array
@@ -65,6 +86,8 @@ class OrderReports extends Page
         $previous = $today->copy()->subMonthNoOverflow();
 
         return [
+            'today' => ['label' => 'Hôm nay', 'range' => [$today->toDateString(), $today->toDateString()]],
+            'yesterday' => ['label' => 'Hôm qua', 'range' => [$today->copy()->subDay()->toDateString(), $today->copy()->subDay()->toDateString()]],
             'current-month' => ['label' => 'Tháng này', 'range' => [
                 $today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString(),
             ]],
@@ -88,12 +111,7 @@ class OrderReports extends Page
             return ['invalidPeriod' => true, 'metrics' => [], 'charts' => [], 'presets' => $this->periodPresets()];
         }
 
-        $orders = Order::query()->where(function ($query) {
-            $query->whereBetween('delivery_date', [$this->from, $this->until])
-                ->orWhere(fn ($query) => $query->whereNull('delivery_date')
-                    ->whereBetween('created_at', [$this->from.' 00:00:00', $this->until.' 23:59:59']));
-        });
-        $delivered = $orders->delivered();
+        $delivered = Order::query()->whereBetween('delivery_date', [$this->from, $this->until])->delivered();
         $items = OrderItem::query()->whereIn('order_id', (clone $delivered)->select('id'));
         $metrics = [
             'Số đơn đã giao' => (clone $delivered)->count(),
@@ -140,8 +158,8 @@ class OrderReports extends Page
         ];
 
         $dailyTotals = (clone $delivered)->toBase()
-            ->selectRaw('COALESCE(delivery_date, DATE(created_at)) as report_date, SUM(subtotal) as amount')
-            ->groupByRaw('COALESCE(delivery_date, DATE(created_at))')
+            ->selectRaw('delivery_date as report_date, SUM(subtotal) as amount')
+            ->groupByRaw('delivery_date')
             ->orderBy('report_date')->pluck('amount', 'report_date');
 
         $start = Carbon::parse($this->from);
