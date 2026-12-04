@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use App\Services\OrderAddresses;
 use App\Support\OrderStatuses;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
@@ -85,7 +87,16 @@ class OrdersTable
             ->recordActions([
                 EditAction::make(),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                DeleteBulkAction::make()
+                    ->authorize(fn (): bool => OrderResource::canDeleteAny())
+                    ->label('Xóa tạm các đơn đã chọn')
+                    ->modalHeading('Xóa tạm các đơn đã chọn')
+                    ->modalDescription('Các đơn đã chọn sẽ được ẩn khỏi danh sách.')
+                    ->modalSubmitActionLabel('Xóa tạm')
+                    ->successNotificationTitle('Đã xóa tạm các đơn đã chọn')
+                    ->deselectRecordsAfterCompletion(),
+            ]);
     }
     private static function searchOrders(Builder $query, string $search): Builder
     {
