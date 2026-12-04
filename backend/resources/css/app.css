@@ -46,7 +46,7 @@ body:has(.mobile-dialog[open]) {
 }
 
 .mobile-consultation-photo {
-    @apply aspect-square w-[clamp(3.25rem,17vw,4.25rem)] shrink-0 rounded-xl object-cover;
+    @apply aspect-square w-[clamp(3.25rem,17vw,4.25rem)] shrink-0 rounded-xl bg-lime-50 object-contain p-0.5;
 }
 
 .mobile-consultation-name {

@@ -65,7 +65,7 @@
                     @endphp
                     <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/10 bg-white p-2 shadow-sm">
                         @if ($photo)
-                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}" class="aspect-[16/8] w-full rounded-lg bg-lime-50 object-cover">
+                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}" class="aspect-square w-full rounded-lg bg-lime-50 object-contain p-1">
                         @endif
                         <h3 class="mt-2 text-sm leading-tight font-extrabold sm:text-base">{{ $product->name }}</h3>
                         @if (filled($product->description) || $product->plants_per_box > 0)
