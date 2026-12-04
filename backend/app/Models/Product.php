@@ -17,6 +17,13 @@ class Product extends Model
 
     protected $hidden = ['cover_path', 'social_image_path', 'details_html'];
 
+    public function publicImageUrl(): ?string
+    {
+        return $this->cover_path
+            ? url('/api/products/'.$this->slug.'/images/cover/'.rawurlencode(basename($this->cover_path)))
+            : $this->image_url;
+    }
+
     protected function casts(): array
     {
         return ['price' => 'integer', 'reference_price' => 'integer', 'plants_per_box' => 'integer', 'compare_price' => 'integer', 'is_active' => 'boolean'];

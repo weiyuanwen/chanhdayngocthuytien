@@ -4,9 +4,7 @@ use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\PublicationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', \App\Http\Controllers\MobileHomeController::class)->name('mobile.home');
 
 // Same-session authenticated CMS media API; never exposed to public visitors.
 Route::middleware('web')->prefix('admin/media-api')->name('admin.media.')->group(function () {

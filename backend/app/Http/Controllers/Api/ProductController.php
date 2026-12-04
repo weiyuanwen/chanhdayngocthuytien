@@ -82,9 +82,7 @@ class ProductController extends Controller
             'description' => $product->description,
             'price' => $product->price,
             'compare_price' => $product->compare_price,
-            'image_url' => $product->cover_path
-                ? url('/api/products/'.$product->slug.'/images/cover/'.rawurlencode(basename($product->cover_path)))
-                : $product->image_url,
+            'image_url' => $product->publicImageUrl(),
             'tag' => $product->tag,
             'sku' => $product->sku,
             'brand_name' => $product->brand_name,
