@@ -30,7 +30,7 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('Mua cây giống chỉ với 3 bước')
             ->assertSee($product->name)
-            ->assertSee($image)
+            ->assertSee(str_replace('/images/cover/', '/images/cover-card/', $image))
             ->assertSee('2.000.000 đ');
     }
 }

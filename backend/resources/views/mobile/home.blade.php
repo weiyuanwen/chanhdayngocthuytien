@@ -86,12 +86,13 @@
             <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
                 @forelse ($products as $product)
                     @php
-                        $photo = $product->publicImageUrl();
+                        $photo = $product->publicImageUrl(card: true);
                         $price = $product->price > 0 ? number_format($product->price, 0, ',', '.').' đ' : 'Liên hệ báo giá';
                     @endphp
                     <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/10 bg-white p-2 shadow-sm">
                         @if ($photo)
-                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}" class="h-[clamp(6.5rem,29vw,9rem)] w-full rounded-lg bg-lime-50 object-contain p-1">
+                            <img src="{{ $photo }}" alt="{{ $product->image_alt ?: $product->name }}"
+                                @if ($loop->first || $loop->iteration === 3) fetchpriority="high" @endif class="h-[clamp(6.5rem,29vw,9rem)] w-full rounded-lg bg-lime-50 object-contain p-1">
                         @endif
                         <h3 class="mt-2 text-sm leading-tight font-extrabold sm:text-base">{{ $product->name }}</h3>
                         @if (filled($product->description) || $product->plants_per_box > 0)
@@ -122,7 +123,7 @@
         </section>
         <section id="lien-he" class="mx-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-2xl bg-[#fbf5d9] p-3 sm:mx-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-4">
             <div class="relative aspect-square w-[clamp(4.75rem,24vw,6.75rem)] overflow-hidden rounded-xl mix-blend-multiply">
-                <img src="{{ asset('images/mobile-farmer-reference.png') }}" alt="Bác nông dân đội nón và giơ ngón tay cái" width="426" height="152" class="absolute -top-[22%] -left-[10%] h-auto w-[380%] max-w-none">
+                <img src="{{ asset('images/mobile-farmer-reference.webp') }}" alt="Bác nông dân đội nón và giơ ngón tay cái" loading="lazy" decoding="async" width="426" height="152" class="absolute -top-[22%] -left-[10%] h-auto w-[380%] max-w-none">
             </div>
             <div class="min-w-0">
                 <h2 class="text-base leading-tight font-extrabold sm:text-lg">Chưa biết chọn giống nào?</h2>

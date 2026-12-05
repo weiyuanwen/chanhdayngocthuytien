@@ -17,10 +17,10 @@ class Product extends Model
 
     protected $hidden = ['cover_path', 'social_image_path', 'details_html'];
 
-    public function publicImageUrl(): ?string
+    public function publicImageUrl(bool $card = false): ?string
     {
         return $this->cover_path
-            ? url('/api/products/'.$this->slug.'/images/cover/'.rawurlencode(basename($this->cover_path)))
+            ? url('/api/products/'.$this->slug.'/images/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)))
             : $this->image_url;
     }
 

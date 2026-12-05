@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\LegacyContentLinks;
+use App\Support\MediaLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
@@ -52,10 +54,10 @@ class ProductController extends Controller
         return response()->json($data);
     }
 
-    public function image(string $slug, string $variant, string $filename): StreamedResponse
+    public function image(Request $request, string $slug, string $variant, string $filename): BinaryFileResponse|StreamedResponse
     {
         $product = Product::query()->where('is_active', true)->where('slug', $slug)->firstOrFail();
-        $path = $variant === 'cover' ? $product->cover_path : $product->social_image_path;
+        $path = $variant === 'social' ? $product->social_image_path : $product->cover_path;
         abort_unless(filled($path) && hash_equals(basename($path), $filename), 404);
 
         $disk = Storage::disk('public');
@@ -63,6 +65,25 @@ class ProductController extends Controller
 
         $mime = $disk->mimeType($path);
         abort_unless(in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
+
+        if ($variant === 'cover-card') {
+            $source = $disk->path($path);
+            $digest = is_file($source) ? hash_file('sha256', $source) : false;
+            $preview = $digest ? MediaLibrary::previewPath($digest, $source, 360) : null;
+
+            if ($preview) {
+                $response = response()->file($preview, [
+                    'Content-Type' => 'image/webp',
+                    'Cache-Control' => 'public, max-age=604800, immutable',
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Cross-Origin-Resource-Policy' => 'cross-origin',
+                ]);
+                $response->setAutoEtag();
+                $response->isNotModified($request);
+
+                return $response;
+            }
+        }
 
         return $disk->response($path, $filename, [
             'Content-Type' => $mime,

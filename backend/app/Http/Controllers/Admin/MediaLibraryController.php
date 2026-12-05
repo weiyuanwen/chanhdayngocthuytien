@@ -60,7 +60,7 @@ class MediaLibraryController extends Controller
 
         abort_unless(is_file($source) && is_readable($source), 404);
 
-        $preview = MediaLibrary::previewPath($media, $source, $size === 'small' ? 256 : 640);
+        $preview = MediaLibrary::previewPath($media->sha256, $source, $size === 'small' ? 256 : 640);
         $response = new BinaryFileResponse($preview ?? $source, headers: [
             'Content-Type' => $preview ? 'image/webp' : $media->mime_type,
             'Cache-Control' => 'private, max-age=3600',

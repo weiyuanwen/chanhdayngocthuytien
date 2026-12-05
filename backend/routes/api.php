@@ -30,7 +30,7 @@ Route::get('/addresses', AddressController::class);
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}/images/{variant}/{filename}', [ProductController::class, 'image'])
-    ->where(['slug' => '[a-z0-9-]+', 'variant' => 'cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)']);
+    ->where(['slug' => '[a-z0-9-]+', 'variant' => 'cover-card|cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)']);
 Route::get('/products/{slug}', [ProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/article-images/{path}', [ArticleImages::class, 'show'])
     ->where('path', MediaLibrary::EDITORIAL_PATH)->name('article-images.show');

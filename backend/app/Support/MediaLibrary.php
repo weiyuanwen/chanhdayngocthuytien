@@ -37,9 +37,9 @@ final class MediaLibrary
             ->where('mime_type', array_search($parts[3], self::MIMES, true))->first();
     }
 
-    public static function previewPath(MediaAsset $media, string $source, int $edge): ?string
+    public static function previewPath(string $digest, string $source, int $edge): ?string
     {
-        $cachePath = Storage::disk('local')->path('media-previews/v1/'.$edge.'/'.$media->sha256.'.webp');
+        $cachePath = Storage::disk('local')->path('media-previews/v1/'.$edge.'/'.$digest.'.webp');
         if (is_file($cachePath)) {
             return $cachePath;
         }
