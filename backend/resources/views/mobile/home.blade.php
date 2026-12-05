@@ -54,7 +54,7 @@
                 </summary>
                 <nav aria-label="Điều hướng" class="absolute right-4 top-full z-20 rounded-xl border border-green-950/10 bg-white p-1.5 shadow-lg">
                     <a class="mobile-action gap-2 px-3 text-sm hover:bg-green-50" href="https://chanhdayngocthuytien.vn/?view=full">
-                        <x-heroicon-o-home class="size-5 shrink-0" aria-hidden="true" /> Trang chủ (bản đầy đủ)
+                        <x-heroicon-o-home class="size-5 shrink-0" aria-hidden="true" /> Trang chủ
                     </a>
                 </nav>
             </details>
