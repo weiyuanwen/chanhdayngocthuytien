@@ -48,6 +48,16 @@
             <a class="mobile-action size-11 border border-green-950/15 bg-white shadow-xs hover:bg-green-50" href="https://zalo.me/{{ $phone }}" aria-label="Nhắn Zalo">
                 <img src="{{ asset('images/zalo-icon.png') }}" alt="" width="26" height="26" class="size-[26px] shrink-0">
             </a>
+            <details>
+                <summary class="mobile-action size-11 cursor-pointer list-none hover:bg-green-50 [&::-webkit-details-marker]:hidden" aria-label="Menu">
+                    <x-heroicon-o-bars-3 class="size-6" aria-hidden="true" />
+                </summary>
+                <nav aria-label="Điều hướng" class="absolute right-4 top-full z-20 rounded-xl border border-green-950/10 bg-white p-1.5 shadow-lg">
+                    <a class="mobile-action gap-2 px-3 text-sm hover:bg-green-50" href="https://chanhdayngocthuytien.vn/?view=full">
+                        <x-heroicon-o-home class="size-5 shrink-0" aria-hidden="true" /> Trang chủ (bản đầy đủ)
+                    </a>
+                </nav>
+            </details>
         </div>
     </header>
     <main>
