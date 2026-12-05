@@ -3,9 +3,13 @@ import Home from "@/components/home-page";
 import { PremiumHero,NurseryJourney } from "@/components/premium-static";
 import { posts, articleCard } from "@/data/storefront";
 import { JsonLd } from "@/components/json-ld";
-import { organizationId, siteUrl } from "@/lib/site-seo";
+import { organizationId, pageMetadata, siteUrl } from "@/lib/site-seo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: "Cây giống chanh dây Tây Nguyên",
+  description: "Chanh Dây Ngọc Thủy Tiên là vườn ươm tại Chư Sê, Gia Lai. Xem các giống chanh dây NTT One, NTT Gold, SUMMIT và Đài Nông 1, được tư vấn chọn giống theo vùng trồng.",
+});
 
 export default function Page() {
   return <>

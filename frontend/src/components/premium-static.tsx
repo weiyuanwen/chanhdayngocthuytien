@@ -7,9 +7,9 @@ export function PremiumHero() {
   return <>
     <section className="premium-hero" id="home" tabIndex={-1}>
       <div className="premium-hero-copy">
-        <p className="premium-kicker">CÂY GIỐNG CHANH DÂY · GIA LAI</p>
-        <h1>Giống tốt.<br/><span>Vững mùa vụ.</span></h1>
-        <p className="premium-hero-lead">Chọn cây giống chanh dây phù hợp với đất, khí hậu và mục tiêu của vườn bạn. Từ vườn ươm Ngọc Thủy Tiên đến ngày xuống giống.</p>
+        <p className="premium-kicker">VƯỜN ƯƠM TẠI CHƯ SÊ · GIA LAI</p>
+        <h1>Giống chanh dây<br/>{" "}<span>Ngọc Thủy Tiên</span></h1>
+        <p className="premium-hero-lead">Vườn ươm Ngọc Thủy Tiên tại Gia Lai tư vấn chọn giống chanh dây cho nhà vườn Tây Nguyên theo điều kiện đất, khí hậu và mục tiêu canh tác.</p>
         <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
         <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Chính sách đổi trả</Link></p>
       </div>

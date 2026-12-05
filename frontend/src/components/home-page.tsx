@@ -181,7 +181,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
 
     <section className="products section-pad" id="products">
       <div className="container">
-        <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Mỗi vườn, một lựa chọn.</h2></div><a className="premium-link" href="#calculator">Chưa biết chọn giống?</a></div>
+        <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Các giống chanh dây nổi bật</h2></div><a className="premium-link" href="#calculator">Chưa biết chọn giống?</a></div>
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><StoreSearchField label="Tìm tên giống" placeholder="Tìm tên giống" value={query} onChange={setQuery}/><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
