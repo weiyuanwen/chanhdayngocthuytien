@@ -175,23 +175,23 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
   }
 
   return <div className="premium-home">
-    <PremiumHeader onCatalogNavigate={href=>{setQuery("");if(href==="#compare")setCompare(seedlingProducts.map(p=>p.name));}}/>
+    <PremiumHeader onCatalogNavigate={href=>{setQuery("");if(href==="#so-sanh-giong")setCompare(seedlingProducts.map(p=>p.name));}}/>
     <main>
     {hero}
 
-    <section className="products section-pad" id="products">
+    <section className="products section-pad" id="san-pham">
       <div className="container">
-        <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Các giống chanh dây nổi bật</h2></div><a className="premium-link" href="#calculator">Chưa biết chọn giống?</a></div>
+        <div className="section-head"><div><div className="section-kicker">KHÁM PHÁ BỘ GIỐNG</div><h2>Các giống chanh dây nổi bật</h2></div><a className="premium-link" href="#tinh-so-luong-cay">Chưa biết chọn giống?</a></div>
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><StoreSearchField label="Tìm tên giống" placeholder="Tìm tên giống" value={query} onChange={setQuery}/><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
-        <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"product-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
+        <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"san-pham-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
           <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={65} sizes={productImageSizes(product.image)}/>{product.old>product.price && <span className="product-sale-tag">GIẢM GIÁ</span>}</div>
           <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3><Link prefetch={false} href={"/giong-"+product.slug}>{product.name}</Link></h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><Link prefetch={false} className="premium-link product-detail-link" href={"/giong-"+product.slug}>Xem chi tiết giống</Link><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
         </article>)}</div>
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
-        <div id="compare">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
+        <div id="so-sanh-giong">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
         <p className="premium-order-note">CSKH xác nhận quy cách, số lượng và phí vận chuyển trước khi gửi COD. <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem chính sách đổi trả.</Link></p>
-        <section id="videos"><StableVideos videos={gardeningVideos} nested/></section>
+        <section id="video-ky-thuat"><StableVideos videos={gardeningVideos} nested/></section>
       </div>
     </section>
 
@@ -201,7 +201,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
 
     <section className="journal section-pad" id="journal"><div className="container"><div className="section-head"><div><div className="section-kicker">03 / GÓC KIẾN THỨC NHÀ VƯỜN</div><h2>Chia sẻ từ <em>đồng đất.</em></h2></div><Link prefetch={false} href="/kien-thuc" className="arrow-link">Xem thêm bài viết</Link></div><div className="article-grid">{articles.map((article, i) => <Link prefetch={false} href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}><div className="article-image"><Image src={article.image||"/images/nursery/nursery-800.webp"} alt="" fill unoptimized sizes="(max-width: 640px) calc(100vw - 38px), (max-width: 900px) calc(50vw - 48px), 448px"/><span>0{i + 1}</span></div><div className="article-meta"><span>{article.category}</span><span>{article.date.slice(0,10).split("-").reverse().join("/")}</span></div><h3>{article.title}</h3><p className="article-summary">{article.summary}</p><span className="article-link">Đọc bài viết</span></Link>)}</div></div></section>
 
-    <section className="contact-band" id="contact"><div className="container contact-inner"><div><div className="section-kicker">CÙNG BẮT ĐẦU MỘT VỤ MÙA TỐT</div><h2>Vườn mình đang cần<br/><em>giống nào nhỉ?</em></h2></div><a href="tel:0987358181" className="contact-call"><span>Gọi đội ngũ Ngọc Thủy Tiên</span><strong>0987 35 81 81</strong></a></div></section>
+    <section className="contact-band" id="lien-he"><div className="container contact-inner"><div><div className="section-kicker">CÙNG BẮT ĐẦU MỘT VỤ MÙA TỐT</div><h2>Vườn mình đang cần<br/><em>giống nào nhỉ?</em></h2></div><a href="tel:0987358181" className="contact-call"><span>Gọi đội ngũ Ngọc Thủy Tiên</span><strong>0987 35 81 81</strong></a></div></section>
 
     </main>
 

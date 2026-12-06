@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CompanyMap } from "@/components/premium-home";
-import { defaultNavigation, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
+import { defaultNavigation, localizePublicHash, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
 import type { HomepageContent } from "@/lib/homepage-content";
 
 export function SiteFooter() {
@@ -35,7 +35,7 @@ export function SiteFooter() {
           <div className="footer-group" key={index}>
             <h3>{group.label}</h3>
             {visibleMenuLinks(group.links).map(({ label, href }, linkIndex) =>
-              <Link key={linkIndex} href={href.startsWith("#") ? "/" + href : href}>{label}</Link>
+              <Link key={linkIndex} href={localizePublicHash(href.startsWith("#") ? "/" + href : href)}>{label}</Link>
             )}
           </div>
         )}
@@ -58,7 +58,7 @@ export function SiteFooter() {
 
       <div className="container footer-legal">
         {visibleMenuLinks(content?.footer_links ?? defaultNavigation.footer_links).map(({ label, href }, index) =>
-          <Link key={index} href={href.startsWith("#") ? "/" + href : href}>{label}</Link>
+          <Link key={index} href={localizePublicHash(href.startsWith("#") ? "/" + href : href)}>{label}</Link>
         )}
       </div>
       <div className="container footer-bottom"><span>© 2026 <strong>Công Ty TNHH SX &amp; TM Ngọc Thủy Tiên</strong></span><Link href="/">Trang chủ</Link></div>

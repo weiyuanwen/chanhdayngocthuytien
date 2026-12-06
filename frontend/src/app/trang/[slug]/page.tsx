@@ -66,7 +66,7 @@ async function PageContent({ params }: Props) {
   if (page.slug === "gioi-thieu") {
     return <div className="premium-home">
       <PremiumHeader home={false} />
-      <main className={styles.page} id="article-content" tabIndex={-1}>
+      <main className={styles.page} id="noi-dung-bai-viet" tabIndex={-1}>
         <div className={styles.container}>
           <Breadcrumb current={page.title} />
           <article>
@@ -76,7 +76,7 @@ async function PageContent({ params }: Props) {
                 <p>{page.summary?.trim() || "Vườn ươm cây giống chanh dây tại Chư Sê, Gia Lai, đồng hành cùng bà con từ chọn giống đến chăm sóc sau trồng."}</p>
                 <div className={styles.actions}>
                   <Link href="/trang/giong-chanh-day-ngoc-thuy-tien">Khám phá cây giống</Link>
-                  <Link href="/#contact">Liên hệ nhà vườn</Link>
+                  <Link href="/#lien-he">Liên hệ nhà vườn</Link>
                 </div>
               </div>
               <Image
@@ -103,7 +103,7 @@ async function PageContent({ params }: Props) {
 
   return <div className="premium-home premium-article">
     <PremiumHeader home={false} />
-    <main className="article-page" id="article-content" tabIndex={-1}>
+    <main className="article-page" id="noi-dung-bai-viet" tabIndex={-1}>
       <article className="article-detail">
         <Breadcrumb current={page.title} />
         <header className="article-detail-heading">
@@ -113,7 +113,7 @@ async function PageContent({ params }: Props) {
         <div className="article-detail-body static-page-body"
           dangerouslySetInnerHTML={{ __html: page.body }} />
         <div className="article-detail-footer">
-          <Link href="/#contact">Liên hệ nhà vườn</Link>
+          <Link href="/#lien-he">Liên hệ nhà vườn</Link>
           {source &&
             <a href={source} rel="noreferrer">Xem thông tin nguồn</a>}
         </div>

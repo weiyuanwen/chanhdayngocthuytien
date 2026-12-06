@@ -42,7 +42,7 @@ export function HeroCarousel() {
       <div className="hero-carousel-controls">
         <span className="hero-slide-caption">{slides[active].label}</span>
         <div className="hero-slide-actions">
-          <Button asChild size="sm" className="hero-order-button"><a href="#products">Khám phá sản phẩm</a></Button>
+          <Button asChild size="sm" className="hero-order-button"><a href="#san-pham">Khám phá sản phẩm</a></Button>
         </div>
       </div>
       <div className="hero-carousel-bottom">

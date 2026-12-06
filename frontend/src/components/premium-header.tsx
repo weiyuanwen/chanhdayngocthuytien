@@ -1,6 +1,6 @@
 "use client";
 
-import { defaultNavigation, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
+import { defaultNavigation, localizePublicHash, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
 import { getPublicJson } from "@/lib/public-json";
 import { CartLink } from "@/components/cart-link";
 import { loadSearchIndex } from "@/lib/search-index";
@@ -90,7 +90,8 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     }, 100);
   }
   function route(href: string) {
-    return !home && href.startsWith("#") ? "/" + href : href;
+    const localized = localizePublicHash(href);
+    return !home && localized.startsWith("#") ? "/" + localized : localized;
   }
   function navigateHome(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -99,19 +100,20 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     event.preventDefault();
     if (window.location.hash || window.location.search) window.history.pushState(null, "", "/");
     requestAnimationFrame(() => {
-      document.getElementById("home")?.focus({ preventScroll: true });
+      document.getElementById("trang-chu")?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     });
   }
   function navigateAnchor(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     close();
-    if (home && href.startsWith("#") && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button===0) {
-      if(href.startsWith("#product-")||href==="#compare")onCatalogNavigate?.(href);
+    const localizedHref = localizePublicHash(href);
+    if (home && localizedHref.startsWith("#") && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button===0) {
+      if(localizedHref.startsWith("#san-pham-")||localizedHref==="#so-sanh-giong")onCatalogNavigate?.(localizedHref);
       {
         event.preventDefault();
         // Unlock mobile scroll before navigating. Native scrolling retains user control.
         requestAnimationFrame(()=>{
-          const target=document.getElementById(href.slice(1))??document.getElementById("products");
+          const target=document.getElementById(localizedHref.slice(1))??document.getElementById("san-pham");
           if(!target)return;
           if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex","-1");
           target.focus({preventScroll:true});
@@ -209,7 +211,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
     };
   }, [expanded,mobile,searchOpen]);
   return <>
-    <a className="premium-skip" href={home?"#home":"#article-content"}>Bỏ qua điều hướng</a>
+    <a className="premium-skip" href={home?"#trang-chu":"#noi-dung-bai-viet"}>Bỏ qua điều hướng</a>
     <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
       <div className="container premium-nav">
         <Link prefetch={false} href="/" className="premium-brand" onClick={navigateHome}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
@@ -238,7 +240,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
             <span className="menu-discovery-copy"><strong>Khởi đầu tốt từ giống tốt.</strong><span>Khám phá những giống chanh dây phù hợp với điều kiện canh tác của bạn.</span><span className="menu-discovery-cta">Khám phá cây giống <ArrowRight size={17} aria-hidden="true"/></span></span>
           </Link>
           <div className="menu-discovery-tools">
-            <Link prefetch={false} href={route("#calculator")} onClick={e=>navigateAnchor(e,"#calculator")}><Calculator size={23} aria-hidden="true"/><span><strong>Tính số lượng cây</strong><small>Dự tính cho vườn của bạn</small></span></Link>
+            <Link prefetch={false} href={route("#tinh-so-luong-cay")} onClick={e=>navigateAnchor(e,"#tinh-so-luong-cay")}><Calculator size={23} aria-hidden="true"/><span><strong>Tính số lượng cây</strong><small>Dự tính cho vườn của bạn</small></span></Link>
             <a href="tel:0987358181" onClick={()=>close(true)}><Headphones size={23} aria-hidden="true"/><span><strong>Tư vấn chọn giống</strong><small>0987 35 81 81</small></span></a>
           </div>
           <p className="menu-discovery-location"><MapPin size={16} aria-hidden="true"/> Chư Sê, Gia Lai — Việt Nam</p>

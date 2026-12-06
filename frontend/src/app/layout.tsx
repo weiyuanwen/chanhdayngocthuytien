@@ -46,6 +46,20 @@ export const metadata: Metadata = {
   },
 };
 
+// Keep old shared links working while exposing Vietnamese fragments in the address bar.
+const normalizeLegacyPublicHashes = `(() => {
+  const aliases = { home: "trang-chu", products: "san-pham", compare: "so-sanh-giong", calculator: "tinh-so-luong-cay", about: "nang-luc-vuon-uom", journey: "hanh-trinh-cay-giong", videos: "video-ky-thuat", contact: "lien-he", "article-content": "noi-dung-bai-viet" };
+  const normalize = () => {
+    const current = location.hash.slice(1);
+    const next = aliases[current] || (current.startsWith("product-") ? "san-pham-" + current.slice(8) : "");
+    if (!next) return;
+    history.replaceState(history.state, "", location.pathname + location.search + "#" + next);
+    requestAnimationFrame(() => document.getElementById(next)?.scrollIntoView({ block: "start" }));
+  };
+  normalize();
+  window.addEventListener("hashchange", normalize);
+})();`;
+
 // Run before the browser restores a previous scroll position or resolves a hash.
 const resetHomeScrollOnReload = `(() => {
   if (location.pathname !== "/" ||
@@ -83,7 +97,7 @@ const resetHomeScrollOnReload = `(() => {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={beVietnamPro.variable}>
-      <head><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: normalizeLegacyPublicHashes }} /><script dangerouslySetInnerHTML={{ __html: resetHomeScrollOnReload }} /></head>
       <body>
         <Suspense fallback={null}><NavigationSkeleton /></Suspense>
         {children}

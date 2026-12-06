@@ -103,7 +103,7 @@ async function PageContent({ params }: Props) {
     <PremiumHeader home={false} />
     <main className="article-page">
     <article className="article-detail seedling-detail">
-      <Breadcrumb current={product.name} parents={[{ href: "/#products", label: "Cây giống" }]} />
+      <Breadcrumb current={product.name} parents={[{ href: "/#san-pham", label: "Cây giống" }]} />
       <div className={`seedling-hero${image ? " seedling-hero-with-photo" : ""}`}>
         <div className="seedling-summary">
           <h1>{isSeedling ? seedlingTitle(product.name) : product.name}</h1>

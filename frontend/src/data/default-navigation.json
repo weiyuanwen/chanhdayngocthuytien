@@ -28,17 +28,17 @@
       "extra": [
         {
           "label": "Xem tất cả cây giống",
-          "href": "#products",
+          "href": "#san-pham",
           "visible": true
         },
         {
           "label": "So sánh các giống",
-          "href": "#compare",
+          "href": "#so-sanh-giong",
           "visible": true
         },
         {
           "label": "Tính số cây cần trồng",
-          "href": "#calculator",
+          "href": "#tinh-so-luong-cay",
           "visible": true
         }
       ]
@@ -49,12 +49,12 @@
       "links": [
         {
           "label": "Năng lực sản xuất",
-          "href": "#about",
+          "href": "#nang-luc-vuon-uom",
           "visible": true
         },
         {
           "label": "Hành trình cây giống",
-          "href": "#journey",
+          "href": "#hanh-trinh-cay-giong",
           "visible": true
         }
       ],
@@ -100,7 +100,7 @@
       "links": [
         {
           "label": "Tư vấn chọn giống",
-          "href": "#calculator",
+          "href": "#tinh-so-luong-cay",
           "visible": true
         },
         {
@@ -157,7 +157,7 @@
         },
         {
           "label": "Xem Tất Cả Cây Giống",
-          "href": "/#products",
+          "href": "/#san-pham",
           "visible": true
         }
       ]

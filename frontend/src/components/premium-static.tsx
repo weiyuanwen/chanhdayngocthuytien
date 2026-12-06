@@ -5,12 +5,12 @@ import { Play } from "lucide-react";
 
 export function PremiumHero() {
   return <>
-    <section className="premium-hero" id="home" tabIndex={-1}>
+    <section className="premium-hero" id="trang-chu" tabIndex={-1}>
       <div className="premium-hero-copy">
         <p className="premium-kicker">VƯỜN ƯƠM TẠI CHƯ SÊ · GIA LAI</p>
         <h1>Giống chanh dây<br/>{" "}<span>Ngọc Thủy Tiên</span></h1>
         <p className="premium-hero-lead">Vườn ươm Ngọc Thủy Tiên tại Gia Lai tư vấn chọn giống chanh dây cho nhà vườn Tây Nguyên theo điều kiện đất, khí hậu và mục tiêu canh tác.</p>
-        <div className="premium-actions"><a className="premium-primary" href="#products">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
+        <div className="premium-actions"><a className="premium-primary" href="#san-pham">Khám phá cây giống</a><a className="premium-link" href="tel:0987358181">Tư vấn chọn giống</a></div>
         <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Chính sách đổi trả</Link></p>
       </div>
       <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
@@ -19,9 +19,9 @@ export function PremiumHero() {
         <a className="premium-video-link premium-nursery-video-link" href="/videos/vuon-uom-hero.mp4" target="_blank" rel="noopener" aria-label="Xem video vườn ươm (mở tab mới)">
           <Play size={16} aria-hidden="true"/> Xem vườn ươm
         </a>
-        <span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#videos"><Play size={16}/> Xem video kỹ thuật</a></div>
+        <span className="premium-photo-label">CHƯ SÊ · GIA LAI</span><a className="premium-video-link" href="#video-ky-thuat"><Play size={16}/> Xem video kỹ thuật</a></div>
     </section>
-    <section className="premium-proof" id="about" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
+    <section className="premium-proof" id="nang-luc-vuon-uom" aria-label="Năng lực và chính sách"><div className="container premium-proof-grid">
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
       <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
       <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem điều kiện</Link></div>
@@ -32,7 +32,7 @@ export function PremiumHero() {
 
 export function NurseryJourney() {
   return (
-    <section className="premium-journey premium-journey-video" id="journey">
+    <section className="premium-journey premium-journey-video" id="hanh-trinh-cay-giong">
       <div className="premium-journey-stage container">
         <div className="premium-journey-copy">
           <p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p>
