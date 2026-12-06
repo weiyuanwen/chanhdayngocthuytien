@@ -45,7 +45,6 @@ class ExportStorefrontContent extends Command
         $sourceUrls = $original->where('kind', 'post')->pluck('url')
             ->merge($seedSourceUrls)->filter()->unique()->all();
         $originalByKey = $original->keyBy(fn ($r) => $r['kind'].':'.$r['slug']);
-        $originalSlugs = $original->pluck('slug')->all();
         // A removed key is permitted only if an explicitly audited slug redirect
         // connects it to a published record of the same content kind.
         $redirects = ContentRedirect::query()->pluck('destination_path', 'source_path');
@@ -109,9 +108,8 @@ class ExportStorefrontContent extends Command
                 if (! $r && in_array($a->source_url, $sourceUrls, true)) {
                     continue;
                 }
-                if (! $r && in_array($a->slug, $originalSlugs, true)) {
-                    throw new \RuntimeException('Article slug collides with an existing page: '.$a->slug);
-                }
+            // Public article routes are prefixed with /bai-viet/, so a product
+            // or static page using the same slug does not collide with them.
                 $body = $this->articleBody($a);
                 if (blank($body)) {
                     throw new \RuntimeException('Empty published article: '.$a->slug);

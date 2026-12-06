@@ -66,6 +66,8 @@ return new class extends Migration
                     'content_blocks' => json_encode($blocks, JSON_THROW_ON_ERROR),
                     'image_url' => $source['image_url'],
                     'source_url' => $source['source_url'],
+                    'social_image_url' => $source['social_image_url'] ?? null,
+                    'social_image_alt' => $source['social_image_alt'] ?? null,
                     'is_published' => true,
                     'published_at' => $publishedAt,
                     'created_at' => now(),
@@ -86,6 +88,11 @@ return new class extends Migration
                     foreach (['excerpt' => mb_substr($source['summary'], 0, 500), 'image_url' => $source['image_url'], 'source_url' => $source['source_url']] as $column => $value) {
                         if (blank($existing->{$column})) {
                             $updates[$column] = $value;
+                        }
+                    }
+                    foreach (['social_image_url', 'social_image_alt'] as $column) {
+                        if (blank($existing->{$column}) && filled($source[$column] ?? null)) {
+                            $updates[$column] = $source[$column];
                         }
                     }
                     if (blank($existing->category)) {

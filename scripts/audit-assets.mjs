@@ -23,7 +23,13 @@ async function walk(dir){
 }
 const sources=(await Promise.all(sourceRoots.map(walk))).flat()
   .filter(p=>sourceExtensions.has(path.extname(p).toLowerCase()));
-const corpus=(await Promise.all(sources.map(p=>fs.readFile(p,"utf8")))).join("\n");
+const [sourceText, migratedContent] = await Promise.all([
+  Promise.all(sources.map(p=>fs.readFile(p,"utf8"))).then(parts=>parts.join("\n")),
+  fs.readFile(path.join(root,"frontend/src/data/migrated-content.json"),"utf8").then(JSON.parse),
+]);
+// Video thumbnails are resolved from IDs at runtime, so their final image
+// paths do not appear literally in source files.
+const corpus=[sourceText,...(migratedContent.videos??[]).map(video=>`/images/videos/${video.id}.jpg`)].join("\n");
 const files=(await walk(publicDir)).filter(p=>mediaExtensions.has(path.extname(p).toLowerCase()));
 await verifyAssetAliases();
 const bytes=new Map(), hashes=new Map();
