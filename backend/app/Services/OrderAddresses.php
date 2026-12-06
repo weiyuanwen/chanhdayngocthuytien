@@ -13,10 +13,26 @@ class OrderAddresses
             return [];
         }
 
-        return DB::table('address_units')->where('level', $level)
+        $options = DB::table('address_units')->where('level', $level)
             ->when($province, fn ($query) => $query->where('province_code', $province))
             ->when($district, fn ($query) => $query->where('district_code', $district))
             ->orderBy('name')->pluck('name', 'code')->all();
+
+        if ($level !== 'province') {
+            return $options;
+        }
+
+        $prioritized = [];
+        foreach (['Đắk Lắk', 'Đắk Nông', 'Gia Lai', 'Kon Tum', 'Lâm Đồng'] as $provinceName) {
+            foreach ($options as $code => $name) {
+                if (self::normalize($name) === self::normalize($provinceName)) {
+                    $prioritized[$code] = $name;
+                    break;
+                }
+            }
+        }
+
+        return $prioritized + $options;
     }
 
     public function matchProvince(string $value): ?string

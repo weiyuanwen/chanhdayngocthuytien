@@ -85,10 +85,10 @@ class OrderForm
                                 ])->columns(2)->defaultItems(1)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
                             TextInput::make('subtotal')->label('Thành tiền')->numeric()->default(0)->minValue(0)->suffix('₫')->required()
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Nhập số tiền chốt trên đơn hoặc sửa số lượng, giá bán rồi tính lại theo các dòng sản phẩm.'),
-                            TextInput::make('shipping_fee')->label('Cước xe')->numeric()->integer()
+                            TextInput::make('shipping_fee')->label('Cước xe')->numeric()->default(0)->integer()
                                 ->minValue(0)->maxValue(2147483647)->suffix('₫')
                                 ->helperText('Nhập cước xe nếu đơn dưới 1 thùng. Khoản này được lưu riêng với thành tiền.'),
-                            TextInput::make('deposit')->label('Tiền cọc')->numeric()->minValue(0)->suffix('₫'),
+                            TextInput::make('deposit')->label('Tiền cọc')->numeric()->default(0)->minValue(0)->suffix('₫'),
                             TextInput::make('deposit_note')->label('Ghi chú về cọc, giảm giá hoặc phí giao'),
                             Select::make('payment_method')->label('Thanh toán')->options([
                                 'cod' => 'Thanh toán khi nhận hàng',
