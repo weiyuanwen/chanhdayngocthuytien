@@ -1,0 +1,139 @@
+.newsletter-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(90dvh, 620px);
+  margin: 0;
+  padding: 38px;
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: 1px solid #d7dfd1;
+  border-radius: 22px;
+  background: #fffef9;
+  color: #203b2c;
+  box-shadow: 0 24px 90px #10251b55;
+}
+
+.newsletter-dialog::backdrop {
+  background: #10251b99;
+  backdrop-filter: blur(3px);
+}
+
+.newsletter-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #dce3d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #375441;
+  cursor: pointer;
+}
+
+.newsletter-kicker {
+  margin: 0 40px 10px 0;
+  color: #9c4c37;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.newsletter-dialog h2 {
+  margin: 0;
+  color: #203b2c;
+  font-family: var(--font-be-vietnam-pro), sans-serif;
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.18;
+}
+
+.newsletter-description {
+  margin: 14px 0 24px;
+  color: #637064;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.newsletter-dialog form {
+  display: grid;
+  gap: 10px;
+}
+
+.newsletter-dialog form label {
+  color: #374b3c;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.newsletter-dialog input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 15px;
+  border: 1px solid #cbd6c7;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #203b2c;
+  font: inherit;
+  font-size: 16px;
+}
+
+.newsletter-dialog input:focus-visible,
+.newsletter-close:focus-visible,
+.newsletter-submit:focus-visible {
+  outline: 3px solid #a6bd8e;
+  outline-offset: 2px;
+}
+
+.newsletter-submit {
+  min-height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #28563b;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.newsletter-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.newsletter-message {
+  margin: 0;
+  color: #a33131;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.newsletter-message.is-success {
+  color: #28603c;
+}
+
+.newsletter-note {
+  display: block;
+  margin-top: 15px;
+  color: #747c70;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .newsletter-dialog {
+    padding: 32px 23px 25px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-dialog,
+  .newsletter-dialog::backdrop {
+    scroll-behavior: auto;
+  }
+}

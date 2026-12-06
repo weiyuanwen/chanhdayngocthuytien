@@ -9,6 +9,7 @@ import "./globals.css";
 import "./premium.css";
 import "./motion.css";
 import "./contact.css";
+import "./newsletter.css";
 import "./storefront.css";
 import { Be_Vietnam_Pro } from "next/font/google";
 

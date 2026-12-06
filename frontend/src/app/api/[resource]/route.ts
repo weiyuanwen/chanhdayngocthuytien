@@ -45,8 +45,9 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
     products: "san-pham",
     orders: "don-hang",
     consultations: "yeu-cau-tu-van",
+    "dang-ky-nhan-tin": "dang-ky-nhan-tin",
   };
-  if ((method === "GET" && !["san-pham", "products"].includes(resource)) || (method === "POST" && !["don-hang", "yeu-cau-tu-van", "orders", "consultations"].includes(resource))) {
+  if ((method === "GET" && !["san-pham", "products"].includes(resource)) || (method === "POST" && !["don-hang", "yeu-cau-tu-van", "dang-ky-nhan-tin", "orders", "consultations"].includes(resource))) {
     return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
   const origin = backendOrigin();

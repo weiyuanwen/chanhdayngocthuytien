@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\NewsletterSubscriptionController;
 use App\Http\Controllers\Api\ProductController;
 use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
@@ -94,3 +95,7 @@ Route::get('/address/districts/{district}/wards', $wards)->where('district', '[0
 $consultations = [\App\Http\Controllers\Api\ConsultationController::class, 'store'];
 Route::post('/yeu-cau-tu-van', $consultations)->middleware('throttle:consultations')->name('api.yeu-cau-tu-van');
 Route::post('/consultations', $consultations)->middleware('throttle:consultations');
+
+Route::post('/dang-ky-nhan-tin', [NewsletterSubscriptionController::class, 'store'])
+    ->middleware('throttle:consultations')
+    ->name('api.dang-ky-nhan-tin');
