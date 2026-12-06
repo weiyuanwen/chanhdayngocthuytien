@@ -15,8 +15,16 @@ const mock=createServer(async(req,res)=>{
   const url=new URL(req.url,upstream);
   const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json",...headers});res.end(JSON.stringify(data));};
   if(url.pathname==="/api/products")return send(200,[{slug:"chanh-day-ntt-one",name:"NTT ONE",price:2250000,compare_price:null}]);
-  if(url.pathname==="/api/address/current/provinces")return send(200,[{code:"52",label:"Gia Lai"},{code:"56",label:"Đắk Lắk"}]);
-  if(url.pathname.endsWith("/wards"))return send(200,[{code:"00001",label:"Xã A"},{code:"00002",label:"Xã B"}]);
+  if(url.pathname==="/api/addresses"){
+    const district=url.searchParams.get("district");
+    const province=url.searchParams.get("province");
+    const data=district==="643"?[{code:"00001",label:"Xã A"}]
+      :district==="660"?[{code:"00002",label:"Xã B"}]
+      :province==="64"?[{code:"643",label:"Huyện A"}]
+      :province==="66"?[{code:"660",label:"Huyện B"}]
+      :[{code:"64",label:"Gia Lai"},{code:"66",label:"Đắk Lắk"}];
+    return send(200,{data,last_page:1});
+  }
   if(req.method!=="POST")return send(404,{});
   let body="";for await(const chunk of req)body+=chunk;
   const payload=JSON.parse(body);
@@ -88,18 +96,21 @@ try{
      await goto("/thanh-toan");await page.waitForFunction(()=>document.querySelector(".store-cart-grid")?.getAttribute("data-catalog-state")==="ready");
      await page.locator('input[name=customer_name]').fill("QA Synthetic");
      await page.locator('input[name=phone]').fill("0900000000");
+     await page.getByRole("button",{name:"Nhập địa chỉ đầy đủ"}).click();
      await page.locator('input[name=address]').fill("Nhà 10");
-     await page.getByRole("button",{name:"Chọn tỉnh/xã từ danh sách"}).click();
-     await page.locator(".order-address select").first().selectOption("52");
-     await page.locator(".order-address select").nth(1).selectOption("00001");
+     await page.getByRole("button",{name:"Chọn địa chỉ từ danh sách"}).click();
+     await page.locator(".order-address select").first().selectOption("64");
+     await page.locator(".order-address select").nth(1).selectOption("643");
+     await page.locator(".order-address select").nth(2).selectOption("00001");
      assert.equal(await page.locator('input[name=address]').inputValue(),"Nhà 10");
      await page.locator('input[name=address]').fill("Nhà 20");
-     await page.locator(".order-address select").first().selectOption("56");
-     await page.locator(".order-address select").nth(1).selectOption("00002");
+     await page.locator(".order-address select").first().selectOption("66");
+     await page.locator(".order-address select").nth(1).selectOption("660");
+     await page.locator(".order-address select").nth(2).selectOption("00002");
      assert.equal(await page.locator('input[name=address]').inputValue(),"Nhà 20","Address lost when region changes");
      await page.getByRole("button",{name:"Gửi yêu cầu đặt hàng"}).click();
      await page.getByRole("heading",{name:"Đã nhận yêu cầu đặt hàng"}).waitFor();
-     assert.equal(state.orders.length,1);assert.equal(state.orders[0].address,"Nhà 20, Xã B, Đắk Lắk");
+     assert.equal(state.orders.length,1);assert.equal(state.orders[0].address,"Nhà 20, Xã B, Huyện B, Đắk Lắk");
      assert.equal(state.orders[0].items[0].quantity,2);
      assert.equal(await page.getByText("#456",{exact:true}).count(),1);
      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("ntt-cart-v1")).length),0);
