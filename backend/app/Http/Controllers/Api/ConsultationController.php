@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ConsultationRequest;
+use App\Services\OrderCustomer;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -52,7 +54,20 @@ class ConsultationController extends Controller
         }
 
         try {
-            $item = ConsultationRequest::create([...$payload, 'request_id' => $key, 'request_hash' => $key ? $hash : null]);
+            $item = DB::transaction(function () use ($payload, $key, $hash): ConsultationRequest {
+                OrderCustomer::link([
+                    'customer_name' => $payload['customer_name'],
+                    'phone' => $payload['phone'],
+                    'email' => $payload['email'],
+                    'channel' => 'website',
+                ], forceWebsiteSource: true);
+
+                return ConsultationRequest::create([
+                    ...$payload,
+                    'request_id' => $key,
+                    'request_hash' => $key ? $hash : null,
+                ]);
+            }, 3);
         } catch (UniqueConstraintViolationException $error) {
             if ($key && ($existing = ConsultationRequest::where('request_id', $key)->first())) {
                 return $this->replay($existing, $hash);

@@ -103,7 +103,7 @@ class OrderController extends Controller
                 $customer = OrderCustomer::link([
                     ...$address, 'phone' => $payload['phone'], 'customer_name' => $payload['customer_name'],
                     'email' => $payload['email'], 'channel' => 'website',
-                ]);
+                ], forceWebsiteSource: true);
                 $order = Order::create([
                     ...collect($payload)->except(['items', 'address_only', 'province_code', 'district_code', 'ward_code'])->all(),
                     ...$customer, ...$address,
