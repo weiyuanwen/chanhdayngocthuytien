@@ -36,7 +36,14 @@ class ExportStorefrontContent extends Command
         $catalog = Product::all()->keyBy('slug');
         $original = collect($data['records']);
         $categories = collect($data['categories']);
-        $sourceUrls = $original->where('kind', 'post')->pluck('url')->all();
+        $seedSourceUrls = collect(json_decode(
+            file_get_contents(database_path('data/journal.json')),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        ))->pluck('source_url');
+        $sourceUrls = $original->where('kind', 'post')->pluck('url')
+            ->merge($seedSourceUrls)->filter()->unique()->all();
         $originalByKey = $original->keyBy(fn ($r) => $r['kind'].':'.$r['slug']);
         $originalSlugs = $original->pluck('slug')->all();
         // A removed key is permitted only if an explicitly audited slug redirect

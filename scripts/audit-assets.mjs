@@ -9,7 +9,7 @@ import {assetAliases,verifyAssetAliases} from "./asset-resolver.mjs";
 
 const root=path.resolve(import.meta.dirname,"..");
 const publicDir=path.join(root,"frontend/public");
-const sourceRoots=[path.join(root,"frontend/src"),publicDir,path.join(root,"scripts")];
+const sourceRoots=[path.join(root,"frontend/src"),publicDir,path.join(root,"scripts"),path.join(root,"backend/database/data")];
 const sourceExtensions=new Set([".js",".mjs",".ts",".tsx",".json",".css",".md",".html"]);
 const mediaExtensions=new Set([".webp",".png",".jpg",".jpeg",".svg",".avif",".mp4"]);
 async function walk(dir){
