@@ -15,6 +15,7 @@ const mock=createServer(async(req,res)=>{
   const url=new URL(req.url,upstream);
   const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json",...headers});res.end(JSON.stringify(data));};
   if(url.pathname==="/api/san-pham")return send(200,[{slug:"chanh-day-ntt-one",name:"NTT ONE",price:2250000,compare_price:null}]);
+  if(url.pathname==="/api/bai-viet")return send(200,{data:[],links:{},meta:{current_page:1,per_page:12,last_page:1,total:0}});
   if(url.pathname==="/api/dia-chi"){
     const district=url.searchParams.get("district");
     const province=url.searchParams.get("province");

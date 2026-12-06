@@ -6,10 +6,12 @@ import {createRequire} from "node:module";
 import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
+import {startContentApi} from "./test-support/content-api.mjs";
 const require=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit,devices}=require("playwright");
 const base="http://127.0.0.1:19889",baseline=process.argv.includes("--baseline");
-const server=spawn(process.platform==="win32"?"node.exe":"node",["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19889"],{cwd:path.resolve(import.meta.dirname,"../frontend"),stdio:"ignore"});
+const api=await startContentApi();
+const server=spawn(process.platform==="win32"?"node.exe":"node",["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19889"],{cwd:path.resolve(import.meta.dirname,"../frontend"),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 const dir=path.resolve(import.meta.dirname,"../.qa/search-performance");
 await mkdir(dir,{recursive:true});
 try {
@@ -99,4 +101,4 @@ try {
       }
     }finally{await browser.close();}
   }
-}finally{server.kill();}
+}finally{server.kill();await api.close();}

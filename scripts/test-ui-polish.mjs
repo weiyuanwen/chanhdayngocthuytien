@@ -4,10 +4,12 @@ import {createRequire} from "node:module";
 import {setTimeout as delay} from "node:timers/promises";
 import {mkdir} from "node:fs/promises";
 import path from "node:path";
+import {startContentApi} from "./test-support/content-api.mjs";
 const require=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit,devices}=require("playwright");
 const baseline=process.argv.includes("--baseline"),base="http://127.0.0.1:19896";
-const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19896"],{cwd:path.resolve(import.meta.dirname,"../frontend"),stdio:"ignore"});
+const api=await startContentApi();
+const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19896"],{cwd:path.resolve(import.meta.dirname,"../frontend"),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 const dir=path.resolve(import.meta.dirname,"../.qa/ui-polish",baseline?"before":"after");await mkdir(dir,{recursive:true});
 try{
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base,{signal:AbortSignal.timeout(1000)})).ok){ready=true;break;}}catch{}await delay(200);}assert(ready);
@@ -92,4 +94,4 @@ try{
      assert.deepEqual(errors,[]);console.log(JSON.stringify({name,result:"PASS",routes:routes.length}));
    }finally{await browser.close();}
  }
-}finally{server.kill();}
+}finally{server.kill();await api.close();}

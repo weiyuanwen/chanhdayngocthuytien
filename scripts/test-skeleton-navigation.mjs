@@ -6,13 +6,15 @@ import path from "node:path";
 import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import {createRequire} from "node:module";
+import {startContentApi} from "./test-support/content-api.mjs";
 
 const requirePlaywright = createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json", import.meta.url));
 const {chromium}=requirePlaywright("playwright");
 const port="19872",base="http://127.0.0.1:"+port;
+const api=await startContentApi();
 const server=spawn(process.platform==="win32"?"node.exe":"node",
   ["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",port],
-  {cwd:path.resolve(import.meta.dirname,"../frontend"),stdio:"ignore"});
+  {cwd:path.resolve(import.meta.dirname,"../frontend"),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 server.on("error",error=>console.error("Skeleton QA server error:",error));
 const paths=[
   {from:"/cua-hang",selector:".store-product-card a[href^='/giong-']",dest:"/giong-chanh-day-ntt-one",variant:"product"},
@@ -101,4 +103,5 @@ try {
 }finally{
   if(browser)await browser.close();
   server.kill();
+  await api.close();
 }

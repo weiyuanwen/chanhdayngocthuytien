@@ -2,10 +2,6 @@ import type { NextConfig } from "next";
 import assetAliases from "./asset-aliases.json";
 import content from "./src/data/migrated-content.json";
 
-const categorySlugs = content.categories
-  .map(({ slug }) => slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-  .join("|");
-
 const nextConfig: NextConfig = {
   // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
   distDir: process.env.VERCEL ? ".next" : ".next-local",
@@ -35,11 +31,6 @@ const nextConfig: NextConfig = {
   // to a canonical file. Rewrites avoid a redirect and keep next/image working.
   async rewrites() {
     return {
-      // Reject unknown archive slugs before the request-time results start streaming.
-      beforeFiles: [{
-        source: `/danh-muc/:slug((?!(?:${categorySlugs})(?:/|$))[^/]+)`,
-        destination: "/404",
-      }],
       afterFiles: assetAliases.map(({ source, destination }) => ({ source, destination })),
     };
   },

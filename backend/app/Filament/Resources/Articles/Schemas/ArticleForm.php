@@ -89,7 +89,7 @@ class ArticleForm
                 Builder::make('content_blocks')
                     ->label('Nội dung bài viết')
                     ->addActionLabel('Thêm đoạn văn, ảnh hoặc video')
-                    ->helperText('Chọn “Văn bản có ảnh” để viết nội dung có định dạng và dán ảnh vào giữa đoạn.')
+                    ->helperText('Toàn bộ nội dung bài cũ được đưa vào khối “Văn bản có ảnh”. Mở khối để xem và sửa; bài mới cũng viết nội dung tại đây.')
                     ->columnSpanFull()
                     ->blocks([
                         Block::make('text')->label('Đoạn văn')->schema([
@@ -302,7 +302,8 @@ class ArticleForm
                 ->required(),
             DateTimePicker::make('published_at')
                 ->label('Ngày giờ đăng')
-                ->helperText('Để trống nếu bạn không hẹn giờ.'),
+                ->default(fn (): \Illuminate\Support\Carbon => now())
+                ->helperText('Mặc định là ngày giờ hiện tại. Có thể đổi ngày giờ nếu cần hẹn lịch đăng.'),
             TextInput::make('slug')
                 ->label('Đường dẫn bài viết')
                 ->helperText('Bài mới tự tạo đường dẫn từ tiêu đề. Nếu báo trùng, hãy sửa cho khác rồi lưu.')

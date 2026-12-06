@@ -1,27 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import { parse } from "../frontend/node_modules/parse5/dist/index.js";
+import { startContentApi } from "./test-support/content-api.mjs";
 
-const api = createServer((request, response) => {
-  response.setHeader("Content-Type", "application/json");
-  if (request.url?.startsWith("/api/bai-viet?")) {
-    response.end(JSON.stringify({ data: [], last_page: 1, total: 0 }));
-  } else if (request.url === "/api/trang-tinh/gioi-thieu") {
-    response.end(JSON.stringify({ slug: "gioi-thieu", title: "Giới thiệu", body: "<p>Nội dung nhà vườn</p>" }));
-  } else {
-    response.writeHead(404).end("{}");
-  }
-});
-api.listen(0, "127.0.0.1");
-await once(api, "listening");
+const api = await startContentApi();
 
 const base = "http://127.0.0.1:19858";
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", process.argv.includes("--dev") ? "dev" : "start", "-H", "127.0.0.1", "-p", "19858"], {
   cwd: new URL("../frontend/", import.meta.url),
-  env: { ...process.env, API_BASE_URL: `http://127.0.0.1:${api.address().port}` },
+  env: { ...process.env, API_BASE_URL: api.origin },
   stdio: "inherit",
 });
 
@@ -58,21 +46,24 @@ try {
   }
   assert(ready, "Next did not start");
 
-  const first = articleLinks(await page("/bai-viet"));
-  const second = articleLinks(await page("/bai-viet?page=2"));
+  const firstDocument = await page("/bai-viet");
+  const secondDocument = await page("/bai-viet?page=2");
+  const first = articleLinks(firstDocument);
+  const second = articleLinks(secondDocument);
   const about = await page("/trang/gioi-thieu");
   const issues = [];
-  if (first.length !== 12 || second.length !== 12) issues.push("Published articles must appear when the API list is empty");
+  if (first.length !== 12 || second.length !== 12) issues.push("Published articles must come from the paginated backend API");
   if (elements(about, node => node.tagName === "footer").length !== 1) issues.push("About must have exactly one footer");
   assert.deepEqual(issues, []);
   assert(!second.some(link => first.includes(link)), "Page 2 must contain different articles");
-  await page(first[0]);
+  const firstArticle = await page(first[0]);
+  assert(elements(firstArticle, node => attr(node, "class") === "store-prose").length === 1, "The article detail must show the backend-supplied body");
   await page(second[0]);
   const invalid = await fetch(base + "/bai-viet?page=99999");
   const invalidBody = await invalid.text();
   assert(invalid.status === 404 || invalidBody.includes("NEXT_HTTP_ERROR_FALLBACK;404"));
-  console.log("PASS published article lists, article links, pagination and About footer");
+  console.log("PASS API-backed article lists, editable backend content, pagination and About footer");
 } finally {
   server.kill();
-  api.close();
+  await api.close();
 }

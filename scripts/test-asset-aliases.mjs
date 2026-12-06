@@ -5,11 +5,13 @@ import crypto from "node:crypto";
 import {spawn} from "node:child_process";
 import {setTimeout as sleep} from "node:timers/promises";
 import {assetAliases,verifyAssetAliases} from "./asset-resolver.mjs";
+import {startContentApi} from "./test-support/content-api.mjs";
 
 const port=process.env.IMAGE_QA_PORT || "19743";
 const base="http://127.0.0.1:"+port;
+const api=await startContentApi();
 const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",port],
-  {cwd:new URL("../frontend/",import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:\/)/,""),stdio:"ignore"});
+  {cwd:new URL("../frontend/",import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:\/)/,""),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 let done=0,failures=[];
 try {
   await verifyAssetAliases();
@@ -47,4 +49,4 @@ try {
   console.log(JSON.stringify({aliasesVerified:done,total:assetAliases.length,
     imageOptimizerStatus:optimized.status,failures},null,2));
   if(failures.length)process.exitCode=1;
-}finally{server.kill();}
+}finally{server.kill();await api.close();}

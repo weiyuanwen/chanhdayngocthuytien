@@ -66,8 +66,8 @@ class ArticleController extends Controller
     private function serialize(Article $article, bool $includeContent = false, ?LegacyContentLinks $legacyLinks = null): array
     {
         $data = $article->only([
-            'id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'is_published', 'published_at',
-            'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing',
+            'id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'source_url', 'is_published', 'published_at',
+            'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing', 'updated_at',
         ]);
         $categories = $article->categories->map(fn ($category): array => [
             'id' => $category->id,

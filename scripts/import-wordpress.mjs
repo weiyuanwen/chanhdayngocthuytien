@@ -79,6 +79,14 @@ for(const row of records){
 }
 await b.close();
 const manifest={importedAt:new Date().toISOString(),categories:categories.map(c=>({id:c.id,slug:c.slug,name:c.name,count:c.count})),records,videos:[...videos.values()]};
+const legacyArticles={categories:manifest.categories,articles:records.filter(r=>r.kind==='post').map(post=>({
+ slug:post.slug,title:post.title,summary:post.summary,image_url:post.image||null,source_url:post.url,
+ published_at:post.date,updated_at:post.modified,html:post.html,categories:post.categories,videos:post.videos||[],
+}))};
+await fs.mkdir(path.resolve('backend/database/data'),{recursive:true});
+await fs.writeFile(path.resolve('backend/database/data/legacy-articles.json'),JSON.stringify(legacyArticles));
+manifest.categories=[];
+manifest.records=records.filter(r=>r.kind!=='post');
 await fs.writeFile(path.join(root,'src/data/migrated-content.json'),JSON.stringify(manifest));
 await fs.writeFile('migration-inventory.json',JSON.stringify({importedAt:manifest.importedAt,counts:{posts:posts.length,pages:pages.length,products:products.length,media:assetMap.size,failed:failed.length},sitemap,redirects:Object.fromEntries(known),unresolved:[...unresolved],failed,forms,records:records.map(({kind,slug,url,title})=>({kind,slug,url,title}))},null,2));
 console.log(JSON.stringify({posts:posts.length,pages:pages.length,products:products.length,media:assetMap.size,failed:failed.length,unresolved:unresolved.size,forms,videos:videos.size}));

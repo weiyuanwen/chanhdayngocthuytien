@@ -29,10 +29,10 @@ try{
   await fs.mkdir(path.dirname(source),{recursive:true});
   await fs.writeFile(source,media);
   const data=JSON.parse(original.toString("utf8"));
-  const post=data.records.find(x=>x.kind==="post");
-  if(!post)throw Error("Expected existing article fixture");
-  post.image=url;
-  post.html+="<p><img src=\""+url+"\" alt=\"QA release media\"></p>";
+  const record=data.records.find(x=>x.kind==="page"||x.kind==="product");
+  if(!record)throw Error("Expected existing storefront record fixture");
+  record.image=url;
+  record.html+="<p><img src=\""+url+"\" alt=\"QA release media\"></p>";
   data.media=[{source:url,sha256:digest,size:media.byteLength}];
   await fs.mkdir(privateDir,{recursive:true});
   await fs.writeFile(candidate,JSON.stringify(data));
@@ -46,7 +46,7 @@ try{
   const staged=await fs.readFile(target);
   if(sha(staged)!==digest)throw Error("Approved media wasn't copied into Next public assets");
   const applied=JSON.parse(await fs.readFile(current,"utf8"));
-  if(applied.records.find(x=>x.kind==="post")?.image!==url || applied.media?.[0]?.sha256!==digest)
+  if(applied.records.find(x=>x.kind===record.kind&&x.slug===record.slug)?.image!==url || applied.media?.[0]?.sha256!==digest)
     throw Error("Approved snapshot was not safely published");
   console.log("PASS media stage/checksum, corrupt SHA rejected, apply and automatic test cleanup");
 }finally{

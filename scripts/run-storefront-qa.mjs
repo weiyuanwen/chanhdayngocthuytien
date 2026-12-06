@@ -2,11 +2,13 @@
 import {spawn,spawnSync} from 'node:child_process';
 import {openSync,mkdirSync,closeSync} from 'node:fs';
 import path from 'node:path';
+import {startContentApi} from './test-support/content-api.mjs';
 const port=process.env.MIGRATION_PORT||'19673';
 const base='http://127.0.0.1:'+port;
 mkdirSync('.qa',{recursive:true});
 const out=openSync('.qa/migration-production-server.log','w');
-const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',port],{cwd:path.resolve('frontend'),stdio:['ignore',out,out]});
+const api=await startContentApi();
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',port],{cwd:path.resolve('frontend'),env:{...process.env,API_BASE_URL:api.origin},stdio:['ignore',out,out]});
 try{
  for(let i=0;i<60;i++){
   if(child.exitCode!==null)throw Error('Production server exited: '+child.exitCode);

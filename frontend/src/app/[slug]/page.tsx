@@ -3,7 +3,8 @@ import { showsPolicySummary } from "@/lib/policy-page";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { pages,products,posts,getPage,getProduct,description,videos } from "@/data/storefront";
+import { pages,products,getPage,getProduct,description,videos } from "@/data/storefront";
+import { fetchBlogArticle } from "@/data/blog-api";
 import { StorefrontShell,Breadcrumb } from "@/components/storefront-shell";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductPurchase,CartCheckout } from "@/components/commerce-cart";
@@ -23,7 +24,7 @@ const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt
 const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"")+"…";
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
-export function generateStaticParams(){return [...new Set([...pages,...products,...posts].map(r=>r.slug).concat(Object.keys(aliases)))].map(slug=>({slug}));}
+export function generateStaticParams(){return [...new Set([...pages,...products].map(r=>r.slug).concat(Object.keys(aliases)))].map(slug=>({slug}));}
 async function getAdminPaymentPolicy():Promise<AdminStaticPage|null>{
  "use cache";
  cacheLife("minutes");
@@ -110,7 +111,12 @@ export default async function Page({params}:Props){const {slug}=await params;if(
      ? { brand: { "@type": "Brand", name: "Ngọc Thủy Tiên" } }
      : {}),
  }}/><div className="store-wrap"><Breadcrumb section="Cây giống" href="/cua-hang" title={product.title}/><div className="store-product-detail"><header className="store-product-heading"><p className="store-kicker">CÂY GIỐNG · {product.sku}</p><h1>{product.title}</h1></header><ProductGallery images={product.gallery} title={product.title}/><div className="store-product-buy"><ProductPurchase product={cardProducts.find(p=>p.slug===slug)!}/><p className="store-product-short">{short(product.summary)}</p></div></div><section className="store-editorial"><h2>Hiểu rõ giống trước khi xuống cây</h2><p className="store-product-overview">{product.summary}</p><div className="store-prose" dangerouslySetInnerHTML={{__html:responsiveProductEditorial(product.html)}}/></section><section className="store-related"><h2>Khám phá các giống khác</h2>{products.filter(p=>p.slug!==slug).map(p=><Link prefetch={false} key={p.slug} href={"/"+p.slug}>{p.title}</Link>)}</section></div></StorefrontShell>;
- if(!r){if(posts.some(p=>p.slug===slug))permanentRedirect("/bai-viet/"+slug);notFound();}
+ if(!r){
+  try {
+   if(await fetchBlogArticle(slug))permanentRedirect("/bai-viet/"+slug);
+  } catch {}
+  notFound();
+ }
  if(["cua-hang","giong-chanh-day-ngoc-thuy-tien"].includes(slug))return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Cây giống chanh dây"/><header className="store-intro"><h1>{slug==="cua-hang"?"Cửa hàng cây giống chanh dây":"Cây giống chanh dây Ngọc Thủy Tiên"}</h1><p>Tìm hiểu bốn dòng cây giống Ngọc Thủy Tiên. Chọn đúng giống theo điều kiện canh tác và mục tiêu của nhà vườn.</p><Link prefetch={false} className="premium-link" href="/#calculator">Tính số lượng cây cần trồng</Link> · <Link prefetch={false} className="premium-link" href="/gio-hang">Giỏ hàng</Link></header><ProductGrid/>{r.html.trim()&&slug!=="cua-hang"&&<div className="store-prose" dangerouslySetInnerHTML={{__html:r.html}}/>}</div></StorefrontShell>;
  if(["gio-hang","thanh-toan"].includes(slug))return <StorefrontShell><div className="store-wrap"><Breadcrumb title={r.title}/><header className="store-intro"><p className="store-kicker">CÂY GIỐNG NGỌC THỦY TIÊN</p><h1>{r.title}</h1></header><CartCheckout products={cardProducts} checkout={slug==="thanh-toan"}/></div></StorefrontShell>;
  if(slug==="tai-khoan")return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Tài khoản"/><header className="store-intro"><h1>Hỗ trợ đơn hàng</h1><p>Đặt cây giống không cần tài khoản. Đội ngũ chăm sóc khách hàng xác nhận đơn qua số điện thoại đã cung cấp.</p></header><div className="store-callout"><h2>Cần tra cứu đơn hàng cũ?</h2><p>Hệ thống tài khoản cũ chưa được chuyển sang website mới. Vui lòng liên hệ CSKH; không nhập mật khẩu WordPress tại đây.</p><a className="premium-primary" href="tel:0987358181">Gọi chăm sóc khách hàng</a><Link prefetch={false} href="/gio-hang">Giỏ hàng</Link></div></div></StorefrontShell>;

@@ -5,6 +5,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import path from "node:path";
 import {mkdir} from "node:fs/promises";
 import {createRequire} from "node:module";
+import {startContentApi} from "./test-support/content-api.mjs";
 const requirePlaywright=createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json",import.meta.url));
 const {chromium}=requirePlaywright("playwright");
 
@@ -12,9 +13,10 @@ const base="http://127.0.0.1:19797";
 // On Linux GitHub Actions node binary can be resolved through the PATH after setup-node.
 // Spawn via the portable executable name; avoid embedding hostedtoolcache paths.
 const frontendPath=path.resolve(import.meta.dirname,"../frontend");
+const api=await startContentApi();
 const screenshotDir=path.resolve(import.meta.dirname,"../.qa");
 await mkdir(screenshotDir,{recursive:true});
-const processServer=spawn(process.platform==="win32"?"node.exe":"node",["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19797"],{cwd:frontendPath,stdio:"ignore"});
+const processServer=spawn(process.platform==="win32"?"node.exe":"node",["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","19797"],{cwd:frontendPath,env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 processServer.on("error",error=>{console.error("Next server spawn failed:",error);});
 let browser;
 try {
@@ -103,4 +105,5 @@ try {
 } finally {
   if(browser)await browser.close();
   processServer.kill();
+  await api.close();
 }

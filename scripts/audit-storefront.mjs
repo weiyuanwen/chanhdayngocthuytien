@@ -5,9 +5,10 @@ const require=createRequire(new URL('../.qa/package.json',import.meta.url));
 const {chromium,firefox,webkit}=require('playwright');
 const {AxeBuilder}=require('@axe-core/playwright');
 const data=JSON.parse(await fs.readFile('frontend/src/data/migrated-content.json','utf8'));
+const legacyArticles=JSON.parse(await fs.readFile('backend/database/data/legacy-articles.json','utf8'));
 const inventory=JSON.parse(await fs.readFile('migration-inventory.json','utf8'));
 const base=process.env.MIGRATION_BASE||'http://127.0.0.1:8878';
-const urls=[...new Set(['/', '/kien-thuc','/khu-vuc', ...data.records.map(r=>r.kind==='post'?'/bai-viet/'+r.slug:'/'+r.slug),...data.categories.map(c=>'/danh-muc/'+c.slug),...data.records.filter(r=>r.kind==='post').map(r=>'/'+r.slug),...Object.keys(inventory.redirects)])];
+const urls=[...new Set(['/', '/kien-thuc','/khu-vuc', ...data.records.map(r=>'/'+r.slug),...legacyArticles.categories.map(c=>'/danh-muc/'+c.slug),...legacyArticles.articles.map(r=>'/bai-viet/'+r.slug),...Object.keys(inventory.redirects)])];
 const report={http:[],assets:[],errors:[],browser:[]};
 const assert=(v,m)=>{if(!v)throw Error(m)};
 if(!process.argv.includes('--browser-only')){
@@ -29,7 +30,7 @@ for(const engine of selection){
   const page=await ctx.newPage();page.setDefaultTimeout(12000);
   page.on('pageerror',e=>report.errors.push({engine,width,error:e.message,stack:e.stack?.slice(0,1500),url:page.url()}));
   const view=async(p)=>{await page.goto(base+p,{waitUntil:'domcontentloaded'});await page.locator('.premium-header:visible').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await page.waitForFunction(()=>document.querySelector('main h1'));await page.evaluate(()=>document.fonts.ready);if(await page.locator('.store-purchase,.shop-catalog').count())await page.waitForFunction(()=>[...document.querySelectorAll('.store-purchase,.shop-catalog')].every(el=>el.getAttribute('data-catalog-state')!=='loading'));await page.evaluate(async()=>{const images=[...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;});await Promise.race([Promise.all(images.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,6000))]);});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'horizontal overflow '+p);assert(await page.locator('a[href*="chanhdayngocthuytien.vn"]').count()===0,'old domain '+p);const broken=await page.evaluate(()=>[...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0&&i.complete&&!i.naturalWidth;}).map(i=>i.src));assert(!broken.length,'visible image broken '+broken.join(','));};
-  for(const p of ['/cua-hang','/giong-chanh-day-ntt-one','/giong-chanh-day-ntt-gold','/giong-chanh-day-dai-nong-1','/giong-chanh-day-summit','/kien-thuc','/danh-muc/kinh-nghiem-trong-chanh-day','/danh-muc/ban-giong-chanh-day','/bai-viet/'+data.records.find(r=>r.kind==='post').slug,'/gioi-thieu','/khu-vuc','/giong-chanh-day-gia-lai','/chinh-sach-doi-tra-hang','/lien-he','/video-ky-thuat']){
+  for(const p of ['/cua-hang','/giong-chanh-day-ntt-one','/giong-chanh-day-ntt-gold','/giong-chanh-day-dai-nong-1','/giong-chanh-day-summit','/kien-thuc',...legacyArticles.categories.map(c=>'/danh-muc/'+c.slug),'/bai-viet/'+legacyArticles.articles[0].slug,'/gioi-thieu','/khu-vuc','/giong-chanh-day-gia-lai','/chinh-sach-doi-tra-hang','/lien-he','/video-ky-thuat']){
    await view(p);
    if(engine==='chrome'&&['/cua-hang','/giong-chanh-day-ntt-one','/kien-thuc','/gioi-thieu','/lien-he'].includes(p))await page.screenshot({path:'.qa/migration'+p.replaceAll('/','-')+'-'+width+'.png',timeout:15000});
    if(['/cua-hang','/giong-chanh-day-ntt-one','/kien-thuc','/chinh-sach-doi-tra-hang','/lien-he'].includes(p)&&engine==='chrome'){
