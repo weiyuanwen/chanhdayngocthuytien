@@ -27,9 +27,12 @@ class ArticlesTable
                     ->label('Đường dẫn')
                     ->limit(38)->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
-                TextColumn::make('category')
+                TextColumn::make('category_display')
                     ->label('Chuyên mục')
-                    ->searchable(),
+                    ->state(fn (Article $record): string => $record->categories->pluck('name')->join(', ') ?: (string) $record->category)
+                    ->searchable(query: fn ($query, string $search) => $query->whereHas('categories', fn ($categories) => $categories->where('name', 'like', '%'.$search.'%'))
+                        ->orWhere('category', 'like', '%'.$search.'%'))
+                    ->wrap(),
                 ImageColumn::make('preview_image')->label('Ảnh')
                     ->state(fn (Article $record): ?string => self::previewUrl($record))
                     ->square()->size(48)

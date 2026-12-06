@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class ArticleController extends Controller
 {
     private function publicArticles(): Builder
     {
-        return Article::query()->where('is_published', true)
+        return Article::query()->with('categories:id,name,slug')->where('is_published', true)
             ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()));
     }
 
@@ -68,6 +69,17 @@ class ArticleController extends Controller
             'id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'is_published', 'published_at',
             'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing',
         ]);
+        $categories = $article->categories->map(fn ($category): array => [
+            'id' => $category->id,
+            'name' => $category->name,
+            'slug' => $category->slug,
+        ])->values();
+        $data['categories'] = $categories->all();
+        if ($categories->isNotEmpty()) {
+            $data['category'] = $categories->first()['name'];
+        } elseif ($article->categories()->withTrashed()->exists()) {
+            $data['category'] = null;
+        }
         $data['social_image_url'] = $article->social_image_path
             ? asset('storage/'.$article->social_image_path)
             : null;
@@ -94,7 +106,7 @@ class ArticleController extends Controller
 
     private function sanitize(string $html): string
     {
-        $config = (new HtmlSanitizerConfig())->allowSafeElements()->allowRelativeLinks()
+        $config = (new HtmlSanitizerConfig)->allowSafeElements()->allowRelativeLinks()
             ->allowRelativeMedias()->allowLinkSchemes(['https', 'http', 'tel', 'mailto'])
             ->allowMediaSchemes([])->withMaxInputLength(1000000);
 
@@ -103,7 +115,7 @@ class ArticleController extends Controller
         return ArticleImages::rewrite($safe, fn (string $path): string => url(ArticleImages::PREFIX.$path));
     }
 
-    private function paginationPayload(\Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator): array
+    private function paginationPayload(LengthAwarePaginator $paginator): array
     {
         return [
             'data' => $paginator->items(),

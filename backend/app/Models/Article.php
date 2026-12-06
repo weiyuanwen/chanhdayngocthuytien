@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
-
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Article extends Model
 {
@@ -18,5 +18,12 @@ class Article extends Model
     protected function casts(): array
     {
         return ['content_blocks' => 'array', 'allow_indexing' => 'boolean', 'is_published' => 'boolean', 'published_at' => 'datetime'];
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(ArticleCategory::class, 'article_article_category')
+            ->orderBy('article_categories.sort_order')
+            ->orderBy('article_categories.name');
     }
 }

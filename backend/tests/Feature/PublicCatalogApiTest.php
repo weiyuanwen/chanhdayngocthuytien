@@ -56,7 +56,7 @@ class PublicCatalogApiTest extends TestCase
         $this->assertSame('guidance', $data[0]['slug']);
         $this->assertArrayNotHasKey('body', $data[0]);
         $this->assertSame(
-            ['id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'is_published', 'published_at', 'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing', 'social_image_url'],
+            ['id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'is_published', 'published_at', 'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing', 'categories', 'social_image_url'],
             array_keys($data[0])
         );
     }

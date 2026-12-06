@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,12 +29,13 @@ class AdminPanelProvider extends PanelProvider
             ->path('quan-tri')
             ->loginRouteSlug('dang-nhap')
             ->sidebarWidth('15rem')
-            ->maxContentWidth(\Filament\Support\Enums\Width::Full)
+            ->maxContentWidth(Width::Full)
             ->login()
             ->brandName('Ngọc Thủy Tiên')
             ->brandLogo(asset('images/logo-ngoc-thuy-tien.png'))
             ->brandLogoHeight('8rem')
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.form-action-spacing'))
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))
             ->renderHook(PanelsRenderHook::PAGE_START, fn () => view('filament.admin-quick-actions'), scopes: Dashboard::class)
             ->colors([

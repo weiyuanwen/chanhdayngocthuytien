@@ -2,17 +2,20 @@
 
 namespace App\Filament\Resources\Articles\Schemas;
 
+use App\Filament\Resources\ArticleCategories\ArticleCategoryResource;
 use App\Filament\Resources\MediaAssets\MediaAssetResource;
 use App\Models\Article;
 use App\Models\MediaAsset;
+use App\Models\WebsiteSetting;
+use App\Support\AdminImageUpload;
 use App\Support\ArticleImages;
 use App\Support\ArticleSeo;
 use App\Support\MediaLibrary;
+use App\Support\R2Media;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\DateTimePicker;
-use App\Support\AdminImageUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\RichEditor;
@@ -68,7 +71,20 @@ class ArticleForm
                     ->helperText('Viết 1–2 câu ngắn cho người đọc biết bài nói về điều gì.')
                     ->rows(2)->maxLength(500)->live(debounce: 500)
                     ->columnSpanFull(),
-                TextInput::make('category')->label('Chuyên mục'),
+                Select::make('categories')
+                    ->label('Chuyên mục')
+                    ->multiple()
+                    ->relationship(
+                        titleAttribute: 'name',
+                        modifyQueryUsing: fn (Query $query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('name'),
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->hintAction(Action::make('manageCategories')
+                        ->label('Quản lý chuyên mục')
+                        ->url(fn (): string => ArticleCategoryResource::getUrl('index'))
+                        ->openUrlInNewTab())
+                    ->helperText('Có thể chọn nhiều chuyên mục. Thêm hoặc sửa danh sách tại Bài viết → Chuyên mục.'),
                 self::coverPicker(),
                 Builder::make('content_blocks')
                     ->label('Nội dung bài viết')
@@ -130,19 +146,21 @@ class ArticleForm
             Select::make('image_url')
                 ->label('Ảnh bìa')
                 ->placeholder('Chọn ảnh từ thư viện')
+                ->allowHtml()
                 ->searchable()
                 ->options(fn (): array => self::coverOptions())
                 ->getSearchResultsUsing(fn (string $search): array => self::coverOptions($search))
                 ->getOptionLabelUsing(function (string $value, ?Article $record): ?string {
-                    $asset = self::availableCoverImages()->where('path', Str::after($value, '/storage/'))->first();
+                    $asset = self::coverAssetForValue($value);
 
-                    if ($asset && $asset->public_url === $value && Storage::disk('public')->exists($asset->path)) {
-                        return $asset->alt_text ?: $asset->filename;
+                    if ($asset && self::coverUrl($asset) === $value) {
+                        return self::coverOptionLabel($asset);
                     }
 
-                    return $record?->image_url === $value ? 'Ảnh bìa hiện tại' : null;
+                    return $record?->image_url === $value ? e('Ảnh bìa hiện tại') : null;
                 })
                 ->noSearchResultsMessage('Không tìm thấy ảnh. Bạn có thể tải thêm trong Thư viện ảnh.')
+                ->helperText('Tìm theo tên tệp hoặc mô tả ảnh. Ảnh CL R2 cần có tên miền phân phối công khai.')
                 ->hintAction(Action::make('openCoverLibrary')
                     ->label('Mở thư viện ảnh')
                     ->url(fn (): string => MediaAssetResource::getUrl('index'))
@@ -156,7 +174,7 @@ class ArticleForm
     private static function availableCoverImages(): Query
     {
         return MediaAsset::query()
-            ->where('disk', 'public')
+            ->whereIn('disk', ['public', 'r2'])
             ->whereIn('mime_type', array_keys(MediaLibrary::MIMES))
             ->whereNull('archived_at');
     }
@@ -170,12 +188,44 @@ class ArticleForm
                     ->orWhere('alt_text', 'like', '%'.$search.'%'),
             ))
             ->latest('id')
-            ->limit(30)
+            ->limit(100)
             ->get()
-            ->mapWithKeys(fn (MediaAsset $asset): array => [
-                $asset->public_url => $asset->alt_text ? $asset->alt_text.' · '.$asset->filename : $asset->filename,
-            ])
+            ->mapWithKeys(function (MediaAsset $asset): array {
+                $url = self::coverUrl($asset);
+
+                return $url ? [$url => self::coverOptionLabel($asset)] : [];
+            })
             ->all();
+    }
+
+    private static function coverAssetForValue(string $value): ?MediaAsset
+    {
+        $path = parse_url($value, PHP_URL_PATH);
+        if (! is_string($path)) {
+            return null;
+        }
+        $path = Str::startsWith($path, '/storage/') ? Str::after($path, '/storage/') : ltrim($path, '/');
+
+        return self::availableCoverImages()->where('path', $path)->first();
+    }
+
+    private static function coverUrl(MediaAsset $asset): ?string
+    {
+        if ($asset->disk === 'public') {
+            return Storage::disk('public')->exists($asset->path) ? $asset->public_url : null;
+        }
+
+        $url = R2Media::publicUrl(WebsiteSetting::current(), $asset->path);
+
+        return $url && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
+    }
+
+    private static function coverOptionLabel(MediaAsset $asset): string
+    {
+        $preview = route('admin.media.preview', [$asset, 'small']);
+        $label = $asset->alt_text ?: $asset->filename;
+
+        return '<span class="flex items-center gap-2"><img src="'.e($preview).'" alt="" class="h-10 w-10 rounded object-cover"><span class="truncate">'.e($label).'</span></span>';
     }
 
     private static function reviewTab(): Tab
