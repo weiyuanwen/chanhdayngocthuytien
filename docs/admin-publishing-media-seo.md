@@ -17,6 +17,14 @@
 5. On the authorized Windows working tree only: `node scripts/publication-worker.mjs --once` (or supervised `--watch`). This performs *local* copy + build + audit; then review git diff and separately commit/deploy through the existing deployment review process.
 6. To restore local snapshot manually, use the verified backup via `node scripts/storefront-release.mjs rollback <backup.json> --approve=<SHA256>`; it does not redeploy an already running remote service.
 
+## Kiểm tra SEO khi soạn bài
+
+1. Mở **Nội dung → Bài viết → Tạo bài hoặc Sửa bài**. Nhập tiêu đề, đường dẫn và tóm tắt trong khoảng 155 ký tự.
+2. Nhập cụm từ khóa chính trong **Kiểm tra SEO**. Điểm và gợi ý cập nhật sau khi ngừng gõ, kể cả với nội dung chưa lưu. Kiểm tra lại bản xem trước tìm kiếm trước khi lưu.
+3. Cụm từ khóa được lưu cùng bài để dùng khi biên tập. Điểm SEO là gợi ý để rà soát nội dung. Khi bài sẵn sàng, dùng quy trình **Phát hành website** ở trên.
+
+Khi triển khai tính năng, chạy migration Laravel để thêm trường `focus_keyphrase`. Bản xem trước dùng tiêu đề, tóm tắt và cách rút gọn mô tả của mã Next.js hiện tại trong `frontend/src/data/storefront.ts`.
+
 ## Operating cautions / outstanding acceptance work
 - Production publish depends on a secure shared storage and deployment runner. The local worker uses Docker's `ntt-next-local-api-1`; **this is not a production deploy agent**. A true production one-click publish is not enabled and must not be represented as such.
 - Authenticated browser QA on isolated SQLite runtime: 8 Admin routes × 3 viewports (390/768/1440) × 2 engines (Chromium/WebKit) = **48/48 PASS** (HTTP 200, no document overflow, page errors or serious/critical axe violations). Login 6/6 PASS. Fixes: accessible text button on three filter tables; stronger Emerald primary for readable active sidebar; wait for Livewire post-login network idle before QA navigation so WebKit does not cancel pending requests. Screenshots available locally under `.qa/admin-ux/`. This automated smoke/axe success is **not** a substitute for visual manual review or populated real-data table assessment, which remain pending. A separate isolated Chromium functional test now passes keyboard Tab focus, interactive filter buttons on article/product/order tables, actual FilePond PNG upload through Livewire, verified persisted SHA-256 and alt text, and controlled cleanup of its own synthetic asset. The QA container must use `APP_ENV=qa`, not `testing`, because Livewire's `testing` environment selects an unconfigured `tmp-for-tests` disk for HTTP uploads.

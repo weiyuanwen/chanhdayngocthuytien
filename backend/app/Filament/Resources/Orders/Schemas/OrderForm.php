@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 use App\Models\Order;
 use App\Support\OrderWorkflow;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -17,13 +18,15 @@ class OrderForm
     {
         return $schema
             ->components([
-                TextInput::make('customer_name')
-                    ->label('Khách hàng')->disabled(),
-                TextInput::make('phone')
-                    ->label('Số điện thoại')
-                    ->tel()
-                    ->disabled(),
-                TextInput::make('email')->label('Email')->email()->disabled(),
+                Grid::make(3)->schema([
+                    TextInput::make('customer_name')
+                        ->label('Khách hàng')->disabled(),
+                    TextInput::make('phone')
+                        ->label('Số điện thoại')
+                        ->tel()
+                        ->disabled(),
+                    TextInput::make('email')->label('Email')->email()->disabled(),
+                ]),
                 Textarea::make('address')
                     ->label('Địa chỉ giao hàng')->disabled()
                     ->columnSpanFull(),

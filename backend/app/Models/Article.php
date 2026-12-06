@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
 {
-    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'image_url', 'source_url', 'is_published', 'published_at'];
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'focus_keyphrase', 'image_url', 'source_url', 'is_published', 'published_at'];
 
     protected function casts(): array
     {

@@ -33,6 +33,9 @@ class OrdersTable
                 TextColumn::make('phone')
                     ->label('Điện thoại')
                     ->searchable(),
+                TextColumn::make('email')
+                    ->label('Email')
+                    ->searchable(),
                 TextColumn::make('status')
                     ->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => match ($state) {
                         'pending_confirmation' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị',
