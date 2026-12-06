@@ -78,12 +78,12 @@ class OrderForm
                                             self::updateSubtotal($get, $set);
                                         }),
                                     TextInput::make('product_name')->label('Tên trên đơn')->required()->maxLength(255),
-                                    TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->minValue(0.01)->step(0.01)->required()
+                                    TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->default(1)->minValue(0.01)->step(0.01)->required()
                                         ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
-                                    TextInput::make('unit_price')->label('Giá bán mỗi thùng')->numeric()->minValue(0)->suffix('₫')->required()
+                                    TextInput::make('unit_price')->label('Giá bán mỗi thùng')->numeric()->default(0)->minValue(0)->suffix('₫')->required()
                                         ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
                                 ])->columns(2)->defaultItems(1)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
-                            TextInput::make('subtotal')->label('Thành tiền')->numeric()->minValue(0)->suffix('₫')->required()
+                            TextInput::make('subtotal')->label('Thành tiền')->numeric()->default(0)->minValue(0)->suffix('₫')->required()
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Nhập số tiền chốt trên đơn hoặc sửa số lượng, giá bán rồi tính lại theo các dòng sản phẩm.'),
                             TextInput::make('shipping_fee')->label('Cước xe')->numeric()->integer()
                                 ->minValue(0)->maxValue(2147483647)->suffix('₫')
@@ -95,7 +95,7 @@ class OrderForm
                                 'bank_transfer' => 'Chuyển khoản',
                                 'cash' => 'Tiền mặt',
                                 'other' => 'Khác',
-                            ])->native(false),
+                            ])->default('cash')->native(false),
                         ])->columns(['md' => 3]),
 
                     Tab::make('Giao hàng và chăm sóc')

@@ -26,7 +26,7 @@ class CreateOrder extends CreateRecord
     {
         $data = app(OrderAddresses::class)->normalizeForSave($data);
         $data = array_replace($data, OrderCustomer::link($data));
-        $data['payment_method'] = 'cod';
+        $data['payment_method'] ??= 'cash';
 
         return $data;
     }
