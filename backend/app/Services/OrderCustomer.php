@@ -8,7 +8,7 @@ class OrderCustomer
 {
     private const SPECIAL_TYPES = ['dealer', 'partner'];
 
-    public static function link(array $order, ?string $recordedType = null): array
+    public static function link(array $order, ?string $recordedType = null, bool $forceWebsiteSource = false): array
     {
         $phones = preg_split('/[\r\n\/;,]+/', $order['phone'] ?? '', flags: PREG_SPLIT_NO_EMPTY);
         $phones = array_values(array_unique(array_filter(
@@ -37,6 +37,9 @@ class OrderCustomer
                     && ($field !== 'ward_code' || $customer->district_code === ($order['district_code'] ?? null))) {
                     $customer->{$field} = $value;
                 }
+            }
+            if ($forceWebsiteSource) {
+                $customer->acquisition_channel = 'website';
             }
             if (blank($customer->customer_type) || $specialType || ($type === 'returning' && $customer->customer_type === 'new')) {
                 $customer->customer_type = $type;

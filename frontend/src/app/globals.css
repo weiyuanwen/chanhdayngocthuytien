@@ -1899,6 +1899,28 @@ body {
 .article-detail-body {
   max-width: 740px;
   margin: 42px auto 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.article-detail-body :where(p, div, section, figure, picture, img, video, iframe, embed, object, table, pre) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.article-detail-body img {
+  display: block;
+  width: auto;
+  height: auto !important;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 18px auto;
+  float: none !important;
+}
+.article-detail-body figure {
+  margin: 20px 0;
+}
+.article-detail-body table {
+  display: block;
+  overflow-x: auto;
 }
 .article-detail-body p {
   font-size: 16px;
