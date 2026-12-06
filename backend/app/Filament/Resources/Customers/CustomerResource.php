@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Actions\EditAction;
+use Illuminate\Database\Eloquent\Builder;
 
 class CustomerResource extends Resource
 {
@@ -35,21 +36,36 @@ class CustomerResource extends Resource
     public static function canCreate(): bool { return self::canViewAny(); }
     public static function canView($record): bool { return self::canViewAny(); }
     public static function canEdit($record): bool { return self::canViewAny(); }
-    public static function canDelete($record): bool { return false; }
+    public static function canDelete($record): bool { return self::canViewAny(); }
     public static function canDeleteAny(): bool { return false; }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->orderByRaw('CASE WHEN acquisition_channel = ? THEN 0 ELSE 1 END', ['website'])
+            ->orderByDesc('created_at');
+    }
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             TextInput::make('name')->label('Họ tên')->required()->maxLength(255),
             TextInput::make('phone')->label('Điện thoại')->tel()->required()
+                ->helperText(fn (?Customer $record): ?string => $record ? 'Số điện thoại được dùng để nhận diện khách hàng nên không thể thay đổi.' : null)
+                ->disabled(fn (?Customer $record): bool => $record !== null)
+                ->dehydrated(fn (?Customer $record): bool => $record === null)
                 ->mutateStateForValidationUsing(fn ($state) => Customer::normalizePhone($state))
                 ->regex('/^\d{9,15}$/')->unique(ignoreRecord: true)
                 ->dehydrateStateUsing(fn ($state) => Customer::normalizePhone($state)),
             TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Textarea::make('address')->label('Địa chỉ'),
             Select::make('customer_type')->label('Nhóm khách hàng')->options(Order::CUSTOMER_TYPES),
-            Select::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS),
+            Select::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS)
+                ->helperText(fn (?Customer $record): ?string => $record?->acquisition_channel === 'website'
+                    ? 'Nguồn Website được giữ cố định theo dữ liệu khách gửi từ website.'
+                    : null)
+                ->disabled(fn (?Customer $record): bool => $record?->acquisition_channel === 'website')
+                ->dehydrated(fn (?Customer $record): bool => $record?->acquisition_channel !== 'website'),
             ...OrderForm::addressFields(),
             Select::make('favorites')->label('Sản phẩm yêu thích')->multiple()
                 ->relationship('favorites', 'name')->searchable()->columnSpanFull(),
