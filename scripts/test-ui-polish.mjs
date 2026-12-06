@@ -16,12 +16,13 @@ try{
    const browser=await engine.launch({headless:true,...(engine===chromium&&!process.env.CI?{channel:"chrome"}:{})});
    try{
      const page=await browser.newPage(options);page.setDefaultTimeout(15000);const errors=[];page.on("pageerror",e=>errors.push(e.message));
-     // This rapid route sweep isolates UI from speculative background requests.
+     // Let Next.js RSC prefetches settle before navigating again. WebKit can
+     // otherwise report a canceled same-origin prefetch as a pageerror.
      // Default-network search warmup and normal video playback have dedicated regression suites.
      await page.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
      await page.route(/^https:\/\//,r=>r.abort());
      await page.route("**/api/san-pham",r=>r.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{slug:"chanh-day-ntt-one",name:"Chanh dây NTT One",category:"seedlings",price:2250000,compare_price:null}])}));
-     const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();};
+     const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await page.waitForLoadState("networkidle");};
      for(const route of routes){
        await goto(route);
        if(route==="/thanh-toan"||route==="/gio-hang"){await page.evaluate(()=>{localStorage.setItem("ntt-cart-v1",JSON.stringify([{slug:"giong-chanh-day-ntt-one",quantity:1}]));window.dispatchEvent(new Event("ntt-cart-change"));});await page.locator(".store-cart-line").first().waitFor();}
