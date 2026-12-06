@@ -4,12 +4,80 @@ namespace App\Support;
 
 use App\Models\MediaAsset;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\Exceptions\RuntimeException as ImageException;
+use Intervention\Image\ImageManager;
 
 final class MediaLibrary
 {
     public const MIMES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/avif' => 'avif'];
+
+    public const EDITORIAL_PATH = 'editorial/[a-f0-9]{2}/(?:[a-f0-9]{12}|[a-f0-9]{64})\.(?:jpg|png|webp|avif)';
+
+    public static function shortPath(string $digest, string $mime): string
+    {
+        return 'editorial/'.substr($digest, 0, 2).'/'.substr($digest, 0, 12).'.'.self::MIMES[$mime];
+    }
+
+    public static function findByPublishedPath(string $path): ?MediaAsset
+    {
+        $asset = MediaAsset::query()->where('path', $path)->first();
+        if ($asset || ! preg_match('~^editorial/([a-f0-9]{2})/([a-f0-9]{64})\.(jpg|png|webp|avif)$~D', $path, $parts)
+            || ! str_starts_with($parts[2], $parts[1])) {
+            return $asset;
+        }
+
+        // A shortened file keeps its old path available to articles already using it.
+        return MediaAsset::query()->where('sha256', $parts[2])
+            ->where('mime_type', array_search($parts[3], self::MIMES, true))->first();
+    }
+
+    public static function previewPath(MediaAsset $media, string $source, int $edge): ?string
+    {
+        $cachePath = Storage::disk('local')->path('media-previews/v1/'.$edge.'/'.$media->sha256.'.webp');
+        if (is_file($cachePath)) {
+            return $cachePath;
+        }
+
+        $size = @getimagesize($source);
+        if (! $size || $size[0] * $size[1] > 24_000_000 || ! isset(self::MIMES[$size['mime']])) {
+            return null;
+        }
+
+        $originalBytes = filesize($source);
+        if (max($size[0], $size[1]) <= $edge && $originalBytes <= 12_288) {
+            return null;
+        }
+
+        $gdSupportsImage = extension_loaded('gd') && function_exists('imagewebp')
+            && ($size['mime'] !== 'image/avif' || function_exists('imagecreatefromavif'));
+
+        if (! $gdSupportsImage && ! extension_loaded('imagick')) {
+            return null;
+        }
+
+        try {
+            $image = (new ImageManager($gdSupportsImage ? GdDriver::class : ImagickDriver::class, decodeAnimation: false, strip: true))
+                ->read($source);
+            $encoded = (string) $image->scaleDown($edge, $edge)->toWebp(quality: 78);
+        } catch (ImageException) {
+            return null;
+        }
+
+        if ($encoded === '' || strlen($encoded) >= $originalBytes) {
+            return null;
+        }
+
+        File::ensureDirectoryExists(dirname($cachePath));
+        File::replace($cachePath, $encoded);
+
+        return $cachePath;
+    }
 
     public static function register(UploadedFile $file, ?int $userId = null): MediaAsset
     {
@@ -20,38 +88,11 @@ final class MediaLibrary
         if (! isset(self::MIMES[$mime]) || ! @getimagesize($file->getRealPath())) {
             throw ValidationException::withMessages(['file' => 'Chỉ cho phép ảnh JPEG, PNG, WebP, AVIF hợp lệ.']);
         }
-        $digest = hash_file('sha256', $file->getRealPath());
-        $existing = MediaAsset::query()->where('sha256', $digest)->first();
-        $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
-        $disk = Storage::disk('public');
-        if (! $disk->exists($path)) {
-            $stream = fopen($file->getRealPath(), 'rb');
-            try {
-                if (! $disk->put($path, $stream)) {
-                    throw new \RuntimeException('Không thể lưu ảnh đã kiểm tra.');
-                }
-            } finally {
-                fclose($stream);
-            }
-        }
-        if (hash_file('sha256', $disk->path($path)) !== $digest) {
-            throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
-        }
-        if ($existing) {
-            if ($existing->archived_at) {
-                $existing->update(['archived_at' => null]);
-            }
 
-            return $existing;
-        }
-
-        return MediaAsset::firstOrCreate(['sha256' => $digest], [
-            'disk' => 'public', 'path' => $path, 'filename' => mb_substr($file->getClientOriginalName(), 0, 250),
-            'mime_type' => $mime, 'size_bytes' => $file->getSize(), 'uploaded_by' => $userId,
-        ]);
+        return self::store($file->getRealPath(), $file->getClientOriginalName(), $mime, $file->getSize(), $userId);
     }
 
-    public static function registerStored(string $source, ?int $userId = null): MediaAsset
+    public static function registerStored(string $source, ?int $userId = null, ?string $destination = null): MediaAsset
     {
         $disk = Storage::disk('public');
         if (! preg_match('~^editorial/incoming/[a-zA-Z0-9_.-]+$~D', $source) || ! $disk->exists($source)) {
@@ -68,31 +109,81 @@ final class MediaLibrary
             $disk->delete($source);
             throw ValidationException::withMessages(['upload' => 'Tệp không phải ảnh an toàn.']);
         }
-        $digest = hash_file('sha256', $fullPath);
-        $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
-        $existing = MediaAsset::query()->where('sha256', $digest)->first();
-        if (! $disk->exists($path)) {
-            $disk->makeDirectory(dirname($path));
-            if (! $disk->move($source, $path)) {
-                throw new \RuntimeException('Không thể lưu ảnh đã kiểm tra.');
-            }
-        } else {
-            $disk->delete($source);
-        }
-        if (hash_file('sha256', $disk->path($path)) !== $digest) {
-            throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
-        }
-        if ($existing) {
-            if ($existing->archived_at) {
-                $existing->update(['archived_at' => null]);
+        $asset = self::store($fullPath, basename($source), $mime, $size, $userId, $destination, rejectDuplicate: true);
+        $disk->delete($source);
+
+        return $asset;
+    }
+
+    private static function store(string $source, string $filename, string $mime, int $size, ?int $userId, ?string $destination = null, bool $rejectDuplicate = false): MediaAsset
+    {
+        $digest = hash_file('sha256', $source);
+        $shortPath = self::shortPath($digest, $mime);
+
+        return Cache::lock('editorial-media:'.$shortPath, 60)->block(10, function () use ($source, $filename, $mime, $size, $userId, $digest, $shortPath, $destination, $rejectDuplicate): MediaAsset {
+            $disk = Storage::disk('public');
+            $existing = MediaAsset::query()->where('sha256', $digest)->first();
+            if ($existing && $rejectDuplicate) {
+                $message = $existing->archived_at
+                    ? 'Ảnh này đã có trong mục Đã xóa tạm. Hãy khôi phục ảnh để dùng lại.'
+                    : 'Ảnh này đã có trong Thư viện ảnh. Hãy sao chép liên kết từ ảnh hiện có.';
+
+                throw ValidationException::withMessages(['data.upload' => $message]);
             }
 
-            return $existing;
-        }
+            $path = $existing?->path ?? $shortPath;
 
-        return MediaAsset::firstOrCreate(['sha256' => $digest], [
-            'disk' => 'public', 'path' => $path, 'filename' => basename($source),
-            'mime_type' => $mime, 'size_bytes' => $size, 'uploaded_by' => $userId,
-        ]);
+            if (! $existing && (MediaAsset::query()->where('path', $path)->exists()
+                || ($disk->exists($path) && hash_file('sha256', $disk->path($path)) !== $digest))) {
+                // A prefix collision still gets a unique path using the full digest.
+                $path = 'editorial/'.substr($digest, 0, 2).'/'.$digest.'.'.self::MIMES[$mime];
+            }
+
+            $target = $disk->path($path);
+            if (! $disk->exists($path)) {
+                $contents = file_get_contents($source);
+                if ($contents === false || hash('sha256', $contents) !== $digest) {
+                    throw new \RuntimeException('Tệp ảnh tải lên không khớp mã kiểm tra.');
+                }
+
+                File::ensureDirectoryExists(dirname($target));
+                File::replace($target, $contents);
+            }
+
+            if (hash_file('sha256', $target) !== $digest) {
+                throw new \RuntimeException('Tệp ảnh đã lưu không khớp mã kiểm tra.');
+            }
+
+            try {
+                $remote = $existing?->disk === 'r2' || ($destination !== 'public'
+                    && R2Media::upload($path, $target, $mime, force: $destination === 'r2'));
+            } catch (\Exception $error) {
+                $message = 'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra cấu hình trong Cài đặt.';
+                for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
+                    if ($cause instanceof \Aws\Exception\AwsException && $cause->getAwsErrorCode() === 'AccessDenied') {
+                        $message = 'Cloudflare R2 từ chối ghi ảnh. Hãy dùng cặp khóa có quyền Object Read & Write trên kho ảnh đã chọn.';
+                        break;
+                    }
+                }
+
+                throw ValidationException::withMessages(['upload' => $message, 'data.upload' => $message]);
+            }
+
+            if ($existing) {
+                if ($remote && $existing->disk !== 'r2') {
+                    $existing->update(['disk' => 'r2']);
+                }
+                if ($existing->archived_at) {
+                    $existing->update(['archived_at' => null]);
+                }
+
+                return $existing;
+            }
+
+            return MediaAsset::create([
+                'sha256' => $digest, 'disk' => $remote ? 'r2' : 'public', 'path' => $path, 'filename' => mb_substr($filename, 0, 250),
+                'mime_type' => $mime, 'size_bytes' => $size, 'uploaded_by' => $userId,
+            ]);
+        });
     }
 }

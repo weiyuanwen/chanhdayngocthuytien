@@ -15,11 +15,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\HtmlString;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Validation\Rule;
 
 class OrderForm
 {
@@ -28,98 +30,94 @@ class OrderForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Khách hàng và địa chỉ')
-                    ->description('Thông tin liên hệ và địa chỉ giao hàng của khách.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('customer_name')->label('Tên khách hàng')->required()->maxLength(255),
-                        TextInput::make('phone')->label('Số điện thoại')->tel()->required()->maxLength(30)
-                            ->helperText('Đơn có cùng số điện thoại sẽ được gom vào hồ sơ khách hàng.'),
-                        TextInput::make('email')->label('Email')->email()->maxLength(255),
-                        Select::make('customer_type')->label('Loại khách')->options(Order::CUSTOMER_TYPES)
-                            ->default('new')->native(false)
-                            ->helperText('Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
-                        Select::make('channel')->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
-                            ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
-                        Select::make('province_code')->label('Tỉnh/thành')->options(fn (): array => OrderAddresses::options('province'))
-                            ->searchable()->live()->afterStateUpdated(function (Set $set): void {
-                                $set('district_code', null);
-                                $set('ward_code', null);
-                            }),
-                        Select::make('district_code')->label('Quận/huyện')
-                            ->options(fn (Get $get): array => OrderAddresses::options('district', $get('province_code')))
-                            ->searchable()->live()->disabled(fn (Get $get): bool => blank($get('province_code')))
-                            ->afterStateUpdated(fn (Set $set) => $set('ward_code', null)),
-                        Select::make('ward_code')->label('Xã/phường')
-                            ->options(fn (Get $get): array => OrderAddresses::options('ward', null, $get('district_code')))
-                            ->searchable()->disabled(fn (Get $get): bool => blank($get('district_code'))),
-                        Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->columnSpanFull(),
-                    ]),
+                Tabs::make('Thông tin đơn hàng')->persistTabInQueryString('tab')->tabs([
+                    Tab::make('Khách hàng và địa chỉ')
+                        ->columns(['md' => 6])
+                        ->schema([
+                            TextInput::make('customer_name')->columnSpan(['md' => 2])->label('Tên khách hàng')->required()->maxLength(255),
+                            TextInput::make('email')->columnSpan(['md' => 2])->label('Thư điện tử')->email()->maxLength(255),
+                            TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->required()->maxLength(30)
+                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Đơn có cùng số điện thoại sẽ được gom vào hồ sơ khách hàng.'),
+                            Select::make('customer_type')->columnSpan(['md' => 3])->label('Loại khách')->options(Order::CUSTOMER_TYPES)
+                                ->default('new')->native(false)
+                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
+                            Select::make('channel')->columnSpan(['md' => 3])->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
+                                ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
+                            ...array_map(fn (Select $field): Select => $field->columnSpan(['md' => 2]), self::addressFields()),
+                            Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->live(onBlur: true)->columnSpanFull(),
+                            TextEntry::make('full_shipping_address')->label('Địa chỉ giao hàng đầy đủ')
+                                ->state(function (Get $get): string {
+                                    $province = $get('province_code');
+                                    $district = $get('district_code');
+                                    $ward = $get('ward_code');
 
-                Section::make('Sản phẩm và số tiền')
-                    ->description('Chọn giống, nhập số thùng và giá bán để theo dõi từng mặt hàng trong đơn.')
-                    ->schema([
-                        Repeater::make('items')->label('Sản phẩm')->relationship()->reorderable(false)
-                            ->schema([
-                                Select::make('product_id')->label('Chọn từ danh mục')
-                                    ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
-                                    ->searchable()->preload()->live()
-                                    ->afterStateUpdated(function ($state, Get $get, Set $set): void {
-                                        $product = Product::query()->find($state);
-                                        if ($product) {
-                                            $set('product_name', $product->name);
-                                            $set('unit_price', $product->price);
-                                        }
-                                        self::updateSubtotal($get, $set);
-                                    }),
-                                TextInput::make('product_name')->label('Tên trên đơn')->required()->maxLength(255),
-                                TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->minValue(0.01)->step(0.01)->required()
-                                    ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
-                                TextInput::make('unit_price')->label('Giá bán mỗi thùng')->numeric()->minValue(0)->suffix('₫')->required()
-                                    ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
-                            ])->columns(2)->defaultItems(0)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
-                        TextInput::make('subtotal')->label('Thành tiền')->numeric()->minValue(0)->suffix('₫')->required()
-                            ->helperText(new HtmlString('Nhập số tiền chốt trên đơn hoặc sửa số lượng, giá bán rồi tính lại theo các dòng sản phẩm.')),
-                        TextInput::make('deposit')->label('Tiền cọc')->numeric()->minValue(0)->suffix('₫'),
-                        Textarea::make('deposit_note')->label('Ghi chú về cọc, giảm giá hoặc phí giao')->rows(2)->columnSpanFull(),
-                        Select::make('payment_method')->label('Thanh toán')->options([
-                            'cod' => 'Thanh toán khi nhận hàng',
-                            'bank_transfer' => 'Chuyển khoản',
-                            'cash' => 'Tiền mặt',
-                            'other' => 'Khác',
-                        ])->native(false),
-                    ])->columns(2),
+                                    return implode(', ', array_filter([
+                                        trim((string) $get('address')),
+                                        $ward ? (OrderAddresses::options('ward', $province, $district)[$ward] ?? null) : null,
+                                        $district ? (OrderAddresses::options('district', $province)[$district] ?? null) : null,
+                                        $province ? (OrderAddresses::options('province')[$province] ?? null) : null,
+                                    ]));
+                                })->placeholder('Chưa có địa chỉ')->columnSpanFull(),
+                        ]),
 
-                Section::make('Giao hàng và chăm sóc')
-                    ->columns(2)
-                    ->schema([
-                        Select::make('status')->label('Tình trạng')->options(
-                            fn (?Order $record): array => OrderWorkflow::options($record?->status ?? 'pending_confirmation')
-                        )->default('pending_confirmation')
-                            ->helperText('Chỉ được chuyển sang bước xử lý kế tiếp. Mỗi lần thay đổi sẽ được ghi lịch sử.')
-                            ->required()->native(false),
-                        DatePicker::make('delivery_date')->label('Ngày giao'),
-                        DatePicker::make('closed_date')->label('Ngày chốt đơn'),
-                        Select::make('carrier_id')->label('Nhà xe hoặc cách nhận')
-                            ->options(fn (): array => Carrier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
-                            ->searchable()->native(false)->placeholder('Chọn nhà xe'),
-                        Select::make('staff_member_id')->label('Nhân viên lên đơn')
-                            ->options(fn (): array => StaffMember::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
-                            ->searchable()->native(false)->placeholder('Chọn nhân viên'),
-                        Textarea::make('note')->label('Ghi chú')->rows(3)->columnSpanFull(),
-                        TextEntry::make('status_history')->label('Lịch sử xử lý')->state(fn (?Order $record): array => $record?->statusEvents->map(fn ($event) => ($event->created_at?->format('d/m/Y H:i') ?? '').' — '.
-                                (OrderWorkflow::STATUSES[$event->previous_status] ?? $event->previous_status).' → '.
-                                (OrderWorkflow::STATUSES[$event->next_status] ?? $event->next_status)
-                        )->all() ?? [])->listWithLineBreaks()->columnSpanFull(),
-                        DateTimePicker::make('confirmed_at')->label('Đã xác nhận lúc')->disabled()->dehydrated(false),
-                    ]),
+                    Tab::make('Sản phẩm và số tiền')
+                        ->schema([
+                            Repeater::make('items')->label('Sản phẩm')->relationship()->reorderable(false)
+                                ->deletable(fn (Repeater $component): bool => count($component->getState() ?? []) > 1)
+                                ->minItems(fn (?Order $record): int => $record && ! $record->items()->exists() ? 0 : 1)
+                                ->schema([
+                                    Select::make('product_id')->label('Chọn từ danh mục')
+                                        ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
+                                        ->searchable()->preload()->live()
+                                        ->afterStateUpdated(function ($state, Get $get, Set $set): void {
+                                            $product = Product::query()->find($state);
+                                            if ($product) {
+                                                $set('product_name', $product->name);
+                                                $set('unit_price', $product->price);
+                                            }
+                                            self::updateSubtotal($get, $set);
+                                        }),
+                                    TextInput::make('product_name')->label('Tên trên đơn')->required()->maxLength(255),
+                                    TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->minValue(0.01)->step(0.01)->required()
+                                        ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
+                                    TextInput::make('unit_price')->label('Giá bán mỗi thùng')->numeric()->minValue(0)->suffix('₫')->required()
+                                        ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
+                                ])->columns(2)->defaultItems(1)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
+                            TextInput::make('subtotal')->label('Thành tiền')->numeric()->minValue(0)->suffix('₫')->required()
+                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Nhập số tiền chốt trên đơn hoặc sửa số lượng, giá bán rồi tính lại theo các dòng sản phẩm.'),
+                            TextInput::make('deposit')->label('Tiền cọc')->numeric()->minValue(0)->suffix('₫'),
+                            Select::make('payment_method')->label('Thanh toán')->options([
+                                'cod' => 'Thanh toán khi nhận hàng',
+                                'bank_transfer' => 'Chuyển khoản',
+                                'cash' => 'Tiền mặt',
+                                'other' => 'Khác',
+                            ])->native(false),
+                        ])->columns(['md' => 3]),
 
-                Section::make('Thông tin nhập từ bảng cũ')
-                    ->collapsed()
-                    ->schema([
-                        TextEntry::make('import_values')->label('Dữ liệu gốc')->state(fn (?Order $record): string => collect($record?->import_values ?? [])
-                            ->map(fn ($value, $key) => $key.': '.$value)->implode("\n"))->columnSpanFull(),
-                    ]),
+                    Tab::make('Giao hàng và chăm sóc')
+                        ->columns(['md' => 6])
+                        ->schema([
+                            Select::make('status')->columnSpan(['md' => 2])->label('Tình trạng')->options(
+                                fn (?Order $record): array => OrderWorkflow::options($record?->status ?? 'pending_confirmation')
+                            )->default('pending_confirmation')
+                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Chỉ được chuyển sang bước xử lý kế tiếp. Mỗi lần thay đổi sẽ được ghi lịch sử.')
+                                ->required()->native(false),
+                            DatePicker::make('delivery_date')->columnSpan(['md' => 2])->label('Ngày giao'),
+                            DatePicker::make('closed_date')->columnSpan(['md' => 2])->label('Ngày chốt đơn'),
+                            Select::make('staff_member_id')->columnSpan(['md' => 2])->label('Nhân viên lên đơn')
+                                ->options(fn (): array => StaffMember::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
+                                ->searchable()->native(false)->placeholder('Chọn nhân viên'),
+                            Select::make('carrier_id')->columnSpan(['md' => 2])->label('Nhà xe')
+                                ->options(fn (): array => Carrier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
+                                ->searchable()->native(false)->placeholder('Chọn nhà xe'),
+                            TextInput::make('note')->label('Ghi chú')->columnSpan(['md' => 2]),
+                            TextEntry::make('status_history')->label('Lịch sử xử lý')->state(fn (?Order $record): array => $record?->statusEvents->map(fn ($event) => ($event->created_at?->format('d/m/Y H:i') ?? '').' — '.
+                                    \App\Support\OrderStatuses::label($event->previous_status).' → '.
+                                    \App\Support\OrderStatuses::label($event->next_status)
+                            )->all() ?? [])->listWithLineBreaks()->columnSpanFull(),
+                            DateTimePicker::make('confirmed_at')->label('Đã xác nhận lúc')->disabled()->dehydrated(false),
+                        ]),
+                ]),
             ]);
     }
 
@@ -128,5 +126,29 @@ class OrderForm
         $items = $get('../../items') ?? [];
         $total = collect($items)->sum(fn (array $item): float => (float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0));
         $set('../../subtotal', (int) round($total));
+    }
+
+    public static function addressFields(): array
+    {
+        return [
+            Select::make('province_code')->label('Tỉnh/thành')->placeholder('Chọn tỉnh/thành')->options(fn () => OrderAddresses::options('province'))
+                ->searchable()->live()->afterStateUpdated(function (Set $set): void {
+                    $set('district_code', null);
+                    $set('ward_code', null);
+                })
+                ->rule(Rule::exists('address_units', 'code')->where('level', 'province')),
+            Select::make('district_code')->label('Quận/huyện')->placeholder(fn (Get $get) => filled($get('province_code')) ? 'Chọn quận/huyện' : 'Chọn tỉnh/thành trước')->searchable()->live()
+                ->afterStateUpdated(fn (Set $set) => $set('ward_code', null))
+                ->disabled(fn (Get $get) => blank($get('province_code')))->dehydrated()
+                ->options(fn (Get $get) => OrderAddresses::options('district', $get('province_code')))
+                ->rule(fn (Get $get) => Rule::exists('address_units', 'code')
+                    ->where('level', 'district')->where('province_code', $get('province_code'))),
+            Select::make('ward_code')->label('Xã/phường')->placeholder(fn (Get $get) => filled($get('district_code')) ? 'Chọn xã/phường' : 'Chọn quận/huyện trước')->searchable()->live()
+                ->disabled(fn (Get $get) => blank($get('district_code')))->dehydrated()
+                ->options(fn (Get $get) => OrderAddresses::options('ward', $get('province_code'), $get('district_code')))
+                ->rule(fn (Get $get) => Rule::exists('address_units', 'code')
+                    ->where('level', 'ward')->where('province_code', $get('province_code'))
+                    ->where('district_code', $get('district_code'))),
+        ];
     }
 }

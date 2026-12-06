@@ -23,7 +23,7 @@ class ConsultationController extends Controller
             'topic' => [$seedlingForm ? 'nullable' : 'required', 'in:seedling,technical,dealership,promotion,other'],
             'message' => [$seedlingForm ? 'nullable' : 'required', 'string', 'max:2000'],
             'product_id' => ['nullable', 'integer', Rule::exists('products', 'id')->where('is_active', true)->whereNull('deleted_at')],
-            'province' => ['nullable', Rule::in(['Đắk Lắk', 'Lâm Đồng', 'Đắk Nông', 'Gia Lai', 'Kon Tum', 'Khác'])],
+            'province' => ['nullable', Rule::in(ConsultationRequest::GROWING_REGIONS)],
             'box_quantity' => ['nullable', 'integer', 'min:1', 'max:1000000'],
         ]);
 

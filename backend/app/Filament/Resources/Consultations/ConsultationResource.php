@@ -16,10 +16,12 @@ use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 class ConsultationResource extends Resource {
     protected static ?string $model=ConsultationRequest::class;
+    protected static ?string $modelLabel = 'yêu cầu tư vấn';
+    protected static ?string $pluralModelLabel = 'yêu cầu tư vấn';
     protected static ?string $navigationLabel='Yêu cầu tư vấn';
     protected static string|UnitEnum|null $navigationGroup='Khách hàng';
     private const TOPICS = ['seedling'=>'Tư vấn cây giống','technical'=>'Hỗ trợ kỹ thuật','dealership'=>'Đăng ký đại lý','promotion'=>'Tư vấn ưu đãi','other'=>'Nhu cầu khác'];
-    private const STATUSES = ['new'=>'Mới','contacted'=>'Đã liên hệ','closed'=>'Hoàn tất'];
+    public const STATUSES = ['new'=>'Mới','contacted'=>'Đã liên hệ','closed'=>'Hoàn tất'];
     public static function canCreate(): bool { return false; }
     public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'consultations'); }
     public static function canView($record): bool { return self::canViewAny(); }
@@ -31,7 +33,7 @@ class ConsultationResource extends Resource {
             TextInput::make('id')->label('Mã yêu cầu')->prefix('#')->disabled(),
             TextInput::make('customer_name')->label('Khách hàng')->disabled(),
             TextInput::make('phone')->label('Điện thoại')->disabled(),
-            TextInput::make('email')->label('Email')->disabled(),
+            TextInput::make('email')->label('Thư điện tử')->disabled(),
             Select::make('topic')->label('Nhu cầu')->options(self::TOPICS)->disabled(),
             Textarea::make('message')->label('Nội dung')->disabled()->columnSpanFull(),
             Select::make('status')->label('Trạng thái')->options(self::STATUSES)->required(),

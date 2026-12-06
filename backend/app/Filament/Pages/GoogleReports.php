@@ -6,6 +6,7 @@ use App\Models\WebsiteSetting;
 use App\Support\AdminPermission;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -30,7 +31,12 @@ class GoogleReports extends Page
     {
         $setting = WebsiteSetting::current();
         $property = ($setting->options['ga4_property'] ?? null) ?: config('google_reporting.property');
-        $account = $setting->credentials['ga4_account'] ?? null;
+        $credentials = $this->readCredentials($setting);
+        if ($credentials === null) {
+            return;
+        }
+
+        $account = $credentials['ga4_account'] ?? null;
         $file = config('google_reporting.credentials');
 
         if (! ctype_digit((string) $property) || (! $account && (! $file || ! is_readable($file)))) {
@@ -81,7 +87,12 @@ class GoogleReports extends Page
     {
         abort_unless(in_array($device, ['mobile', 'desktop'], true), 422);
         $setting = WebsiteSetting::current();
-        $key = ($setting->credentials['pagespeed_key'] ?? null) ?: config('google_reporting.pagespeed_key');
+        $credentials = $this->readCredentials($setting);
+        if ($credentials === null) {
+            return;
+        }
+
+        $key = ($credentials['pagespeed_key'] ?? null) ?: config('google_reporting.pagespeed_key');
         $url = ($setting->options['pagespeed_url'] ?? null) ?: config('google_reporting.pagespeed_url');
 
         if (! $key || ! filter_var($url, FILTER_VALIDATE_URL) || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
@@ -115,6 +126,17 @@ class GoogleReports extends Page
     protected function getViewData(): array
     {
         return ['measurements' => DB::table('pagespeed_measurements')->latest('id')->limit(30)->get()];
+    }
+
+    private function readCredentials(WebsiteSetting $setting): ?array
+    {
+        try {
+            return $setting->credentials ?? [];
+        } catch (DecryptException) {
+            $this->notify('Không đọc được thông tin Google đã lưu. Hãy khôi phục khóa mã hóa cũ hoặc vào Cài đặt → Google để xóa và nhập lại thông tin.');
+
+            return null;
+        }
     }
 
     private function notify(string $message): void

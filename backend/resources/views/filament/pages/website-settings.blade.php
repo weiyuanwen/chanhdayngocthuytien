@@ -1,6 +1,8 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="space-y-6">
+    <form wire:submit="save" class="ntt-save-form">
         {{ $this->form }}
-        <x-filament::button type="submit">Lưu cài đặt</x-filament::button>
+        <div>
+            <x-filament::button type="submit">Lưu cài đặt</x-filament::button>
+        </div>
     </form>
 </x-filament-panels::page>

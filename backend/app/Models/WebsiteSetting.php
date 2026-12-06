@@ -8,9 +8,9 @@ class WebsiteSetting extends Model
 {
     protected $fillable = ['options', 'credentials'];
 
-    protected $hidden = ['credentials'];
+    protected $hidden = ['credentials', 'r2_credentials'];
 
-    protected $casts = ['options' => 'array', 'credentials' => 'encrypted:array'];
+    protected $casts = ['options' => 'array', 'credentials' => 'encrypted:array', 'r2_credentials' => 'encrypted:array'];
 
     public static function current(): self
     {

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Product;
+use App\Support\AdminImageUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -14,7 +15,6 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class ProductForm
 {
@@ -39,7 +39,7 @@ class ProductForm
                 Toggle::make('is_active')->label('Hiển thị trên website')->default(true),
             ]),
             Section::make('Mã sản phẩm và thương hiệu')->columnSpanFull()->columns(2)->schema([
-                TextInput::make('sku')->label('Mã sản phẩm (SKU)')->placeholder('Ví dụ: NT-03')
+                TextInput::make('sku')->label('Mã sản phẩm')->placeholder('Ví dụ: NT-03')
                     ->maxLength(64)->unique(ignoreRecord: true),
                 TextInput::make('brand_name')->label('Thương hiệu')->maxLength(120),
                 TextInput::make('category_url')->label('Đường dẫn danh mục sản phẩm')->url()->regex('#^https?://#i')->maxLength(500),
@@ -85,12 +85,13 @@ class ProductForm
 
     private static function image(string $field, string $label, int $width, int $height, string $ratio): FileUpload
     {
-        return FileUpload::make($field)->label($label)->disk('public')->directory('products/'.$field)
-            ->visibility('public')->preventFilePathTampering()->image()
-            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)
-            ->imageEditor()->imageEditorAspectRatios([$ratio])
-            ->imageCropAspectRatio($ratio)->imageResizeMode('force')
-            ->imageResizeTargetWidth($width)->imageResizeTargetHeight($height)
-            ->rule(Rule::dimensions()->width($width)->height($height));
+        return AdminImageUpload::configure(
+            FileUpload::make($field)->label($label)->disk('public')->directory('products/'.$field)
+                ->visibility('public')->preventFilePathTampering(),
+            $width,
+            $height,
+            $ratio,
+            jpeg: $field === 'social_image_path',
+        );
     }
 }
