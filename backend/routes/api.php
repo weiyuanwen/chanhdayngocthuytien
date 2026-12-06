@@ -10,11 +10,15 @@ use App\Support\MediaLibrary;
 use App\Support\StaticPageImages;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/homepage', fn () => response()->json(\App\Models\HomepageContent::publicContent()));
-Route::get('/static-page-images/{filename}', [StaticPageImages::class, 'show'])
-    ->where('filename', StaticPageImages::FILE_PATTERN);
+$homepage = fn () => response()->json(\App\Models\HomepageContent::publicContent());
+Route::get('/trang-chu', $homepage)->name('api.trang-chu');
+Route::get('/homepage', $homepage); // Backward-compatible API alias.
 
-Route::get('/static-pages/{slug}', function (string $slug, LegacyContentLinks $legacyLinks, StaticPageImages $images) {
+$staticImage = [StaticPageImages::class, 'show'];
+Route::get('/anh-trang-tinh/{filename}', $staticImage)->where('filename', StaticPageImages::FILE_PATTERN)->name('api.anh-trang-tinh');
+Route::get('/static-page-images/{filename}', $staticImage)->where('filename', StaticPageImages::FILE_PATTERN);
+
+$staticPage = function (string $slug, LegacyContentLinks $legacyLinks, StaticPageImages $images) {
     $published = \App\Models\HomepageContent::find(1)?->published ?? [];
     $page = collect(\App\Models\HomepageContent::staticPages($published))->firstWhere('slug', $slug);
     abort_unless($page, 404);
@@ -24,28 +28,69 @@ Route::get('/static-pages/{slug}', function (string $slug, LegacyContentLinks $l
         'summary' => $page['summary'] ?? null, 'source_url' => $page['source_url'] ?? null,
         'body' => $images->rewrite($legacyLinks->rewrite(str($page['body'] ?? '')->sanitizeHtml()->toString())),
     ]);
-})->where('slug', '[a-z0-9-]+');
-Route::get('/website-settings', fn () => response()->json(\App\Models\WebsiteSetting::current()->publicOptions()));
-Route::get('/addresses', AddressController::class);
+};
+Route::get('/trang-tinh/{slug}', $staticPage)->where('slug', '[a-z0-9-]+')->name('api.trang-tinh');
+Route::get('/static-pages/{slug}', $staticPage)->where('slug', '[a-z0-9-]+');
 
-Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{slug}/images/{variant}/{filename}', [ProductController::class, 'image'])
-    ->where(['slug' => '[a-z0-9-]+', 'variant' => 'cover-card|cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)']);
-Route::get('/products/{slug}', [ProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
-Route::get('/article-images/{path}', [ArticleImages::class, 'show'])
-    ->where('path', MediaLibrary::EDITORIAL_PATH)->name('article-images.show');
-Route::get('/articles', [ArticleController::class, 'index']);
-Route::get('/articles/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+');
-// Both article lists are paginated; v2 keeps its bounded, metadata-only contract.
-Route::get('/v2/articles', [ArticleController::class, 'summaries']);
-Route::get('/v2/articles/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+');
-Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:checkout');
+$websiteSettings = fn () => response()->json(\App\Models\WebsiteSetting::current()->publicOptions());
+Route::get('/cai-dat-website', $websiteSettings)->name('api.cai-dat-website');
+Route::get('/website-settings', $websiteSettings); // Backward-compatible API alias.
 
-Route::get('/address/current/provinces', [\App\Http\Controllers\Api\AddressController::class, 'currentProvinces']);
-Route::get('/address/current/provinces/{province}/wards', [\App\Http\Controllers\Api\AddressController::class, 'currentWards'])->where('province', '[0-9]{2}');
+Route::get('/dia-chi', AddressController::class)->name('api.dia-chi');
+Route::get('/addresses', AddressController::class); // Backward-compatible API alias.
 
-Route::get('/address/provinces', [\App\Http\Controllers\Api\AddressController::class, 'provinces']);
-Route::get('/address/provinces/{province}/districts', [\App\Http\Controllers\Api\AddressController::class, 'districts'])->where('province', '[0-9]{2}');
-Route::get('/address/districts/{district}/wards', [\App\Http\Controllers\Api\AddressController::class, 'wards'])->where('district', '[0-9]{3}');
+$products = [ProductController::class, 'index'];
+Route::get('/san-pham', $products)->name('api.san-pham');
+Route::get('/products', $products); // Backward-compatible API alias.
 
-Route::post('/consultations', [\App\Http\Controllers\Api\ConsultationController::class, 'store'])->middleware('throttle:consultations');
+$productImage = [ProductController::class, 'image'];
+$productImagePattern = ['slug' => '[a-z0-9-]+', 'variant' => 'cover-card|cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)'];
+Route::get('/san-pham/{slug}/anh/{variant}/{filename}', $productImage)->where($productImagePattern)->name('api.san-pham.anh');
+Route::get('/products/{slug}/images/{variant}/{filename}', $productImage)->where($productImagePattern);
+
+$product = [ProductController::class, 'show'];
+Route::get('/san-pham/{slug}', $product)->where('slug', '[a-z0-9-]+')->name('api.san-pham.chi-tiet');
+Route::get('/products/{slug}', $product)->where('slug', '[a-z0-9-]+');
+
+$articleImage = [ArticleImages::class, 'show'];
+Route::get('/anh-bai-viet/{path}', $articleImage)->where('path', MediaLibrary::EDITORIAL_PATH)->name('api.anh-bai-viet');
+Route::get('/article-images/{path}', $articleImage)->where('path', MediaLibrary::EDITORIAL_PATH);
+
+$articles = [ArticleController::class, 'index'];
+Route::get('/bai-viet', $articles)->name('api.bai-viet');
+Route::get('/articles', $articles); // Backward-compatible API alias.
+$article = [ArticleController::class, 'show'];
+Route::get('/bai-viet/{slug}', $article)->where('slug', '[a-z0-9-]+')->name('api.bai-viet.chi-tiet');
+Route::get('/articles/{slug}', $article)->where('slug', '[a-z0-9-]+');
+
+// Bản tóm tắt giới hạn trường dữ liệu, với đường dẫn tiếng Việt là chuẩn.
+$articleSummaries = [ArticleController::class, 'summaries'];
+Route::get('/v2/bai-viet', $articleSummaries)->name('api.v2.bai-viet');
+Route::get('/v2/articles', $articleSummaries);
+Route::get('/v2/bai-viet/{slug}', $article)->where('slug', '[a-z0-9-]+')->name('api.v2.bai-viet.chi-tiet');
+Route::get('/v2/articles/{slug}', $article)->where('slug', '[a-z0-9-]+');
+
+$orders = [OrderController::class, 'store'];
+Route::post('/don-hang', $orders)->middleware('throttle:checkout')->name('api.don-hang');
+Route::post('/orders', $orders)->middleware('throttle:checkout');
+
+$currentProvinces = [AddressController::class, 'currentProvinces'];
+Route::get('/dia-chi/hien-hanh/tinh-thanh', $currentProvinces)->name('api.dia-chi.hien-hanh.tinh-thanh');
+Route::get('/address/current/provinces', $currentProvinces);
+$currentWards = [AddressController::class, 'currentWards'];
+Route::get('/dia-chi/hien-hanh/tinh-thanh/{province}/xa-phuong', $currentWards)->where('province', '[0-9]{2}')->name('api.dia-chi.hien-hanh.xa-phuong');
+Route::get('/address/current/provinces/{province}/wards', $currentWards)->where('province', '[0-9]{2}');
+
+$provinces = [AddressController::class, 'provinces'];
+Route::get('/dia-chi/tinh-thanh', $provinces)->name('api.dia-chi.tinh-thanh');
+Route::get('/address/provinces', $provinces);
+$districts = [AddressController::class, 'districts'];
+Route::get('/dia-chi/tinh-thanh/{province}/quan-huyen', $districts)->where('province', '[0-9]{2}')->name('api.dia-chi.quan-huyen');
+Route::get('/address/provinces/{province}/districts', $districts)->where('province', '[0-9]{2}');
+$wards = [AddressController::class, 'wards'];
+Route::get('/dia-chi/quan-huyen/{district}/xa-phuong', $wards)->where('district', '[0-9]{3}')->name('api.dia-chi.xa-phuong');
+Route::get('/address/districts/{district}/wards', $wards)->where('district', '[0-9]{3}');
+
+$consultations = [\App\Http\Controllers\Api\ConsultationController::class, 'store'];
+Route::post('/yeu-cau-tu-van', $consultations)->middleware('throttle:consultations')->name('api.yeu-cau-tu-van');
+Route::post('/consultations', $consultations)->middleware('throttle:consultations');

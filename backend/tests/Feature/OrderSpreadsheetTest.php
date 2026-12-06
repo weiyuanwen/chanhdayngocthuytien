@@ -56,7 +56,7 @@ class OrderSpreadsheetTest extends TestCase
         ]);
 
         Product::create(['name' => 'NTT One', 'slug' => 'ntt-one', 'price' => 100, 'is_active' => true]);
-        $this->postJson('/api/orders', [
+        $this->postJson('/api/don-hang', [
             'customer_name' => 'Khách kiểm thử', 'phone' => '0900000000',
             'address' => 'Số 10, xã Kroong, Gia Lai',
             'items' => [['product_slug' => 'ntt-one', 'quantity' => 1]],

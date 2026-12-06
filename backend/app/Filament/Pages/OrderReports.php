@@ -13,6 +13,8 @@ use Illuminate\Support\Carbon;
 
 class OrderReports extends Page
 {
+    protected static ?string $slug = 'thong-ke-don-hang';
+
     public static function canAccess(): bool
     {
         return \App\Support\AdminPermission::allows(auth()->user(), 'orders');

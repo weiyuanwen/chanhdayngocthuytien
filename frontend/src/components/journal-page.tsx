@@ -27,7 +27,7 @@ function journalPosts(categoryId?: number) {
 
 export async function journalMetadata(searchParams: JournalSearch, category?: string) {
   const list = categories.find(item => item.slug === category);
-  const basePath = list ? "/category/" + list.slug : "/kien-thuc";
+  const basePath = list ? "/danh-muc/" + list.slug : "/kien-thuc";
   const title = list?.name ?? "Kiến thức trồng và chăm sóc chanh dây";
   const description = list ? journalCategoryDescription(list.slug) : journalDescription;
   const { tim, page } = await searchParams;
@@ -69,7 +69,7 @@ export function JournalPage({ category, searchParams }: { category?: string; sea
       <nav className="store-tabs" aria-label="Danh mục bài viết">
         <Link prefetch={false} href="/kien-thuc" aria-current={!list ? "page" : undefined}>Tất cả</Link>
         {categories.filter(item => item.count > 0 || item.slug === category).map(item => (
-          <Link prefetch={false} key={item.id} href={"/category/" + item.slug} aria-current={list?.id === item.id ? "page" : undefined}>
+          <Link prefetch={false} key={item.id} href={"/danh-muc/" + item.slug} aria-current={list?.id === item.id ? "page" : undefined}>
             {item.name}
           </Link>
         ))}

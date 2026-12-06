@@ -14,7 +14,7 @@ function unavailable() {
 // Next's cache is per deployment unless a shared cache handler is configured.
 const readCatalog = unstable_cache(
   async (origin: string) => {
-    const upstream = await fetch(new URL("/api/products", origin), {
+    const upstream = await fetch(new URL("/api/san-pham", origin), {
       headers: {Accept: "application/json"},
       cache: "no-store",
       redirect: "error",
@@ -41,7 +41,12 @@ const readCatalog = unstable_cache(
 
 async function proxy(request: Request, context: Context, method: "GET" | "POST") {
   const { resource } = await context.params;
-  if ((method === "GET" && resource !== "products") || (method === "POST" && !["orders","consultations"].includes(resource))) {
+  const backendResources: Record<string, string> = {
+    products: "san-pham",
+    orders: "don-hang",
+    consultations: "yeu-cau-tu-van",
+  };
+  if ((method === "GET" && !["san-pham", "products"].includes(resource)) || (method === "POST" && !["don-hang", "yeu-cau-tu-van", "orders", "consultations"].includes(resource))) {
     return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
   const origin = backendOrigin();
@@ -88,7 +93,7 @@ async function proxy(request: Request, context: Context, method: "GET" | "POST")
     try { JSON.parse(body); } catch { return NextResponse.json({message:"Invalid JSON."},{status:400}); }
   }
   try {
-    const upstream = await fetch(new URL("/api/" + resource, origin), {
+    const upstream = await fetch(new URL("/api/" + (backendResources[resource] ?? resource), origin), {
       method,
       headers: { Accept: "application/json", ...(method === "POST" ? {"Content-Type":"application/json"} : {}) },
       body,

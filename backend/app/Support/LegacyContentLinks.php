@@ -75,8 +75,8 @@ class LegacyContentLinks
             '/thanh-toan' => '/trang/chinh-sach-thanh-toan',
             '/cua-hang' => '/#products', '/san-pham' => '/#products',
             '/thuong-hieu/ngoc-thuy-tien' => '/trang/gioi-thieu',
-            '/category/kinh-nghiem-trong-chanh-day' => '/bai-viet',
-            '/category/ban-giong-chanh-day' => '/#products',
+            '/category/kinh-nghiem-trong-chanh-day' => '/danh-muc/kinh-nghiem-trong-chanh-day',
+            '/category/ban-giong-chanh-day' => '/danh-muc/ban-giong-chanh-day',
             '/video-ky-thuat' => '/video-ky-thuat',
             '/video-kinh-nghiem-trong-chanh-day' => '/video-ky-thuat',
         ];

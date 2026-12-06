@@ -94,7 +94,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),10000);
     let disposed=false;
-    getPublicJson("/api/products",10000,controller.signal).then(data => {
+    getPublicJson("/api/san-pham",10000,controller.signal).then(data => {
       if(!Array.isArray(data))throw Error("Invalid catalog");
       const rows=data as ApiProduct[];
       if(disposed)return;

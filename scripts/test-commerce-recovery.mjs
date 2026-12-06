@@ -14,8 +14,8 @@ const state={consult:[],orders:[]};
 const mock=createServer(async(req,res)=>{
   const url=new URL(req.url,upstream);
   const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json",...headers});res.end(JSON.stringify(data));};
-  if(url.pathname==="/api/products")return send(200,[{slug:"chanh-day-ntt-one",name:"NTT ONE",price:2250000,compare_price:null}]);
-  if(url.pathname==="/api/addresses"){
+  if(url.pathname==="/api/san-pham")return send(200,[{slug:"chanh-day-ntt-one",name:"NTT ONE",price:2250000,compare_price:null}]);
+  if(url.pathname==="/api/dia-chi"){
     const district=url.searchParams.get("district");
     const province=url.searchParams.get("province");
     const data=district==="643"?[{code:"00001",label:"Xã A"}]
@@ -28,7 +28,7 @@ const mock=createServer(async(req,res)=>{
   if(req.method!=="POST")return send(404,{});
   let body="";for await(const chunk of req)body+=chunk;
   const payload=JSON.parse(body);
-  if(url.pathname==="/api/consultations"){
+  if(url.pathname==="/api/yeu-cau-tu-van"){
     state.consult.push(payload);
     if(payload.phone===".........")return send(422,{errors:{phone:["Invalid"]}});
     const matches=state.consult.filter(p=>p.phone!==".........");
@@ -36,7 +36,7 @@ const mock=createServer(async(req,res)=>{
     if(matches.length===2)return send(503,{message:"Lost response"});
     return send(200,{request_number:123});
   }
-  if(url.pathname==="/api/orders"){
+  if(url.pathname==="/api/don-hang"){
     state.orders.push(payload);
     return send(201,{order_number:456});
   }

@@ -19,7 +19,7 @@ class ArticlePublishingTest extends TestCase
         $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->actingAs($editor);
-        $this->get('/admin/articles/create')->assertOk();
+        $this->get('/quan-tri/bai-viet/create')->assertOk();
 
         Livewire::test(CreateArticle::class)
             ->fillForm([
@@ -47,7 +47,7 @@ class ArticlePublishingTest extends TestCase
             'vai-tro-cua-canxi-bo-va-magie-2',
             'ky-thuat-quan-ly-nuoc-tuoi',
         ] as $slug) {
-            $this->getJson("/api/articles/{$slug}")->assertOk()
+            $this->getJson("/api/bai-viet/{$slug}")->assertOk()
                 ->assertJsonPath('slug', $slug)->assertJsonStructure(['content_blocks' => [['data' => ['html']]]]);
         }
     }
@@ -55,15 +55,15 @@ class ArticlePublishingTest extends TestCase
     public function test_drafts_are_excluded_and_published_noindex_articles_remain_readable(): void
     {
         $draft = Article::create(['slug' => 'private-draft', 'title' => 'Private draft']);
-        $this->getJson('/api/articles')->assertOk()->assertJsonMissing(['slug' => $draft->slug]);
-        $this->getJson("/api/articles/{$draft->slug}")->assertNotFound();
-        $this->getJson('/api/articles/missing-post')->assertNotFound();
+        $this->getJson('/api/bai-viet')->assertOk()->assertJsonMissing(['slug' => $draft->slug]);
+        $this->getJson("/api/bai-viet/{$draft->slug}")->assertNotFound();
+        $this->getJson('/api/bai-viet/missing-post')->assertNotFound();
 
         $draft->update([
             'is_published' => true, 'allow_indexing' => false, 'seo_title' => 'Custom SEO title',
             'content_blocks' => [['type' => 'rich_text', 'data' => ['html' => '<p>Visible</p><script>alert(1)</script>']]],
         ]);
-        $this->getJson("/api/articles/{$draft->slug}")->assertOk()
+        $this->getJson("/api/bai-viet/{$draft->slug}")->assertOk()
             ->assertJsonPath('allow_indexing', false)
             ->assertJsonPath('seo_title', 'Custom SEO title')
             ->assertJsonPath('content_blocks.0.data.html', '<p>Visible</p>');

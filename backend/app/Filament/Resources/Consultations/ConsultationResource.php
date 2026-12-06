@@ -15,6 +15,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 class ConsultationResource extends Resource {
+    protected static ?string $slug = 'yeu-cau-tu-van';
+
     protected static ?string $model=ConsultationRequest::class;
     protected static ?string $modelLabel = 'yêu cầu tư vấn';
     protected static ?string $pluralModelLabel = 'yêu cầu tư vấn';

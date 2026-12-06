@@ -12,7 +12,7 @@ export function SiteFooter() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/homepage", { signal: controller.signal })
+    fetch("/api/trang-chu", { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<HomepageContent & Partial<WebsiteNavigation>> : undefined)
       .then((result) => { if (result && !controller.signal.aborted) setContent(result); })
       .catch(() => {});

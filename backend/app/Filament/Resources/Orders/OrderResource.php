@@ -18,6 +18,8 @@ use UnitEnum;
 
 class OrderResource extends Resource
 {
+    protected static ?string $slug = 'don-hang';
+
     protected static ?string $model = Order::class;
 
     protected static ?string $modelLabel = 'đơn đặt hàng';

@@ -45,7 +45,7 @@ class EditProduct extends EditRecord
             Action::make('editEditorial')
                 ->label('Biên tập trang sản phẩm')
                 ->icon('heroicon-o-document-text')
-                ->url(fn () => route('filament.admin.resources.storefront-entries.edit', ['record' => ProductEditorial::ensure($this->record)->id])),
+                ->url(fn () => route('filament.admin.resources.trang-mo-ta-san-pham.edit', ['record' => ProductEditorial::ensure($this->record)->id])),
             Action::make('releaseInstructions')
                 ->label('Cách đưa sản phẩm lên website')
                 ->icon('heroicon-o-information-circle')

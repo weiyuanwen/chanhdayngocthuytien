@@ -31,7 +31,7 @@ function PlaceSelect({
       controller.abort();
       onError();
     }, 8000);
-    getPublicJson("/api/address" + query, 7000, controller.signal)
+    getPublicJson("/api/dia-chi" + query, 7000, controller.signal)
       .then((data) => {
         const rows = data as Place[];
         if (

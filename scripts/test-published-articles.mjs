@@ -7,9 +7,9 @@ import { parse } from "../frontend/node_modules/parse5/dist/index.js";
 
 const api = createServer((request, response) => {
   response.setHeader("Content-Type", "application/json");
-  if (request.url?.startsWith("/api/articles?")) {
+  if (request.url?.startsWith("/api/bai-viet?")) {
     response.end(JSON.stringify({ data: [], last_page: 1, total: 0 }));
-  } else if (request.url === "/api/static-pages/gioi-thieu") {
+  } else if (request.url === "/api/trang-tinh/gioi-thieu") {
     response.end(JSON.stringify({ slug: "gioi-thieu", title: "Giới thiệu", body: "<p>Nội dung nhà vườn</p>" }));
   } else {
     response.writeHead(404).end("{}");

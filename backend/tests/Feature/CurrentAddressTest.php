@@ -19,13 +19,13 @@ class CurrentAddressTest extends TestCase
         $this->assertDatabaseCount('current_provinces', 34);
         $this->assertDatabaseCount('current_wards', 3321);
         $this->assertDatabaseHas('provinces', ['code' => '99', 'label' => 'Legacy Province']);
-        $list = $this->getJson('/api/address/current/provinces')->assertOk()->json();
+        $list = $this->getJson('/api/dia-chi/hien-hanh/tinh-thanh')->assertOk()->json();
         $this->assertCount(34, $list);
         $this->assertTrue(collect($list)->contains('code', '52'));
-        $wards = $this->getJson('/api/address/current/provinces/52/wards')->assertOk()->json();
+        $wards = $this->getJson('/api/dia-chi/hien-hanh/tinh-thanh/52/xa-phuong')->assertOk()->json();
         $this->assertCount(135, $wards);
         $this->assertTrue(collect($wards)->contains('label', 'Xã Chư Sê'));
-        $this->getJson('/api/address/current/provinces/abc/wards')->assertNotFound();
+        $this->getJson('/api/dia-chi/hien-hanh/tinh-thanh/abc/xa-phuong')->assertNotFound();
         $this->artisan('addresses:import-current', ['--apply' => true])->assertSuccessful();
         $this->assertDatabaseCount('current_wards', 3321);
     }

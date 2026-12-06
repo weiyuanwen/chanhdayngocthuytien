@@ -27,6 +27,8 @@ use Illuminate\Support\Str;
 
 class ManageHomepage extends Page
 {
+    protected static ?string $slug = 'quan-ly-trang-chu';
+
     public static function canAccess(): bool
     {
         return AdminPermission::allows(auth()->user(), 'homepage');

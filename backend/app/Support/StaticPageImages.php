@@ -47,7 +47,7 @@ class StaticPageImages
             if (! preg_match('#^/storage/static-pages/('.self::FILE_PATTERN.')$#D', $parts['path'] ?? '', $match)) {
                 continue;
             }
-            $image->setAttribute('src', $base.'/api/static-page-images/'.$match[1]);
+            $image->setAttribute('src', $base.'/api/anh-trang-tinh/'.$match[1]);
         }
 
         $result = '';

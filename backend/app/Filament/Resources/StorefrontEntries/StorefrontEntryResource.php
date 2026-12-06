@@ -21,6 +21,8 @@ use UnitEnum;
 
 class StorefrontEntryResource extends Resource
 {
+    protected static ?string $slug = 'trang-mo-ta-san-pham';
+
     protected static ?string $model = StorefrontEntry::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -74,7 +76,7 @@ class StorefrontEntryResource extends Resource
                 ->helperText('Sao chép URL /storage/editorial/... từ Thư viện ảnh hoặc dùng ảnh /images/... có sẵn.')
                 ->maxLength(255)
                 ->suffixAction(Action::make('openMedia')->label('Thư viện ảnh')
-                    ->icon('heroicon-o-photo')->url(route('filament.admin.resources.media-assets.index'))->openUrlInNewTab()),
+                    ->icon('heroicon-o-photo')->url(route('filament.admin.resources.thu-vien-anh.index'))->openUrlInNewTab()),
             Toggle::make('is_published')->label('Xuất bản')->required(),
         ]);
     }

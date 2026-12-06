@@ -69,7 +69,7 @@ const fieldMessages: Record<string, string> = {
   items: "Sản phẩm hoặc số lượng không còn hợp lệ. Hãy kiểm tra lại giỏ hàng.",
 };
 export async function submitRequest(
-  resource: "orders" | "consultations",
+  resource: "don-hang" | "yeu-cau-tu-van",
   payload: object,
   attempt: OrderAttempt,
 ) {
@@ -108,13 +108,13 @@ export async function submitRequest(
         : "Chưa xác nhận được yêu cầu. Bạn có thể thử gửi lại cùng thông tin.",
     );
   }
-  const number = resource === "orders" ? data?.order_number : data?.request_number;
+  const number = resource === "don-hang" ? data?.order_number : data?.request_number;
   if (!Number.isSafeInteger(number) || number < 1)
     throw new SubmissionError("Chưa xác nhận được mã yêu cầu. Vui lòng thử lại cùng thông tin.");
   return number as number;
 }
 export async function sendOrder(payload: object, attempt: OrderAttempt) {
-  const orderNumber = await submitRequest("orders", payload, attempt);
+  const orderNumber = await submitRequest("don-hang", payload, attempt);
   try {
     const analytics = window as Window & { dataLayer?: unknown[] };
     analytics.dataLayer ??= [];

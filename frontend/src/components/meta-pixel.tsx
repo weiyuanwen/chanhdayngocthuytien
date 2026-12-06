@@ -9,7 +9,7 @@ export function MetaPixel() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/meta-pixel", { signal: controller.signal, cache: "no-store" })
+    fetch("/api/the-meta", { signal: controller.signal, cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: unknown) => {
         if (!payload || typeof payload !== "object" || !("pixelId" in payload)) return;

@@ -7,7 +7,7 @@
 import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 
-const endpoint = "http://127.0.0.1:18879/api/orders";
+const endpoint = "http://127.0.0.1:18879/api/don-hang";
 const clear = spawnSync("docker",["exec","ntt-gateway-qa-redis-1","redis-cli","FLUSHALL"],{encoding:"utf8",timeout:10000});
 assert.equal(clear.status,0,"Isolated QA Redis must be available");
 assert.match(clear.stdout,/OK/);

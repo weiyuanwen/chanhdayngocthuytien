@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class CustomerResource extends Resource
 {
+    protected static ?string $slug = 'khach-hang';
+
     protected static ?string $model = Customer::class;
 
     protected static ?string $modelLabel = 'khách hàng';

@@ -19,7 +19,7 @@ export function getCachedSearchIndex(){return cached;}
 export function loadSearchIndex():Promise<PreparedResult[]>{
   if(cached)return Promise.resolve(cached);
   if(pending)return pending;
-  pending=fetch("/api/search-index").then(async response=>{
+  pending=fetch("/api/chi-muc-tim-kiem").then(async response=>{
     if(!response.ok)throw Error("Search index unavailable");
     const data:unknown=await response.json();
     if(!Array.isArray(data)||!data.every(item=>item&&typeof item==="object"&&

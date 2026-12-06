@@ -47,7 +47,7 @@ async function getProduct(slug: string): Promise<Product> {
   cacheLife("minutes");
   const base = contentOrigin();
   if (!base) throw new Error("Chưa cấu hình kết nối danh mục.");
-  const response = await fetch(`${base.replace(/\/$/, "")}/api/products/${encodeURIComponent(slug)}`, {
+  const response = await fetch(`${base.replace(/\/$/, "")}/api/san-pham/${encodeURIComponent(slug)}`, {
     signal: AbortSignal.timeout(4000),
   });
   if (response.status === 404) notFound();

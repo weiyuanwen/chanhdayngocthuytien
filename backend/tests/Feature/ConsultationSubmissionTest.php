@@ -12,20 +12,20 @@ class ConsultationSubmissionTest extends TestCase
 
     public function test_valid_request_is_persisted(): void
     {
-        $this->postJson('/api/consultations', ['customer_name' => 'Test customer', 'phone' => '0900000000', 'topic' => 'technical', 'message' => 'Testing in isolated database'])->assertCreated()->assertJsonStructure(['request_number']);
+        $this->postJson('/api/yeu-cau-tu-van', ['customer_name' => 'Test customer', 'phone' => '0900000000', 'topic' => 'technical', 'message' => 'Testing in isolated database'])->assertCreated()->assertJsonStructure(['request_number']);
         $this->assertDatabaseHas('consultation_requests', ['customer_name' => 'Test customer', 'status' => 'new', 'topic' => 'technical']);
     }
 
     public function test_invalid_request_is_rejected(): void
     {
-        $this->postJson('/api/consultations', ['phone' => '123', 'topic' => 'bad'])->assertUnprocessable()->assertJsonValidationErrors(['customer_name', 'phone', 'topic', 'message']);
+        $this->postJson('/api/yeu-cau-tu-van', ['phone' => '123', 'topic' => 'bad'])->assertUnprocessable()->assertJsonValidationErrors(['customer_name', 'phone', 'topic', 'message']);
         $this->assertDatabaseCount('consultation_requests', 0);
     }
 
     public function test_seedling_form_saves_the_selected_product_province_and_boxes(): void
     {
         $product = Product::create(['name' => 'NTT One', 'slug' => 'test-ntt-one', 'price' => 2000000]);
-        $this->postJson('/api/consultations', [
+        $this->postJson('/api/yeu-cau-tu-van', [
             'customer_name' => 'Khách thử',
             'phone' => '+84912345678',
             'product_id' => $product->id,

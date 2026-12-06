@@ -17,6 +17,8 @@ use UnitEnum;
 
 class StaffMemberResource extends Resource
 {
+    protected static ?string $slug = 'nhan-vien';
+
     protected static ?string $model = StaffMember::class;
 
     protected static ?string $modelLabel = 'nhân viên';

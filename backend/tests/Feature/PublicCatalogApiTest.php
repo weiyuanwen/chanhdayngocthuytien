@@ -24,7 +24,7 @@ class PublicCatalogApiTest extends TestCase
             'price' => 1, 'is_active' => false,
         ]);
 
-        $response = $this->getJson('/api/products')->assertOk();
+        $response = $this->getJson('/api/san-pham')->assertOk();
         $response->assertJsonPath('meta.total', 1);
         $data = $response->json('data');
         $this->assertCount(1, $data);
@@ -49,7 +49,7 @@ class PublicCatalogApiTest extends TestCase
             'body' => '<p>Draft</p>', 'is_published' => false,
         ]);
 
-        $response = $this->getJson('/api/articles')->assertOk();
+        $response = $this->getJson('/api/bai-viet')->assertOk();
         $response->assertJsonPath('meta.total', 1);
         $data = $response->json('data');
         $this->assertCount(1, $data);

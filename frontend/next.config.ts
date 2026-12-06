@@ -14,12 +14,18 @@ const nextConfig: NextConfig = {
     qualities: [65, 75],
     remotePatterns: [
       { protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/san-pham/**" },
+      // Existing image URLs are still accepted during the URL migration.
       { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/products/**" },
     ],
   },
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [
+    {source: '/category/:slug/page/:number', destination: '/danh-muc/:slug?page=:number', permanent: true},
+    {source: '/category/:slug', destination: '/danh-muc/:slug', permanent: true},
+    {source: '/landing-page-4-loai-giong', destination: '/san-pham', permanent: true},
+    {source: '/ntt-one-2', destination: '/san-pham/chanh-day-ntt-one', permanent: true},
     {source: '/danh-muc-san-pham/san-pham', destination: '/cua-hang', permanent: true},
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},
@@ -31,7 +37,7 @@ const nextConfig: NextConfig = {
     return {
       // Reject unknown archive slugs before the request-time results start streaming.
       beforeFiles: [{
-        source: `/category/:slug((?!(?:${categorySlugs})(?:/|$))[^/]+)`,
+        source: `/danh-muc/:slug((?!(?:${categorySlugs})(?:/|$))[^/]+)`,
         destination: "/404",
       }],
       afterFiles: assetAliases.map(({ source, destination }) => ({ source, destination })),

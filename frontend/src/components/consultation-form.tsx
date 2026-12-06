@@ -40,7 +40,7 @@ export function ConsultationForm({ promotion = false }: { promotion?: boolean })
     setError(null);
     try {
       attemptRef.current = await orderAttempt(attemptRef.current, payload, "consultation");
-      const number = await submitRequest("consultations", payload, attemptRef.current);
+      const number = await submitRequest("yeu-cau-tu-van", payload, attemptRef.current);
       completeOrderAttempt(attemptRef.current, "consultation");
       attemptRef.current = null;
       setReceipt(number);

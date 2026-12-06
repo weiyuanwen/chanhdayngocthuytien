@@ -13,7 +13,7 @@ const boundedInt=(value,fallback,max)=>{
 };
 const concurrency=boundedInt(process.env.LOAD_CONCURRENCY,8,20);
 const requests=boundedInt(process.env.LOAD_REQUESTS,300,1000);
-const paths = ["/", "/cua-hang", "/giong-chanh-day-ntt-one", "/kien-thuc", "/api/products"];
+const paths = ["/", "/cua-hang", "/giong-chanh-day-ntt-one", "/kien-thuc", "/api/san-pham"];
 const results = [];
 let cursor=0;
 async function worker(){

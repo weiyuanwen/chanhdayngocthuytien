@@ -22,7 +22,7 @@ const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " ₫";
 let pendingCatalog: Promise<Catalog[]> | null = null;
 function loadCatalog(): Promise<Catalog[]> {
   if (pendingCatalog) return pendingCatalog;
-  pendingCatalog = getPublicJson("/api/products", 10000)
+  pendingCatalog = getPublicJson("/api/san-pham", 10000)
     .then((data) => {
       if (
         !Array.isArray(data) ||

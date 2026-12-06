@@ -9,7 +9,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ArticleImages
 {
-    public const PREFIX = '/api/article-images/';
+    public const PREFIX = '/api/anh-bai-viet/';
+
+    private const LEGACY_PREFIX = '/api/article-images/';
 
     public function show(string $path): StreamedResponse|RedirectResponse
     {
@@ -38,7 +40,12 @@ final class ArticleImages
     public static function normalizeCopiedLinks(string $html): string
     {
         $origins = array_unique([rtrim(url('/'), '/'), rtrim((string) config('app.url'), '/')]);
-        $prefixes = array_map(fn (string $origin): string => preg_quote($origin.self::PREFIX, '~'), array_filter($origins));
+        $prefixes = [];
+        foreach (array_filter($origins) as $origin) {
+            foreach ([self::PREFIX, self::LEGACY_PREFIX] as $path) {
+                $prefixes[] = preg_quote($origin.$path, '~');
+            }
+        }
 
         return preg_replace(
             '~(<img\b[^>]*?\ssrc\s*=\s*["\'])(?:'.implode('|', $prefixes).')('.MediaLibrary::EDITORIAL_PATH.')(?=["\'])~i',
@@ -50,7 +57,7 @@ final class ArticleImages
     public static function rewrite(string $html, callable $url): string
     {
         return preg_replace_callback(
-            '~(<img\b[^>]*?\ssrc=")'.self::PREFIX.'('.MediaLibrary::EDITORIAL_PATH.')"~i',
+            '~(<img\b[^>]*?\ssrc=")(?:'.preg_quote(self::PREFIX, '~').'|'.preg_quote(self::LEGACY_PREFIX, '~').')('.MediaLibrary::EDITORIAL_PATH.')"~i',
             fn (array $match): string => $match[1].e($url($match[2])).'"',
             $html,
         );

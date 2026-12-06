@@ -52,7 +52,7 @@ try {
       await page.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Tìm cây giống, bài viết và kỹ thuật");
       assert.equal(await page.evaluate(()=>window.scrollY),initialScroll,"Search must not jump to product section");
       assert.equal(new URL(page.url()).pathname,pathname,"Search must not navigate when opening");
-      const index=await page.evaluate(async()=>{const r=await fetch("/api/search-index");return r.json()});
+      const index=await page.evaluate(async()=>{const r=await fetch("/api/chi-muc-tim-kiem");return r.json()});
       assert(index.length>=180&&index.some(item=>item.href==="/lien-he"),"Index should include pages, products and articles");
       await input.fill("ky thuat trong");
       await page.locator(".premium-search-result").first().waitFor({timeout:7000});

@@ -31,27 +31,27 @@ class AdminMediaLibraryTest extends TestCase
     {
         Storage::fake('public');
         $picture = $this->validImage();
-        $this->post('/admin/media-api', ['image' => $picture])->assertForbidden();
+        $this->post('/quan-tri/thu-vien-anh-api', ['image' => $picture])->assertForbidden();
         $sales = User::factory()->create(['email' => 'sales@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role' => 'sales'])->save();
-        $this->actingAs($sales)->post('/admin/media-api', ['image' => $this->validImage()])->assertForbidden();
+        $this->actingAs($sales)->post('/quan-tri/thu-vien-anh-api', ['image' => $this->validImage()])->assertForbidden();
         $editor = User::factory()->create(['email' => 'editor@chanhdayngocthuytien.vn']);
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->actingAs($editor);
-        $res = $this->postJson('/admin/media-api', ['image' => $this->validImage()])->assertCreated();
+        $res = $this->postJson('/quan-tri/thu-vien-anh-api', ['image' => $this->validImage()])->assertCreated();
         $this->assertMatchesRegularExpression('~^/storage/editorial/[a-f0-9]{2}/[a-f0-9]{12}\.png$~D', $res->json('url'));
         $this->assertDatabaseCount('media_assets', 1);
         $path = MediaAsset::firstOrFail()->path;
         Storage::disk('public')->assertExists($path);
-        $this->postJson('/admin/media-api', ['image' => $this->validImage()])->assertCreated();
+        $this->postJson('/quan-tri/thu-vien-anh-api', ['image' => $this->validImage()])->assertCreated();
         $this->assertDatabaseCount('media_assets', 1);
-        $this->patchJson('/admin/media-api/'.MediaAsset::first()->id, ['alt_text' => 'Vườn chanh dây'])->assertOk();
-        $this->getJson('/admin/media-api')->assertOk()->assertJsonCount(1, 'data');
+        $this->patchJson('/quan-tri/thu-vien-anh-api/'.MediaAsset::first()->id, ['alt_text' => 'Vườn chanh dây'])->assertOk();
+        $this->getJson('/quan-tri/thu-vien-anh-api')->assertOk()->assertJsonCount(1, 'data');
         $id = MediaAsset::firstOrFail()->id;
-        $this->deleteJson('/admin/media-api/'.$id)->assertOk()->assertJsonPath('archived', true);
+        $this->deleteJson('/quan-tri/thu-vien-anh-api/'.$id)->assertOk()->assertJsonPath('archived', true);
         $this->assertNotNull(MediaAsset::findOrFail($id)->archived_at);
         Storage::disk('public')->assertExists($path);
-        $this->patchJson('/admin/media-api/'.$id.'/restore')->assertOk()->assertJsonPath('archived', false);
+        $this->patchJson('/quan-tri/thu-vien-anh-api/'.$id.'/restore')->assertOk()->assertJsonPath('archived', false);
         $this->assertNull(MediaAsset::findOrFail($id)->archived_at);
     }
 
@@ -79,20 +79,20 @@ class AdminMediaLibraryTest extends TestCase
             'admin_role' => 'editor',
         ]));
 
-        $this->get('/admin/media-assets')
+        $this->get('/quan-tri/thu-vien-anh')
             ->assertOk()
-            ->assertSeeHtml('src="'.url('/admin/media-api/'.$asset->id.'/preview/small').'"')
+            ->assertSeeHtml('src="'.url('/quan-tri/thu-vien-anh-api/'.$asset->id.'/preview/small').'"')
             ->assertSeeHtml('alt="Ảnh quả chanh dây"')
             ->assertSeeText('Dung lượng gốc')
             ->assertSeeText('523321.png')
-            ->assertSeeHtml('value="'.route('article-images.show', ['path' => $asset->path]).'"')
+            ->assertSeeHtml('value="'.route('api.anh-bai-viet', ['path' => $asset->path]).'"')
             ->assertSeeHtml('x-on:click.stop="copyPath()"')
             ->assertSeeText('Sao chép liên kết');
 
-        $this->get('/admin/media-assets/'.$asset->id.'/edit')
+        $this->get('/quan-tri/thu-vien-anh/'.$asset->id.'/edit')
             ->assertOk()
-            ->assertSeeHtml('src="'.url('/admin/media-api/'.$asset->id.'/preview/large').'"')
-            ->assertSeeHtml('value="'.route('article-images.show', ['path' => $asset->path]).'"')
+            ->assertSeeHtml('src="'.url('/quan-tri/thu-vien-anh-api/'.$asset->id.'/preview/large').'"')
+            ->assertSeeHtml('value="'.route('api.anh-bai-viet', ['path' => $asset->path]).'"')
             ->assertSeeHtml('x-on:click.stop="copyPath()"')
             ->assertSeeText('Sao chép liên kết');
     }
@@ -107,7 +107,7 @@ class AdminMediaLibraryTest extends TestCase
         imagepng($canvas);
         $png = ob_get_clean();
         $asset = MediaLibrary::register(UploadedFile::fake()->createWithContent('garden.png', $png));
-        $url = '/admin/media-api/'.$asset->id.'/preview/small';
+        $url = '/quan-tri/thu-vien-anh-api/'.$asset->id.'/preview/small';
 
         $this->get($url)->assertForbidden();
         $this->actingAs(User::factory()->create([
@@ -233,7 +233,7 @@ class AdminMediaLibraryTest extends TestCase
         $admin = User::factory()->create();
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
-        $this->postJson('/admin/media-api', ['image' => UploadedFile::fake()->create('evil.svg', 4, 'image/svg+xml')])
+        $this->postJson('/quan-tri/thu-vien-anh-api', ['image' => UploadedFile::fake()->create('evil.svg', 4, 'image/svg+xml')])
             ->assertUnprocessable();
         $this->assertDatabaseCount('media_assets',0);
     }

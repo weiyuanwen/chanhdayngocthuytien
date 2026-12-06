@@ -20,7 +20,7 @@ class Product extends Model
     public function publicImageUrl(bool $card = false): ?string
     {
         return $this->cover_path
-            ? url('/api/products/'.$this->slug.'/images/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)))
+            ? url('/api/san-pham/'.$this->slug.'/anh/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)))
             : $this->image_url;
     }
 

@@ -10,7 +10,7 @@ const tests=[
   ['<svg onload="alert(1)"></svg>','Disallowed HTML element'],
   ['<scriPt>alert(1)</scriPt>','Disallowed HTML element'],
   ['<iframe src="https://attacker.invalid"></iframe>','Disallowed HTML element'],
-  ['<form action="/api/orders"></form>','Disallowed HTML element'],
+  ['<form action="/api/don-hang"></form>','Disallowed HTML element'],
 ];
 for(const [html,error] of tests){
  assert.throws(()=>sanitizeSnapshotHtml(html),e=>String(e.message).includes(error),html);

@@ -46,20 +46,20 @@ class AdminWorkflowHardeningTest extends TestCase
         $editor->forceFill(['admin_role' => 'editor'])->save();
         $this->assertTrue($editor->fresh()->canAccessPanel(Filament::getPanel('admin')));
         $this->actingAs($editor);
-        $this->get('/admin/articles')->assertOk();
-        $this->get('/admin/orders')->assertForbidden();
-        $this->get('/admin/consultations')->assertForbidden();
+        $this->get('/quan-tri/bai-viet')->assertOk();
+        $this->get('/quan-tri/don-hang')->assertForbidden();
+        $this->get('/quan-tri/yeu-cau-tu-van')->assertForbidden();
         $sales = User::factory()->create(['email' => 'sales@chanhdayngocthuytien.vn']);
         $sales->forceFill(['admin_role' => 'sales'])->save();
         $this->actingAs($sales);
-        $this->get('/admin/orders')->assertOk();
-        $this->get('/admin/products')->assertForbidden();
-        $this->get('/admin/articles')->assertForbidden();
+        $this->get('/quan-tri/don-hang')->assertOk();
+        $this->get('/quan-tri/san-pham')->assertForbidden();
+        $this->get('/quan-tri/bai-viet')->assertForbidden();
         $support = User::factory()->create(['email' => 'support@chanhdayngocthuytien.vn']);
         $support->forceFill(['admin_role' => 'support'])->save();
         $this->actingAs($support);
-        $this->get('/admin/consultations')->assertOk();
-        $this->get('/admin/orders')->assertForbidden();
+        $this->get('/quan-tri/yeu-cau-tu-van')->assertOk();
+        $this->get('/quan-tri/don-hang')->assertForbidden();
     }
 
     public function test_sales_can_find_order_by_receipt_number(): void
@@ -81,7 +81,7 @@ class AdminWorkflowHardeningTest extends TestCase
         $first = \App\Models\ConsultationRequest::create(['customer_name'=>'Alpha','phone'=>'0900000000','topic'=>'technical','message'=>'QA first','status'=>'new']);
         $second = \App\Models\ConsultationRequest::create(['customer_name'=>'Beta','phone'=>'0900000001','topic'=>'seedling','message'=>'QA second','status'=>'closed']);
         $this->actingAs($support);
-        $this->get('/admin/consultations/'.$first->id.'/edit')->assertOk()->assertSee('Mã yêu cầu');
+        $this->get('/quan-tri/yeu-cau-tu-van/'.$first->id.'/edit')->assertOk()->assertSee('Mã yêu cầu');
         Livewire::test(\App\Filament\Resources\Consultations\Pages\ListConsultations::class)
             ->assertCanSeeTableRecords([$first, $second])
             ->searchTable('#'.$first->id)

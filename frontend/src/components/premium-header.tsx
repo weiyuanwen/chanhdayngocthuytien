@@ -23,7 +23,7 @@ export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;
   const [navigation, setNavigation] = useState<Partial<WebsiteNavigation>>(defaultNavigation);
   useEffect(() => {
     const controller = new AbortController();
-    getPublicJson("/api/homepage", 5000, controller.signal)
+    getPublicJson("/api/trang-chu", 5000, controller.signal)
       .then(data => {
         if (data && typeof data === "object" && !controller.signal.aborted) setNavigation(data as Partial<WebsiteNavigation>);
       })

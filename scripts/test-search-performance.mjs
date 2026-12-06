@@ -16,7 +16,7 @@ try {
   let ready=false;
   for(let i=0;i<75;i++){try{if((await fetch(base,{signal:AbortSignal.timeout(1000)})).ok){ready=true;break;}}catch{}await delay(200);}
   assert(ready,"Server not ready");
-  const payload=await (await fetch(base+"/api/search-index")).text();
+  const payload=await (await fetch(base+"/api/chi-muc-tim-kiem")).text();
   const records=JSON.parse(payload);
   console.log(JSON.stringify({records:records.length,bytes:Buffer.byteLength(payload),gzipBytes:gzipSync(payload).length}));
   assert(records.length>=180);
@@ -28,7 +28,7 @@ try {
       const page=await browser.newPage(options);
       page.setDefaultTimeout(15000);
       let requests=0,completed=0;
-      await page.route("**/api/search-index",async route=>{
+      await page.route("**/api/chi-muc-tim-kiem",async route=>{
         requests++;
         await delay(650);
         await route.fulfill({status:200,contentType:"application/json",body:payload});
@@ -75,7 +75,7 @@ try {
         cold.setDefaultTimeout(15000);
         await cold.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
         let attempts=0,allowSuccess=false;
-        await cold.route("**/api/search-index",async route=>{
+        await cold.route("**/api/chi-muc-tim-kiem",async route=>{
           attempts++;
           await delay(300);
           if(!allowSuccess)await route.fulfill({status:503,body:"Unavailable"});

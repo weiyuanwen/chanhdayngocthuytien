@@ -17,6 +17,8 @@ use UnitEnum;
 
 class ArticleResource extends Resource
 {
+    protected static ?string $slug = 'bai-viet';
+
     protected static ?string $model = Article::class;
 
     protected static ?string $modelLabel = 'bài viết';

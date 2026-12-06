@@ -9,7 +9,7 @@ async function isMaintenanceEnabled() {
   if (!origin) return false;
 
   try {
-    const response = await fetch(new URL("/api/website-settings", origin), {
+    const response = await fetch(new URL("/api/cai-dat-website", origin), {
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(2000),

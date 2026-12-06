@@ -11,7 +11,7 @@ export async function sitemapEnabled() {
   const origin = contentOrigin();
   if (!origin) return true;
   try {
-    const response = await fetch(`${origin}/api/website-settings`, { signal: AbortSignal.timeout(2000) });
+    const response = await fetch(`${origin}/api/cai-dat-website`, { signal: AbortSignal.timeout(2000) });
     if (response.ok) return (await response.json()).sitemap_enabled !== false;
   } catch {
     // Keep sitemap discovery available if settings are temporarily unavailable.

@@ -82,7 +82,7 @@ export function externalEditorialSource(value?: string | null) {
 }
 
 export async function fetchBlogPage(origin = "", page = 1, perPage = 12) {
-  const response = await fetch(`${origin}/api/articles?page=${page}&per_page=${perPage}`, {
+  const response = await fetch(`${origin}/api/bai-viet?page=${page}&per_page=${perPage}`, {
     signal: AbortSignal.timeout(4000),
   });
   if (!response.ok) throw new Error("Article list unavailable");
@@ -99,7 +99,7 @@ export async function fetchBlogList(origin: string): Promise<BlogArticle[]> {
 }
 
 export async function fetchBlogArticle(origin: string, slug: string): Promise<BlogArticle | undefined> {
-  const response = await fetch(`${origin}/api/articles/${encodeURIComponent(slug)}`, {
+  const response = await fetch(`${origin}/api/bai-viet/${encodeURIComponent(slug)}`, {
     signal: AbortSignal.timeout(4000),
   });
   if (response.status === 404) return;

@@ -16,7 +16,7 @@ class AdminAccessTest extends TestCase
         $user->forceFill(['is_admin' => true])->save();
         $panel = Filament::getPanel('admin');
         $this->assertFalse($user->fresh()->canAccessPanel($panel));
-        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/quan-tri')->assertForbidden();
         $companyUser = User::factory()->create(['email' => 'staff@chanhdayngocthuytien.vn']);
         $this->assertTrue($companyUser->canAccessPanel($panel));
     }
@@ -30,10 +30,10 @@ class AdminAccessTest extends TestCase
         $order->items()->create(['product_id'=>$product->id,'product_name'=>$product->name,'unit_price'=>2000000,'quantity'=>2]);
         \App\Models\ConsultationRequest::create(['customer_name'=>'QA','phone'=>'0900000000','topic'=>'seedling','message'=>'QA test']);
         $this->actingAs($user);
-        $this->get('/admin')->assertOk();
+        $this->get('/quan-tri')->assertOk();
         \Livewire\Livewire::test(\App\Filament\Widgets\CustomerCareOverview::class)->assertSee('Đơn chờ xác nhận')->assertSee('Yêu cầu tư vấn mới');
-        $this->get('/admin/orders')->assertOk();
-        $this->get('/admin/orders/'.$order->id.'/edit')->assertOk()->assertSee('QA seedling');
+        $this->get('/quan-tri/don-hang')->assertOk();
+        $this->get('/quan-tri/don-hang/'.$order->id.'/edit')->assertOk()->assertSee('QA seedling');
         \Livewire\Livewire::test(\App\Filament\Resources\Orders\Pages\EditOrder::class,['record'=>$order->id])
             ->fillForm(['status'=>'confirmed'])->call('save')->assertHasNoFormErrors();
         $this->assertSame('confirmed',$order->fresh()->status);

@@ -27,6 +27,8 @@ use UnitEnum;
 
 class MediaAssetResource extends Resource
 {
+    protected static ?string $slug = 'thu-vien-anh';
+
     protected static ?string $model = MediaAsset::class;
 
     protected static ?string $navigationLabel = 'Thư viện ảnh';

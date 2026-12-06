@@ -21,7 +21,7 @@ async function getStaticPage(slug: string): Promise<StaticPage> {
   cacheLife("minutes");
   const origin = contentOrigin();
   if (!origin) throw new Error("Chưa cấu hình kết nối nội dung.");
-  const response = await fetch(`${origin}/api/static-pages/${encodeURIComponent(slug)}`, {
+  const response = await fetch(`${origin}/api/trang-tinh/${encodeURIComponent(slug)}`, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(4000),
   });

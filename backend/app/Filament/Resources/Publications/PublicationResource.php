@@ -19,6 +19,8 @@ use UnitEnum;
 
 class PublicationResource extends Resource
 {
+    protected static ?string $slug = 'phat-hanh-website';
+
     protected static ?string $model = StorefrontPublicationJob::class;
 
     protected static bool $shouldRegisterNavigation = false;

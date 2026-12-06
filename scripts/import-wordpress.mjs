@@ -22,7 +22,7 @@ const norm=x=>new URL(x,base).pathname.replace(/\/$/,'')||'/';
 for(const p of posts){known.set(norm(p.link),'/bai-viet/'+p.slug);ids.set(String(p.id),'/bai-viet/'+p.slug);}
 for(const p of pages){const target=['trang-chu','trang-chu-ntt-v4'].includes(p.slug)?'/':('/'+p.slug);known.set(norm(p.link),target);known.set('/'+p.slug,target);ids.set(String(p.id),target);}
 for(const p of products){known.set(norm(p.permalink),'/'+p.slug);ids.set(String(p.id),'/'+p.slug);}
-for(const c of categories)known.set('/category/'+c.slug,'/category/'+c.slug);
+for(const c of categories)known.set('/category/'+c.slug,'/danh-muc/'+c.slug);
 known.set('/cach-thu-phan-chanh-day-bang-tay','/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung');
 known.set('/nhen-trang-hai-chanh-day','/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri');
 known.set('/giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon','/giong-chanh-day-ntt-one');

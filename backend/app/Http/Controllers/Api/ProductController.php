@@ -110,7 +110,7 @@ class ProductController extends Controller
             'brand_url' => $product->brand_url,
             'category_url' => $product->category_url,
             'social_image_url' => $product->social_image_path
-                ? url('/api/products/'.$product->slug.'/images/social/'.rawurlencode(basename($product->social_image_path)))
+                ? url('/api/san-pham/'.$product->slug.'/anh/social/'.rawurlencode(basename($product->social_image_path)))
                 : null,
             'image_alt' => $product->image_alt,
         ];

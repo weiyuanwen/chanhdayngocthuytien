@@ -1,7 +1,7 @@
 @php
     $record = $getRecord();
-    $path = \Illuminate\Support\Facades\Route::has('article-images.show')
-        ? route('article-images.show', ['path' => $record->path])
+    $path = \Illuminate\Support\Facades\Route::has('api.anh-bai-viet')
+        ? route('api.anh-bai-viet', ['path' => $record->path])
         : asset(ltrim($record->public_url, '/'));
 @endphp
 

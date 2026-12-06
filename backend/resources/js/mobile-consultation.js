@@ -90,7 +90,7 @@ function enableConsultation(dialog) {
         submit.disabled = true;
         status.textContent = 'Đang gửi yêu cầu…';
         try {
-            const response = await fetch('/api/consultations', {
+            const response = await fetch('/api/yeu-cau-tu-van', {
                 method: 'POST',
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...payload, request_id: attempt.id }),

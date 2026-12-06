@@ -18,6 +18,8 @@ use UnitEnum;
 
 class CarrierResource extends Resource
 {
+    protected static ?string $slug = 'nha-xe';
+
     protected static ?string $model = Carrier::class;
 
     protected static ?string $modelLabel = 'nhà xe';

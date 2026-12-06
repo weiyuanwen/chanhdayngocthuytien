@@ -25,7 +25,8 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path('quan-tri')
+            ->loginRouteSlug('dang-nhap')
             ->sidebarWidth('15rem')
             ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->login()

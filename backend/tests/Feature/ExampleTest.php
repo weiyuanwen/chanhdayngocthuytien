@@ -23,14 +23,14 @@ class ExampleTest extends TestCase
             'is_active' => true,
         ]);
 
-        $catalog = $this->getJson('/api/products')->assertOk();
+        $catalog = $this->getJson('/api/san-pham')->assertOk();
         $image = $catalog->json('data.0.image_url');
 
         $this->get('/')
             ->assertOk()
             ->assertSee('Mua cây giống chỉ với 3 bước')
             ->assertSee($product->name)
-            ->assertSee(str_replace('/images/cover/', '/images/cover-card/', $image))
+            ->assertSee(str_replace('/anh/cover/', '/anh/cover-card/', $image))
             ->assertSee('2.000.000 đ');
     }
 }

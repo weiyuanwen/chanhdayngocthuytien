@@ -14,6 +14,8 @@ use Throwable;
 
 class GoogleReports extends Page
 {
+    protected static ?string $slug = 'bao-cao-google';
+
     public static function canAccess(): bool
     {
         return AdminPermission::allows(auth()->user(), 'google-reports');

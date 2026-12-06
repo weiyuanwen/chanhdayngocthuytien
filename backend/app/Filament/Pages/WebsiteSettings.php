@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class WebsiteSettings extends Page
 {
+    protected static ?string $slug = 'cai-dat-website';
+
     public static function canAccess(): bool
     {
         return AdminPermission::allows(auth()->user(), 'website-settings');

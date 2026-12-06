@@ -54,14 +54,14 @@ class ArticleV2ApiTest extends TestCase
         Article::create(['title'=>'Scheduled','slug'=>'scheduled',
             'is_published'=>true,'published_at'=>now()->addDays(3),'body'=>'<p>Not live yet</p>']);
         $this->getJson('/api/v2/articles/scheduled')->assertNotFound();
-        $this->getJson('/api/articles')->assertDontSee('scheduled');
+        $this->getJson('/api/bai-viet')->assertDontSee('scheduled');
         $this->getJson('/api/v2/articles')->assertJsonMissing(['slug'=>'scheduled']);
     }
     public function test_inline_editorial_image_survives_api_and_storefront_export(): void
     {
         Storage::fake('public');
         $asset = MediaLibrary::register(UploadedFile::fake()->image('fruit.png', 10, 10));
-        $path = '/api/article-images/'.$asset->path;
+        $path = '/api/anh-bai-viet/'.$asset->path;
         Article::create([
             'title' => 'Ảnh trong bài', 'slug' => 'anh-trong-bai', 'is_published' => true,
             'body' => '<p>Nội dung cũ</p>',

@@ -17,6 +17,8 @@ use UnitEnum;
 
 class ProductResource extends Resource
 {
+    protected static ?string $slug = 'san-pham';
+
     protected static ?string $model = Product::class;
 
     protected static ?string $modelLabel = 'sản phẩm';

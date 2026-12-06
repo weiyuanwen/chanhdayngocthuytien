@@ -29,7 +29,7 @@ class AdminOrderEditorTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get('/admin/orders/'.$order->id.'/edit')
+            ->get('/quan-tri/don-hang/'.$order->id.'/edit')
             ->assertOk()
             ->assertSee('Loại khách')
             ->assertSee('Nguồn khách')

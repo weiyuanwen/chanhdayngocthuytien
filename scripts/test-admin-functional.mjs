@@ -69,17 +69,17 @@ try{
     if(request.url().includes("upload-file"))
       errors.push("Upload request failed: "+request.failure()?.errorText);
   });
-  await page.goto(base+"/admin/login",{waitUntil:"networkidle"});
+  await page.goto(base+"/quan-tri/dang-nhap",{waitUntil:"networkidle"});
   await page.locator("input[type=email]").fill(process.env.ADMIN_QA_EMAIL);
   await page.locator("input[type=password]").fill(process.env.ADMIN_QA_PASSWORD);
   await page.locator("button[type=submit]").click();
-  await page.waitForURL(u=>u.pathname==="/admin"||u.pathname==="/admin/",{timeout:15000});
+  await page.waitForURL(u=>u.pathname==="/quan-tri"||u.pathname==="/quan-tri/",{timeout:15000});
   await page.waitForLoadState("networkidle");
   await page.keyboard.press("Tab");
   const focused=await page.evaluate(()=>document.activeElement?.tagName);
   if(!focused || focused==="BODY")throw Error("Keyboard Tab focus did not enter an interactive element");
 
-  for(const route of ["/admin/articles","/admin/products","/admin/orders"]){
+  for(const route of ["/quan-tri/bai-viet","/quan-tri/san-pham","/quan-tri/don-hang"]){
     await page.goto(base+route,{waitUntil:"networkidle"});
     const btn=page.getByRole("button",{name:/^Lọc/}).first();
     await btn.waitFor();
@@ -91,7 +91,7 @@ try{
     console.log("PASS interactive filter",route);
   }
 
-  await page.goto(base+"/admin/media-assets/create",{waitUntil:"networkidle"});
+  await page.goto(base+"/quan-tri/thu-vien-anh/create",{waitUntil:"networkidle"});
   await page.locator('input[type="file"]').setInputFiles({name:filename,mimeType:"image/png",buffer:bytes});
   await page.locator(".filepond--file").waitFor({timeout:12000});
   await page.locator('input[id="form.alt_text"]').fill(alt);
@@ -100,11 +100,11 @@ try{
       el.textContent?.includes("Tải lên thành công")
     ),null,{timeout:25000});
   await page.getByRole("button",{name:"Tạo",exact:true}).click();
-  await page.waitForURL(u=>/\/admin\/media-assets\/\d+\/edit$/.test(u.pathname),{timeout:18000});
+  await page.waitForURL(u=>/\/quan-tri\/thu-vien-anh\/\d+\/edit$/.test(u.pathname),{timeout:18000});
   await page.waitForLoadState("networkidle",{timeout:15000});
   const location=page.url();
   const failureText=await page.locator(".fi-fo-field-wrp-error-message").allTextContents();
-  if(failureText.length || !(location.includes("/admin/media-assets/") || location.endsWith("/admin/media-assets")))
+  if(failureText.length || !(location.includes("/quan-tri/thu-vien-anh/") || location.endsWith("/quan-tri/thu-vien-anh")))
     throw Error("Media create did not complete: "+location+" validation="+failureText.join(", "));
   const persisted=artisan(assertIsolated+' echo App\\Models\\MediaAsset::where("sha256","'+digest+'")->where("alt_text","'+alt+'")->count();');
   if(persisted!=="1")throw Error("QA image not persisted with exact SHA and alt text: "+persisted);

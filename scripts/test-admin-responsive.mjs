@@ -24,7 +24,7 @@ for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
       page.on("response",res=>{if(res.status()>=400&&res.url().includes("livewire"))errors.push("livewire HTTP "+res.status()+" "+res.url());});
       page.on("pageerror",e=>errors.push(e?.message && e.message!=="[object Object]" ? e.message : JSON.stringify({name:e?.name,stack:e?.stack,toString:String(e)})));
       page.on("console",message=>{if(message.type()==="error")errors.push("console: "+message.text());});
-      const res=await page.goto(base+"/admin/login",{waitUntil:"domcontentloaded",timeout:22000});
+      const res=await page.goto(base+"/quan-tri/dang-nhap",{waitUntil:"domcontentloaded",timeout:22000});
       await page.locator('input[type="password"]').waitFor({timeout:15000});
       const state=await page.evaluate(()=>({
         title:document.title,
@@ -44,9 +44,9 @@ for(const [name,driver] of [["chromium",chromium],["webkit",webkit]]){
         await page.locator('input[type="email"]').fill(process.env.ADMIN_QA_EMAIL);
         await page.locator('input[type="password"]').fill(process.env.ADMIN_QA_PASSWORD);
         await page.locator('button[type="submit"]').click();
-        await page.waitForURL(u=>u.pathname==="/admin"||u.pathname==="/admin/",{timeout:15000});
+        await page.waitForURL(u=>u.pathname==="/quan-tri"||u.pathname==="/quan-tri/",{timeout:15000});
         await page.waitForLoadState("networkidle",{timeout:15000});
-        for(const route of ["/admin","/admin/articles","/admin/products","/admin/orders","/admin/media-assets","/admin/media-assets/create","/admin/publications","/admin/publications/create"]){
+        for(const route of ["/quan-tri","/quan-tri/bai-viet","/quan-tri/san-pham","/quan-tri/don-hang","/quan-tri/thu-vien-anh","/quan-tri/thu-vien-anh/create","/quan-tri/phat-hanh-website","/quan-tri/phat-hanh-website/create"]){
           // Allow the post-login page to finish its Livewire initialization
           // before beginning the next navigation.
           if(name==="webkit")await page.waitForTimeout(500);
