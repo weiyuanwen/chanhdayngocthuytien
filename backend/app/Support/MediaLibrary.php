@@ -92,7 +92,7 @@ final class MediaLibrary
         return self::store($file->getRealPath(), $file->getClientOriginalName(), $mime, $file->getSize(), $userId);
     }
 
-    public static function registerStored(string $source, ?int $userId = null, ?string $destination = null): MediaAsset
+    public static function registerStored(string $source, ?int $userId = null, ?string $destination = null, bool $rejectDuplicate = false): MediaAsset
     {
         $disk = Storage::disk('public');
         if (! preg_match('~^editorial/incoming/[a-zA-Z0-9_.-]+$~D', $source) || ! $disk->exists($source)) {
@@ -109,7 +109,7 @@ final class MediaLibrary
             $disk->delete($source);
             throw ValidationException::withMessages(['upload' => 'Tệp không phải ảnh an toàn.']);
         }
-        $asset = self::store($fullPath, basename($source), $mime, $size, $userId, $destination, rejectDuplicate: true);
+        $asset = self::store($fullPath, basename($source), $mime, $size, $userId, $destination, rejectDuplicate: $rejectDuplicate);
         $disk->delete($source);
 
         return $asset;

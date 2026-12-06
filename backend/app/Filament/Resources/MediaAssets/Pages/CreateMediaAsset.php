@@ -13,7 +13,7 @@ class CreateMediaAsset extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $asset = MediaLibrary::registerStored($data['upload'], auth()->id(), $data['storage_destination'] ?? null);
+        $asset = MediaLibrary::registerStored($data['upload'], auth()->id(), $data['storage_destination'] ?? null, rejectDuplicate: true);
 
         return tap($asset, function ($asset) use ($data) {
             if (filled($data['alt_text'] ?? null)) {

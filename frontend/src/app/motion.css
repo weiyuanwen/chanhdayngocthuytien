@@ -1,5 +1,3 @@
-/* Shared interaction system: native scroll, semantic controls, predictable transitions.
-   Only animate properties that communicate a state change. No global scroll interception. */
 :root {
   --motion-fast: 140ms;
   --motion-standard: 240ms;
@@ -186,8 +184,6 @@ html:has(.premium-order-dialog[open]) {
   scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px));
 }
 
-/* One video rail for all viewports. Browser-native swipe/trackpad inertia and snap.
-   A video is loaded only when requested, never automatically replaced while playing. */
 .technical-videos {
   border-top: 1px solid var(--line);
   margin-top: 64px;
@@ -445,8 +441,6 @@ html:has(.premium-order-dialog[open]) {
   }
 }
 
-/* Native top-layer modal: semantic focus trap, native Escape, no body positioning hacks.
-   Closing retains the node so supporting browsers can animate both directions. */
 .premium-order-dialog {
   position: fixed;
   inset: var(--dialog-top, 0px) 0 auto;
@@ -902,8 +896,6 @@ html:has(.premium-order-dialog[open]) {
   }
 }
 
-/* Full-viewport mobile/tablet navigation. Keep header in the normal sticky
-   layout, and animate the panel's visible region rather than its layout height. */
 @media (max-width: 1200px) {
   .premium-header {
     --mobile-nav-height: 74px;
@@ -1318,8 +1310,6 @@ html:has(.premium-order-dialog[open]) {
   opacity: 1;
 }
 
-/* Mobile readability: upgrade functional labels from legacy 9-11px while
-   preserving larger headings and existing touch/scroll behaviors. */
 @media (max-width: 767px) {
   .premium-home .premium-brand strong {
     font-size: 12px;
@@ -1631,8 +1621,6 @@ html:has(.premium-order-dialog[open]) {
   }
 }
 
-/* Full-height desktop search, with scrolling at the viewport edge rather
-   than inside the aligned content column. */
 @media (min-width: 1201px) {
   .premium-header .premium-search-panel {
     width: 100vw;
