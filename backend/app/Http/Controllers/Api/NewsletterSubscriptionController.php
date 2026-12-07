@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Services\OrderCustomer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,16 +18,16 @@ class NewsletterSubscriptionController extends Controller
             'phone' => ['required', 'string', 'regex:/^[0-9+(). -]{9,18}$/'],
         ]);
 
-        $digits = preg_replace('/\D/', '', $data['phone']);
-        if (strlen($digits) < 9 || strlen($digits) > 15) {
+        $phone = Customer::normalizePhone($data['phone']);
+        if (! preg_match('/^0(?:[3589][0-9]|7[06789])[0-9]{7}$/D', $phone)) {
             throw ValidationException::withMessages([
-                'phone' => 'Vui lòng nhập số điện thoại hợp lệ.',
+                'phone' => 'Vui lòng nhập số điện thoại di động Việt Nam hợp lệ.',
             ]);
         }
 
         DB::transaction(fn () => OrderCustomer::link([
             'customer_name' => 'Khách đăng ký nhận tin',
-            'phone' => $data['phone'],
+            'phone' => $phone,
             'channel' => 'website',
         ], forceWebsiteSource: true), 3);
 
