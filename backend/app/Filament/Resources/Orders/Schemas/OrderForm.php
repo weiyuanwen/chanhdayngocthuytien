@@ -141,7 +141,7 @@ class OrderForm
     private static function money(string $field, string $label, int $max = 999999999999): TextInput
     {
         return TextInput::make($field)->label($label)->default('0')->suffix('₫')->inputMode('numeric')
-            ->mask(RawJs::make('$money($input, ",", ".", 0)'))
+            ->mask(RawJs::make("\$money(\$input, ',', '.', 0)"))
             ->formatStateUsing(fn ($state): ?string => is_numeric($state) ? self::formatMoney((int) $state) : $state)
             ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) use ($max): void {
                 if (! preg_match('/^(?:[0-9]{1,12}|[0-9]{1,3}(?:\.[0-9]{3}){1,3})$/D', (string) $value)
