@@ -101,7 +101,8 @@ export function ProductGallery({ images, title }: { images: { url: string; alt: 
                 alt={item.alt || title}
                 eager={index === 0}
                 thumbnail={!visited.has(index)}
-                sizes={visited.has(index) ? "(max-width:767px) calc(100vw - 32px), 48vw" : "(max-width:767px) 64px, 76px"}
+                originalOnDesktop
+                sizes={visited.has(index) ? "(max-width:767px) calc(100vw - 32px), (max-width: 1280px) calc(48vw - 20px), 595px" : "(max-width:767px) 64px, 76px"}
               />
             </div>
           ))}

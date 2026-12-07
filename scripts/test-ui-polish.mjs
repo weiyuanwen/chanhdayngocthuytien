@@ -53,6 +53,13 @@ try{
      if(!baseline){
        await goto("/giong-chanh-day-ntt-one");const gallery=page.locator(".store-gallery");const thumbs=gallery.locator(".store-thumbnails button");assert(await thumbs.count()>1);
        const rail=gallery.locator(".store-gallery-main");
+       if ((options.viewport?.width ?? 0) >= 768) {
+         await page.waitForFunction(() => {
+           const image = document.querySelector(".store-gallery-main [data-full-image=true] img");
+           return image?.complete && image.naturalWidth >= 1000
+             && /\/images\/migrated\/[a-f0-9]+\.webp$/.test(image.currentSrc);
+         });
+       }
        const waitActive=async(n)=>{await page.waitForFunction(n=>document.querySelectorAll(".store-thumbnails button")[n]?.getAttribute("aria-pressed")==="true",n);await page.waitForFunction(n=>{const e=document.querySelector(".store-gallery-main");return Math.abs(e.scrollLeft-e.clientWidth*n)<2;},n);};
        assert.equal(await rail.locator('[data-full-image="true"]').count(),1,"Only the first full-size gallery image should be requested initially");
        await thumbs.nth(1).click();await waitActive(1);
