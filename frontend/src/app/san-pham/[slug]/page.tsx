@@ -126,7 +126,7 @@ async function PageContent({ params }: Props) {
   const comparePrice = product.compare_price && product.compare_price > product.price ? product.compare_price : null;
   const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
   const isSeedling = seedlingNavigation.some(({ slug }) => slug === product.slug);
-  const brandUrl = "/trang/gioi-thieu";
+  const brandUrl = "/gioi-thieu";
 
   return <div className="premium-home premium-article">
     <JsonLd data={{

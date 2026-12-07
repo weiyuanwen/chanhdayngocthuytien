@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
     {source: '/category/:slug', destination: '/danh-muc/:slug', permanent: true},
     {source: '/landing-page-4-loai-giong', destination: '/san-pham', permanent: true},
     {source: '/ntt-one-2', destination: '/san-pham/chanh-day-ntt-one', permanent: true},
+    {source: '/trang/:slug', destination: '/:slug', permanent: true},
     {source: '/danh-muc-san-pham/san-pham', destination: '/cua-hang', permanent: true},
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},

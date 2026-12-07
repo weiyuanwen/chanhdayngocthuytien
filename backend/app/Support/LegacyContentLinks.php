@@ -72,9 +72,9 @@ class LegacyContentLinks
 
         $paths = [
             '/' => '/', '/trang-chu' => '/', '/trang-chu-ntt-v4' => '/',
-            '/thanh-toan' => '/trang/chinh-sach-thanh-toan',
+            '/thanh-toan' => '/chinh-sach-thanh-toan',
             '/cua-hang' => '/#products', '/san-pham' => '/#products',
-            '/thuong-hieu/ngoc-thuy-tien' => '/trang/gioi-thieu',
+            '/thuong-hieu/ngoc-thuy-tien' => '/gioi-thieu',
             '/category/kinh-nghiem-trong-chanh-day' => '/danh-muc/kinh-nghiem-trong-chanh-day',
             '/category/ban-giong-chanh-day' => '/danh-muc/ban-giong-chanh-day',
             '/video-ky-thuat' => '/video-ky-thuat',
@@ -84,7 +84,7 @@ class LegacyContentLinks
             $paths['/'.$slug] = '/bai-viet/'.$slug;
         }
         foreach (HomepageContent::staticPages(HomepageContent::find(1)?->published ?? []) as $page) {
-            $paths['/'.$page['slug']] = '/trang/'.$page['slug'];
+            $paths['/trang/'.$page['slug']] = '/'.$page['slug'];
         }
         foreach (Product::query()->where('is_active', true)->pluck('slug') as $slug) {
             $paths['/giong-'.$slug] = '/san-pham/'.$slug;

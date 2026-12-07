@@ -50,7 +50,12 @@ try {
   const secondDocument = await page("/bai-viet?page=2");
   const first = articleLinks(firstDocument);
   const second = articleLinks(secondDocument);
-  const about = await page("/trang/gioi-thieu");
+  const oldAbout = await fetch(base + "/trang/gioi-thieu", { redirect: "manual" });
+  assert.equal(oldAbout.status, 308);
+  assert.equal(oldAbout.headers.get("location"), "/gioi-thieu");
+  const about = await page("/gioi-thieu");
+  assert(elements(about, node => node.tagName === "link" && attr(node, "rel") === "canonical")
+    .some(node => new URL(attr(node, "href"), base).pathname === "/gioi-thieu"));
   const issues = [];
   if (first.length !== 12 || second.length !== 12) issues.push("Published articles must come from the paginated backend API");
   if (elements(about, node => node.tagName === "footer").length !== 1) issues.push("About must have exactly one footer");

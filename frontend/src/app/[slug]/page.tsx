@@ -13,27 +13,21 @@ import { ShopCatalog } from "@/components/shop-catalog";
 import { pageMetadata } from "@/lib/site-seo";
 import { productPath } from "@/data/seedling-navigation";
 import { Phone } from "lucide-react";
-import { cacheLife } from "next/cache";
-import { contentOrigin } from "@/lib/public-site-settings";
+import { getStaticPage, staticPageMetadata, StaticContentPage } from "@/components/static-content-page";
 type Props={params:Promise<{slug:string}>};
-type AdminStaticPage={title:string;slug:string;summary?:string|null;body:string};
 export const ensureStatic = "navigation";
-const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/san-pham/chanh-day-ntt-one","ntt-one-2":"/san-pham/chanh-day-ntt-one","landing-page-4-loai-giong":"/san-pham","chinh-sach-doi-tra-hang":"/trang/chinh-sach-doi-tra-hang","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
+const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/san-pham/chanh-day-ntt-one","ntt-one-2":"/san-pham/chanh-day-ntt-one","landing-page-4-loai-giong":"/san-pham","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
 const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"")+"…";
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
 export function generateStaticParams(){return [...new Set([...pages,...products].map(r=>r.slug).concat(Object.keys(aliases)))].map(slug=>({slug}));}
-async function getAdminPaymentPolicy():Promise<AdminStaticPage|null>{
- "use cache";
- cacheLife("minutes");
- const origin=contentOrigin();
- if(!origin)return null;
- try{
-  const response=await fetch(`${origin}/api/trang-tinh/chinh-sach-thanh-toan`,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(4000)});
-  if(!response.ok)return null;
-  return await response.json();
- }catch{return null;}
+const appPageSlugs = new Set(["cua-hang", "giong-chanh-day-ngoc-thuy-tien", "gio-hang", "thanh-toan", "tai-khoan", "video-ky-thuat", "lien-he"]);
+
+function managedPage(slug: string) {
+  if (appPageSlugs.has(slug) || Object.hasOwn(aliases, slug) || getProduct(slug)) return null;
+  return getStaticPage(slug);
 }
+
 const pageCopy: Record<string, { title?: string; description: string }> = {
   "cua-hang": {
     title: "Cửa hàng cây giống chanh dây",
@@ -67,13 +61,14 @@ const pageCopy: Record<string, { title?: string; description: string }> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const record = getProduct(slug) || getPage(slug);
+  const adminPage = await managedPage(slug);
+  if (adminPage && (slug === "gioi-thieu" || !record)) return staticPageMetadata(adminPage);
   if (!record) return {};
-  const adminPolicy = slug === "chinh-sach-thanh-toan" ? await getAdminPaymentPolicy() : null;
   const copy = pageCopy[slug];
   const metadata = pageMetadata({
       path: "/" + slug,
-      title: adminPolicy?.title ?? copy?.title ?? record.title,
-      description: copy?.description ?? (adminPolicy?.summary?.trim() || description(record)),
+      title: adminPage?.title ?? copy?.title ?? record.title,
+      description: copy?.description ?? (adminPage?.summary?.trim() || description(record)),
       image: record.image || record.extraImages[0],
   });
   return {
@@ -85,8 +80,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function ProductGrid(){return <ShopCatalog products={products.map(p=>({slug:p.slug,title:p.title,image:p.image,sku:p.sku||"",summary:short(p.summary,115),price:p.price||0}))}/>;}
-export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPolicy=slug==="chinh-sach-thanh-toan"?await getAdminPaymentPolicy():null,r=sourcePage&&adminPolicy?{...sourcePage,title:adminPolicy.title,summary:adminPolicy.summary??sourcePage.summary,html:adminPolicy.body}:sourcePage;
+export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPage=await managedPage(slug),r=sourcePage&&adminPage?{...sourcePage,title:adminPage.title,summary:adminPage.summary??sourcePage.summary,html:adminPage.body}:sourcePage;
  if(product)permanentRedirect(productPath(product.slug));
+ if(adminPage && (slug==="gioi-thieu" || !r))return <StaticContentPage page={adminPage}/>;
+ if(slug==="gioi-thieu" && r)return <StaticContentPage page={{slug,title:r.title,summary:r.summary,body:r.html,source_url:r.url}}/>;
  if(!r){
   try {
    if(await fetchBlogArticle(slug))permanentRedirect("/bai-viet/"+slug);

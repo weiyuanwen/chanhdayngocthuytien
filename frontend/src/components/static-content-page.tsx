@@ -1,33 +1,34 @@
-import { PageLoader } from "@/components/page-loader";
-import { Suspense } from "react";
 import { externalEditorialSource } from "@/data/blog-api";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { contentOrigin } from "@/lib/public-site-settings";
 import { showsPolicySummary } from "@/lib/policy-page";
 import styles from "./about-page.module.css";
 
-type Props = { params: Promise<{ slug: string }> };
-type StaticPage = { slug: string; title: string; summary?: string | null; body: string; source_url?: string | null };
+export type StaticPage = { slug: string; title: string; summary?: string | null; body: string; source_url?: string | null };
 
-async function getStaticPage(slug: string): Promise<StaticPage> {
+export async function getStaticPage(slug: string): Promise<StaticPage | null> {
   "use cache";
   cacheLife("minutes");
   const origin = contentOrigin();
-  if (!origin) throw new Error("Chưa cấu hình kết nối nội dung.");
-  const response = await fetch(`${origin}/api/trang-tinh/${encodeURIComponent(slug)}`, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(4000),
-  });
-  if (response.status === 404) notFound();
-  if (!response.ok) throw new Error("Không tải được trang.");
-  return response.json();
+  if (!origin) return null;
+
+  try {
+    const response = await fetch(`${origin}/api/trang-tinh/${encodeURIComponent(slug)}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return null;
+    const page = await response.json();
+    return page?.slug === slug && typeof page.title === "string" && typeof page.body === "string" ? page : null;
+  } catch {
+    return null;
+  }
 }
 
 const importedPageDescriptions: Record<string, string> = {
@@ -39,11 +40,10 @@ const importedPageDescriptions: Record<string, string> = {
   "uu-dai-ntt-one": "Thông tin chương trình ưu đãi giống chanh dây NTT ONE và cách liên hệ Ngọc Thủy Tiên để xác nhận điều kiện áp dụng.",
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = await getStaticPage((await params).slug);
+export function staticPageMetadata(page: StaticPage): Metadata {
   const title = `${page.title} | Ngọc Thủy Tiên`;
   const description = page.summary?.trim() || importedPageDescriptions[page.slug];
-  const url = `/trang/${page.slug}`;
+  const url = `/${page.slug}`;
   return {
     title, description,
     alternates: { canonical: url },
@@ -52,15 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function StaticContentPage(props: Props) {
-  return <Suspense fallback={<PageLoader />}>
-    <PageContent {...props} />
-  </Suspense>;
-}
-
-async function PageContent({ params }: Props) {
-  const page = await getStaticPage((await params).slug);
-
+export function StaticContentPage({ page }: { page: StaticPage }) {
   const source = externalEditorialSource(page.source_url);
 
   if (page.slug === "gioi-thieu") {
@@ -75,7 +67,7 @@ async function PageContent({ params }: Props) {
                 <h1>Nhà vườn <span>Ngọc Thủy Tiên</span></h1>
                 <p>{page.summary?.trim() || "Vườn ươm cây giống chanh dây tại Chư Sê, Gia Lai, đồng hành cùng bà con từ chọn giống đến chăm sóc sau trồng."}</p>
                 <div className={styles.actions}>
-                  <Link href="/trang/giong-chanh-day-ngoc-thuy-tien">Khám phá cây giống</Link>
+                  <Link href="/giong-chanh-day-ngoc-thuy-tien">Khám phá cây giống</Link>
                   <Link href="/#lien-he">Liên hệ nhà vườn</Link>
                 </div>
               </div>
