@@ -69,7 +69,7 @@ try {
         await page.getByRole("button",{name:"Đóng tìm kiếm",exact:true}).click();
         await page.getByRole("button",{name:"Mở tìm kiếm",exact:true}).click();
         await input.fill("dai nong 1");
-        await page.waitForFunction(()=>document.querySelector(".premium-search-result")?.getAttribute("href")==="/giong-chanh-day-dai-nong-1");
+        await page.waitForFunction(()=>document.querySelector(".premium-search-result")?.getAttribute("href")==="/san-pham/chanh-day-dai-nong-1");
         assert.equal(requests,1,"Reopen must reuse index");
       }
       console.log(JSON.stringify({name,baseline,before,requests,completed,clickToResultMs:elapsed}));
@@ -97,7 +97,7 @@ try {
         assert(failedAttempts>=1&&failedAttempts<=2,"Initial intent and panel load may retry a failed prefetch once");
         allowSuccess=true;
         await cold.getByRole("button",{name:"Thử lại",exact:true}).click();
-        await cold.waitForFunction(()=>document.querySelector(".premium-search-result")?.getAttribute("href")==="/giong-chanh-day-ntt-one");
+        await cold.waitForFunction(()=>document.querySelector(".premium-search-result")?.getAttribute("href")==="/san-pham/chanh-day-ntt-one");
         assert.equal(attempts,failedAttempts+1,"Explicit retry must issue exactly one request");
         console.log(JSON.stringify({name:"save-data-cold-retry",attempts,result:"PASS"}));
         await cold.close();

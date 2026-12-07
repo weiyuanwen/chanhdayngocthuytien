@@ -4,3 +4,7 @@ export const seedlingNavigation = [
   { name: "Đài Nông 1", slug: "chanh-day-dai-nong-1" },
   { name: "SUMMIT", slug: "chanh-day-summit" },
 ] as const;
+
+export function productPath(slug: string) {
+  return `/san-pham/${encodeURIComponent(slug.replace(/^giong-/, ""))}`;
+}

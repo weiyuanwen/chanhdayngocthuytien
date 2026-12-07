@@ -1,4 +1,5 @@
 "use client";
+import { productPath } from "@/data/seedling-navigation";
 import { useEffect, useState, useRef, FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -339,7 +340,7 @@ export function CartCheckout({ products, checkout = false }: { products: Product
               </div>
             )}
             <div>
-              <Link prefetch={false} href={"/" + l.item.slug}>
+              <Link prefetch={false} href={productPath(l.item.slug)}>
                 {l.product?.title || "Sản phẩm không khả dụng"}
               </Link>
               <p>{money(l.live?.price ?? l.product?.price ?? 0)} / thùng</p>

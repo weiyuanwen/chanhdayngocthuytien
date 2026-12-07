@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import assetAliases from "./asset-aliases.json";
+import { productPath, seedlingNavigation } from "./src/data/seedling-navigation";
 import content from "./src/data/migrated-content.json";
 
 const nextConfig: NextConfig = {
@@ -21,6 +22,7 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [
+    ...seedlingNavigation.map(({ slug }) => ({ source: `/giong-${slug}`, destination: productPath(slug), permanent: true })),
     {source: '/category/:slug/page/:number', destination: '/danh-muc/:slug?page=:number', permanent: true},
     {source: '/category/:slug', destination: '/danh-muc/:slug', permanent: true},
     {source: '/landing-page-4-loai-giong', destination: '/san-pham', permanent: true},

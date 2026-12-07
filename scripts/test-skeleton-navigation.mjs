@@ -17,8 +17,8 @@ const server=spawn(process.platform==="win32"?"node.exe":"node",
   {cwd:path.resolve(import.meta.dirname,"../frontend"),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 server.on("error",error=>console.error("Skeleton QA server error:",error));
 const paths=[
-  {from:"/cua-hang",selector:".store-product-card a[href^='/giong-']",dest:"/giong-chanh-day-ntt-one",variant:"product"},
-  {from:"/giong-chanh-day-ntt-one",selector:".store-related a[href^='/giong-']",dest:"/giong-chanh-day-ntt-gold",variant:"product"},
+  {from:"/cua-hang",selector:".store-product-card a[href^='/san-pham/']",dest:"/san-pham/chanh-day-ntt-one",variant:"product"},
+  {from:"/san-pham/chanh-day-ntt-one",selector:".store-related a[href^='/san-pham/']",dest:"/san-pham/chanh-day-ntt-gold",variant:"product"},
   {from:"/bai-viet/cach-trong-chanh-day-dung-ky-thuat",selector:".store-related a[href='/kien-thuc']",dest:"/kien-thuc",variant:"listing"},
   {from:"/kien-thuc",selector:".store-article-card[href^='/bai-viet/']",dest:null,variant:"article"},
 ];

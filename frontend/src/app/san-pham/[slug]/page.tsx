@@ -2,7 +2,10 @@ import { PageLoader } from "@/components/page-loader";
 import "./product.css";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
-import { seedlingNavigation } from "@/data/seedling-navigation";
+import { getProduct as getPublishedProduct, description as publishedDescription } from "@/data/storefront";
+import { PublishedProductDetail, publishedProductCopy } from "@/components/published-product-detail";
+import { pageMetadata } from "@/lib/site-seo";
+import { seedlingNavigation, productPath } from "@/data/seedling-navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -57,7 +60,22 @@ async function getProduct(slug: string): Promise<Product> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
+  const { slug } = await params;
+  const published = getPublishedProduct(`giong-${slug}`);
+  if (published) {
+    const share = productShareImage(slug, published.title);
+    const metadata = pageMetadata({
+      path: productPath(slug), title: published.title,
+      description: publishedProductCopy[published.slug]?.description ?? publishedDescription(published),
+      image: published.image,
+    });
+    return share ? {
+      ...metadata,
+      openGraph: { ...metadata.openGraph, images: [share] },
+      twitter: { ...metadata.twitter, images: [share] },
+    } : metadata;
+  }
+  const product = await getProduct(slug);
   const title = `${seedlingNavigation.some(({ slug }) => slug === product.slug) ? seedlingTitle(product.name) : product.name} | Ngọc Thủy Tiên`;
   const description = product.description || `Xem quy cách và giá ${product.name} tại nhà vườn Ngọc Thủy Tiên. Gọi để xác nhận số lượng và lịch giao cây.`;
   const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
@@ -79,7 +97,10 @@ export default function ProductPage(props: Props) {
 }
 
 async function PageContent({ params }: Props) {
-  const product = await getProduct((await params).slug);
+  const { slug } = await params;
+  const published = getPublishedProduct(`giong-${slug}`);
+  if (published) return <PublishedProductDetail product={published} />;
+  const product = await getProduct(slug);
   const image = safeWebUrl(product.image_url);
   const source = externalEditorialSource(product.source_url);
   const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });

@@ -6,16 +6,13 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { pages,products,getPage,getProduct,description,videos } from "@/data/storefront";
 import { fetchBlogArticle } from "@/data/blog-api";
 import { StorefrontShell,Breadcrumb } from "@/components/storefront-shell";
-import { ProductGallery } from "@/components/product-gallery";
-import { ProductPurchase,CartCheckout } from "@/components/commerce-cart";
+import { CartCheckout } from "@/components/commerce-cart";
 import { ConsultationForm } from "@/components/consultation-form";
 import { TechnicalVideos } from "@/components/technical-videos";
 import { ShopCatalog } from "@/components/shop-catalog";
-import { JsonLd } from "@/components/json-ld";
-import { productShareImage } from "@/lib/product-share-image";
-import { pageMetadata, siteUrl } from "@/lib/site-seo";
+import { pageMetadata } from "@/lib/site-seo";
+import { productPath } from "@/data/seedling-navigation";
 import { Phone } from "lucide-react";
-import { responsiveProductEditorial } from "@/data/product-editorial";
 import { cacheLife } from "next/cache";
 import { contentOrigin } from "@/lib/public-site-settings";
 type Props={params:Promise<{slug:string}>};
@@ -38,18 +35,6 @@ async function getAdminPaymentPolicy():Promise<AdminStaticPage|null>{
  }catch{return null;}
 }
 const pageCopy: Record<string, { title?: string; description: string }> = {
-  "giong-chanh-day-ntt-one": {
-    description: "Tìm hiểu NTT ONE, dòng giống cải tiến từ Đài Nông 1. Xem ảnh cây, quy cách 102 cây mỗi thùng và cách gửi yêu cầu đặt giống.",
-  },
-  "giong-chanh-day-ntt-gold": {
-    description: "Xem đặc điểm cây NTT GOLD, hình ảnh trái vỏ cứng và dịch vàng sánh, cùng quy cách đóng thùng và thông tin đặt cây giống.",
-  },
-  "giong-chanh-day-dai-nong-1": {
-    description: "Tìm hiểu Đài Nông 1, giống chanh dây quả tím, ruột vàng dùng cho thị trường trái tươi và chế biến. Xem hình ảnh cây và quy cách thùng.",
-  },
-  "giong-chanh-day-summit": {
-    description: "Xem đặc điểm giống SUMMIT với trái to, vỏ cứng và ruột vàng sánh. Tìm hiểu hình ảnh cây giống, quy cách và cách đặt theo thùng.",
-  },
   "cua-hang": {
     title: "Cửa hàng cây giống chanh dây",
     description: "Xem NTT ONE, NTT GOLD, Đài Nông 1 và SUMMIT. So sánh giá tham khảo theo thùng, đọc thông tin từng giống và gửi yêu cầu đặt cây.",
@@ -85,7 +70,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!record) return {};
   const adminPolicy = slug === "chinh-sach-thanh-toan" ? await getAdminPaymentPolicy() : null;
   const copy = pageCopy[slug];
-  const share = record.kind === "product" ? productShareImage(slug.replace(/^giong-/, ""), record.title) : undefined;
   const metadata = pageMetadata({
       path: "/" + slug,
       title: adminPolicy?.title ?? copy?.title ?? record.title,
@@ -94,10 +78,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   return {
     ...metadata,
-    ...(share ? {
-      openGraph: { ...metadata.openGraph, images: [share] },
-      twitter: { ...metadata.twitter, images: [share] },
-    } : {}),
     ...(["gio-hang", "thanh-toan", "tai-khoan"].includes(slug)
       ? { robots: { index: false, follow: true } }
       : {}),
@@ -106,18 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function ProductGrid(){return <ShopCatalog products={products.map(p=>({slug:p.slug,title:p.title,image:p.image,sku:p.sku||"",summary:short(p.summary,115),price:p.price||0}))}/>;}
 export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPolicy=slug==="chinh-sach-thanh-toan"?await getAdminPaymentPolicy():null,r=sourcePage&&adminPolicy?{...sourcePage,title:adminPolicy.title,summary:adminPolicy.summary??sourcePage.summary,html:adminPolicy.body}:sourcePage;
- if(product)return <StorefrontShell><JsonLd data={{
-   "@context": "https://schema.org",
-   "@type": "Product",
-   name: product.title,
-   url: siteUrl("/" + slug),
-   description: description(product),
-   ...(product.sku ? { sku: product.sku } : {}),
-   ...(product.image ? { image: siteUrl(product.image) } : {}),
-   ...(["giong-chanh-day-ntt-one", "giong-chanh-day-ntt-gold"].includes(slug)
-     ? { brand: { "@type": "Brand", name: "Ngọc Thủy Tiên" } }
-     : {}),
- }}/><div className="store-wrap"><Breadcrumb section="Cây giống" href="/cua-hang" title={product.title}/><div className="store-product-detail"><header className="store-product-heading"><p className="store-kicker">CÂY GIỐNG · {product.sku}</p><h1>{product.title}</h1></header><ProductGallery images={product.gallery} title={product.title}/><div className="store-product-buy"><ProductPurchase product={cardProducts.find(p=>p.slug===slug)!}/><p className="store-product-short">{short(product.summary)}</p></div></div><section className="store-editorial"><h2>Hiểu rõ giống trước khi xuống cây</h2><p className="store-product-overview">{product.summary}</p><div className="store-prose" dangerouslySetInnerHTML={{__html:responsiveProductEditorial(product.html)}}/></section><section className="store-related"><h2>Khám phá các giống khác</h2>{products.filter(p=>p.slug!==slug).map(p=><Link prefetch={false} key={p.slug} href={"/"+p.slug}>{p.title}</Link>)}</section></div></StorefrontShell>;
+ if(product)permanentRedirect(productPath(product.slug));
  if(!r){
   try {
    if(await fetchBlogArticle(slug))permanentRedirect("/bai-viet/"+slug);

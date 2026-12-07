@@ -29,7 +29,7 @@ try {
   }
   assert(ready,"production server did not start");
   browser=await chromium.launch({headless:true,...(process.env.CI ? {} : {channel:"chrome"})});
-  const paths=["/","/giong-chanh-day-ntt-one"];
+  const paths=["/","/san-pham/chanh-day-ntt-one"];
   let passed=0;
   for(const width of [320,390,1440]) {
     for(const pathname of paths) {
@@ -97,7 +97,7 @@ try {
         await page.locator(".premium-search-result").first().waitFor();
         await page.screenshot({path:path.join(screenshotDir,"search-panel-"+width+".png"),animations:"disabled"});
         await text.press("Enter");
-        await page.waitForURL(/\/giong-chanh-day-ntt-one/,{timeout:10000});
+        await page.waitForURL(/\/san-pham/chanh-day-ntt-one/,{timeout:10000});
       }
       passed++;
       await page.close();

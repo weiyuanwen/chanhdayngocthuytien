@@ -1,3 +1,4 @@
+import { productPath } from "@/data/seedling-navigation";
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { records, canonicalOrigin } from "@/data/storefront";
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: canonicalOrigin + "/kien-thuc" },
     { url: canonicalOrigin + "/khu-vuc" },
     ...records.filter(record => !excluded.has(record.slug)).map(record => ({
-      url: canonicalOrigin + "/" + record.slug,
+      url: canonicalOrigin + (record.kind === "product" ? productPath(record.slug) : "/" + record.slug),
       ...(record.modified ? { lastModified: new Date(record.modified) } : {}),
     })),
     ...articles.filter(article => article.indexable).map(article => ({

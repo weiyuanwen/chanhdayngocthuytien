@@ -15,6 +15,7 @@ function variantFor(pathname: string): SkeletonVariant {
   if (["cua-hang", "giong-chanh-day-ngoc-thuy-tien"].includes(route[0])) return "listing";
   if (route[0] === "gio-hang") return "cart";
   if (route[0] === "thanh-toan") return "checkout";
+  if (route[0] === "san-pham" && route.length > 1) return "product";
   if (["giong-chanh-day-ntt-one", "giong-chanh-day-ntt-gold", "giong-chanh-day-dai-nong-1", "giong-chanh-day-summit"].includes(route[0])) return "product";
   return "content";
 }
