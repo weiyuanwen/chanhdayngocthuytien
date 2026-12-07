@@ -5,6 +5,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {startContentApi} from "./test-support/content-api.mjs";
+import {dismissNewsletter} from "./test-support/newsletter.mjs";
 const require=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit,devices}=require("playwright");
 const baseline=process.argv.includes("--baseline"),base="http://127.0.0.1:19896";
@@ -24,7 +25,7 @@ try{
      await page.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
      await page.route(/^https:\/\//,r=>r.abort());
      await page.route("**/api/san-pham",r=>r.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{slug:"chanh-day-ntt-one",name:"Chanh dây NTT One",category:"seedlings",price:2250000,compare_price:null}])}));
-     const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await page.waitForLoadState("networkidle");};
+     const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await dismissNewsletter(page);await page.waitForLoadState("networkidle");};
      for(const route of routes){
        await goto(route);
        if(route==="/thanh-toan"||route==="/gio-hang"){await page.evaluate(()=>{localStorage.setItem("ntt-cart-v1",JSON.stringify([{slug:"giong-chanh-day-ntt-one",quantity:1}]));window.dispatchEvent(new Event("ntt-cart-change"));});await page.locator(".store-cart-line").first().waitFor();}
@@ -85,7 +86,8 @@ try{
          await constrained.route("**/videos/*.mp4",route=>{videoRequests.push(route.request().url());return route.abort();});
          await constrained.route(/^https:\/\//,r=>r.abort());
          await constrained.goto(base,{waitUntil:"domcontentloaded"});await constrained.locator('.premium-header[data-header-ready="true"]').waitFor();
-         await constrained.locator("#journey").scrollIntoViewIfNeeded();await delay(1800);
+         await dismissNewsletter(constrained);
+         await constrained.locator("#hanh-trinh-cay-giong").scrollIntoViewIfNeeded();await delay(1800);
          assert.equal(videoRequests.length,0,"Save-Data must not download decorative videos");
          assert(await constrained.locator(".hero-background-video").evaluateAll(els=>els.every(el=>!el.getAttribute("src")&&el.paused)));
          await constrained.close();

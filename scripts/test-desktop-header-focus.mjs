@@ -6,6 +6,7 @@ import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {createRequire} from "node:module";
 import {startContentApi} from "./test-support/content-api.mjs";
+import {dismissNewsletter} from "./test-support/newsletter.mjs";
 const requirePlaywright=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit}=requirePlaywright("playwright");
 const base="http://127.0.0.1:19883";
@@ -28,6 +29,7 @@ try{
         page.setDefaultTimeout(15000);
         console.log(JSON.stringify({name,width,height,phase:"desktop-start"}));
         await page.goto(base,{waitUntil:"domcontentloaded",timeout:15000});
+        await dismissNewsletter(page);
         // Analytics, images and media need not finish to test a hydrated header.
         await page.locator('.premium-header[data-header-ready="true"]').waitFor({state:"visible"});
         const menu=page.locator("#premium-mega");
@@ -121,7 +123,7 @@ try{
         assert((await footer.boundingBox()).y+(await footer.boundingBox()).height<=height+2,"Search footer not reachable");
         await page.keyboard.press("Escape");
         await page.waitForFunction(()=>document.querySelector(".premium-search-trigger")?.getAttribute("aria-expanded")==="false");
-        for(const locator of [page.getByPlaceholder("Tìm tên giống",{exact:true}),page.locator("#calculator input").first(),page.locator("#calculator select").first()]){
+        for(const locator of [page.getByPlaceholder("Tìm tên giống",{exact:true}),page.locator("#tinh-so-luong-cay input").first(),page.locator("#tinh-so-luong-cay select").first()]){
           await locator.scrollIntoViewIfNeeded();await locator.focus();
           const style=await locator.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
           assert.equal(style.outline,"none","Form outline still present");

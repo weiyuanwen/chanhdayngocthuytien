@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { startContentApi } from "./test-support/content-api.mjs";
+import { dismissNewsletter } from "./test-support/newsletter.mjs";
 const requirePlaywright = createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json", import.meta.url));
 const { chromium } = requirePlaywright("playwright");
 const port = "19849";
@@ -32,6 +33,7 @@ try {
     for (const route of routes) {
       const page = await browser.newPage({ viewport: { width, height: 850 } });
       await page.goto(base + route, { waitUntil: "domcontentloaded" });
+      await dismissNewsletter(page);
       const geometry = await page.evaluate(() => {
         const bounds = selector => document.querySelector(selector)?.getBoundingClientRect();
         const nav = bounds(".premium-nav"), content = bounds(".store-wrap");

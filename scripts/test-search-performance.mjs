@@ -7,6 +7,7 @@ import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
 import {startContentApi} from "./test-support/content-api.mjs";
+import {dismissNewsletter} from "./test-support/newsletter.mjs";
 const require=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit,devices}=require("playwright");
 const base="http://127.0.0.1:19889",baseline=process.argv.includes("--baseline");
@@ -38,6 +39,7 @@ try {
       });
       await page.goto(base,{waitUntil:"domcontentloaded"});
       await page.locator('.premium-header[data-header-ready="true"]').waitFor();
+      await dismissNewsletter(page);
       if(baseline)await delay(2600);
       else {
         for(let i=0;completed===0&&i<120;i++)await delay(100);
@@ -85,6 +87,7 @@ try {
         });
         await cold.goto(base,{waitUntil:"domcontentloaded"});
         await cold.locator('.premium-header[data-header-ready="true"]').waitFor();
+        await dismissNewsletter(cold);
         await delay(3200);
         assert.equal(attempts,0,"Save-Data must suppress speculative index downloads");
         await cold.getByRole("button",{name:"Mở tìm kiếm",exact:true}).click();
