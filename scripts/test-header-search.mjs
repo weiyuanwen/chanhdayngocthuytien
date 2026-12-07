@@ -62,8 +62,9 @@ try {
       await page.locator(".premium-search-result").first().waitFor({timeout:7000});
       assert((await page.locator(".premium-search-result").count())>0,"Unaccented Vietnamese search must match articles");
       await input.fill("NTT ONE");
-      await page.locator(".premium-search-result").first().waitFor();
-      assert((await page.locator(".premium-search-result").first().getAttribute("href"))?.includes("giong"),"Relevant product should be first");
+      await page.waitForFunction(() =>
+        document.querySelector(".premium-search-result")?.getAttribute("href") === "/san-pham/chanh-day-ntt-one"
+      );
       await page.getByRole("button",{name:"Xóa từ khóa"}).click();
       assert.equal(await input.inputValue(),"");
       assert.equal(await page.getByRole("button",{name:"Đóng tìm kiếm",exact:true}).count(),1,"Clearing query must not close the panel");
