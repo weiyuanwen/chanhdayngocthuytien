@@ -189,6 +189,10 @@ html:has(.premium-order-dialog[open]) {
   margin-top: 64px;
   padding-top: 26px;
 }
+
+.technical-video-placeholder {
+  min-height: 420px;
+}
 .technical-heading {
   display: flex;
   justify-content: space-between;
@@ -1298,7 +1302,16 @@ html:has(.premium-order-dialog[open]) {
   overflow: hidden;
 }
 
+.premium-journey-video .premium-journey-media picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
 .premium-journey-video .premium-journey-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   opacity: 1;
 }
 

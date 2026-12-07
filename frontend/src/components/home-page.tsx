@@ -3,8 +3,7 @@
 import { orderAttempt, sendOrder, completeOrderAttempt, type OrderAttempt } from "@/lib/order-request";
 import { getPublicJson } from "@/lib/public-json";
 import { OrderAddress } from "@/components/order-address";
-import { FormEvent, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
-import { TechnicalVideos } from "@/components/technical-videos";
+import { FormEvent, lazy, memo, Suspense, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Check } from "lucide-react";
@@ -60,10 +59,25 @@ type ApiProduct = { slug: string; name: string; category: string; description: s
 
 const formatMoney = new Intl.NumberFormat("vi-VN");
 const money = (value: number) => formatMoney.format(value) + " ₫";
-const StableVideos = memo(TechnicalVideos);
+const StableVideos = lazy(() => import("@/components/technical-videos").then(module => ({default: module.TechnicalVideos})));
 const StableContact = memo(ContactFloat);
 const StableCalculator = memo(PlantCalculator);
 const callConsultant = () => window.location.assign("tel:0987358181");
+
+function DeferredTechnicalVideos({videos}:{videos:readonly {id:string;title:string}[]}) {
+  const target=useRef<HTMLDivElement>(null);
+  const [near,setNear]=useState(false);
+  useEffect(()=>{
+    const element=target.current;
+    if(!element)return;
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){setNear(true);observer.disconnect();}
+    },{rootMargin:"900px 0px"});
+    observer.observe(element);
+    return()=>observer.disconnect();
+  },[]);
+  return <div className="technical-videos-async" ref={target}>{near?<Suspense fallback={<div className="technical-video-placeholder" aria-hidden="true"/>}><StableVideos videos={videos} nested/></Suspense>:<div className="technical-video-placeholder" aria-hidden="true"/>}</div>;
+}
 // Contained portrait/square photos occupy less horizontal space in a 4:3 frame.
 const productImageSizes = (image: string) => {
   const mobile = image === "/images/nursery/ntt-gold.jpg" ? "calc((100vw - 38px) * 0.5625)" : image === "/images/nursery/ntt-one.jpg" ? "calc((100vw - 38px) * 0.75)" : "calc(100vw - 38px)";
@@ -191,7 +205,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
         <div id="so-sanh-giong">{compare.length>0&&<section className="premium-comparison"><div className="premium-compare-heading"><h3>So sánh {compare.length} giống đã chọn</h3><button onClick={()=>setCompare([])} className="premium-link">Bỏ chọn</button></div><div className="premium-compare-grid">{seedlingProducts.filter(p=>compare.includes(p.name)).map(p=><div key={p.name}><h4>{p.name}</h4><strong>{money(p.price)} / thùng</strong><p>{p.note}</p><button className="premium-link" onClick={e=>openOrder(p,e.currentTarget)}>Tư vấn giống này</button></div>)}</div></section>}</div>
         <p className="premium-order-note">CSKH xác nhận quy cách, số lượng và phí vận chuyển trước khi gửi COD. <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem chính sách đổi trả.</Link></p>
-        <section id="video-ky-thuat"><StableVideos videos={gardeningVideos} nested/></section>
+        <section id="video-ky-thuat"><DeferredTechnicalVideos videos={gardeningVideos}/></section>
       </div>
     </section>
 

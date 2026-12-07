@@ -19,7 +19,7 @@ class NewsletterSubscriptionController extends Controller
         ]);
 
         $phone = Customer::normalizePhone($data['phone']);
-        if (! preg_match('/^0(?:[3589][0-9]|7[06789])[0-9]{7}$/D', $phone)) {
+        if (! preg_match('/^0(?:3[2-9]|5[25689]|7[06789]|8[1-9]|9[0-46-9])[0-9]{7}$/D', $phone)) {
             throw ValidationException::withMessages([
                 'phone' => 'Vui lòng nhập số điện thoại di động Việt Nam hợp lệ.',
             ]);

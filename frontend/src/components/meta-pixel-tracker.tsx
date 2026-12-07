@@ -31,7 +31,7 @@ export function MetaPixelTracker({ pixelId }: { pixelId: string }) {
     <>
       <Script
         id={`meta-pixel-${pixelId}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `
             !function(f,b,e,v,n,t,s)

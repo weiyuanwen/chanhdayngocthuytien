@@ -28,6 +28,18 @@ try{
      const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await dismissNewsletter(page);await page.waitForLoadState("networkidle");};
      for(const route of routes){
        await goto(route);
+       if(route==="/"&&name==="small"){
+         assert.equal((await page.locator("#newsletter-title").textContent())?.trim(),"Nhận tin tư vấn mua giống");
+         const phoneValidity=await page.locator("#newsletter-phone").evaluate(input=>{
+           input.value="0712345678";const invalid=!input.checkValidity();
+           input.value="0987 358 181";const domestic=input.checkValidity();
+           input.value="+84 987 358 181";const international=input.checkValidity();
+           return {invalid,domestic,international};
+         });
+         assert.deepEqual(phoneValidity,{invalid:true,domestic:true,international:true},"Newsletter accepts valid Vietnamese mobile formats only");
+         await page.locator("#video-ky-thuat").scrollIntoViewIfNeeded();
+         await page.getByRole("heading",{name:"Kinh nghiệm trồng chanh dây"}).waitFor();
+       }
        if(route==="/thanh-toan"||route==="/gio-hang"){await page.evaluate(()=>{localStorage.setItem("ntt-cart-v1",JSON.stringify([{slug:"giong-chanh-day-ntt-one",quantity:1}]));window.dispatchEvent(new Event("ntt-cart-change"));});await page.locator(".store-cart-line").first().waitFor();}
        const report=await page.evaluate(()=>{
          const vis=el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden";

@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     qualities: [65, 75],
+    // CMS media uses versioned URLs. Cache optimized responses for one day
+    // so repeat visits do not download and transform the same image again.
+    minimumCacheTTL: 86400,
     remotePatterns: [
       { protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" },
       { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/san-pham/**" },
@@ -49,6 +52,10 @@ const nextConfig: NextConfig = {
       {
         source: "/images/migrated/:path*",
         headers: [{key: "Cache-Control", value: "public, max-age=31536000, immutable"}],
+      },
+      {
+        source: "/images/nursery/:path*",
+        headers: [{key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800"}],
       },
     ];
   },

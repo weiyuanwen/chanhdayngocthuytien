@@ -4,7 +4,7 @@ import Home from "@/components/home-page";
 import { PremiumHero,NurseryJourney } from "@/components/premium-static";
 import { fetchBlogPage } from "@/data/blog-api";
 import { JsonLd } from "@/components/json-ld";
-import { NewsletterPopup } from "@/components/newsletter-popup";
+import { NewsletterPopupLoader } from "@/components/newsletter-popup-loader";
 import { organizationId, pageMetadata, siteUrl } from "@/lib/site-seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -17,7 +17,7 @@ export default async function Page() {
   await connection();
   const { articles } = await fetchBlogPage(1, 3);
   return <>
-    <NewsletterPopup />
+    <NewsletterPopupLoader />
     <JsonLd data={{
       "@context": "https://schema.org",
       "@type": "Organization",

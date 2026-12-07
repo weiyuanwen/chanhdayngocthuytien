@@ -41,7 +41,7 @@ export function NewsletterPopup() {
       }
 
       setSuccess(true);
-      setMessage("Đã nhận số điện thoại. Nhà vườn sẽ liên hệ với bạn.");
+      setMessage("Đã nhận số điện thoại. Nhà vườn sẽ liên hệ tư vấn giống.");
       window.localStorage.setItem(DISMISSED_KEY, "1");
       window.setTimeout(() => dialogRef.current?.close(), 1500);
     } catch {
@@ -62,8 +62,8 @@ export function NewsletterPopup() {
         <X size={21} aria-hidden="true" />
       </button>
       <p className="newsletter-kicker">ĐỒNG HÀNH CÙNG NHÀ VƯỜN</p>
-      <h2 id="newsletter-title">Nhận tin chăm sóc vườn</h2>
-      <p className="newsletter-description">Để lại số điện thoại để nhận thông tin giống cây và kinh nghiệm trồng chanh dây từ Ngọc Thủy Tiên.</p>
+      <h2 id="newsletter-title">Nhận tin tư vấn mua giống</h2>
+      <p className="newsletter-description">Để lại số điện thoại để được tư vấn chọn giống chanh dây phù hợp với khu vực và nhu cầu trồng của bạn.</p>
       <form onSubmit={submit}>
         <label htmlFor="newsletter-phone">Số điện thoại</label>
         <input
@@ -73,7 +73,9 @@ export function NewsletterPopup() {
           autoComplete="tel"
           inputMode="tel"
           placeholder="Ví dụ: 0987 358 181"
-          minLength={9}
+          pattern="(?:0|[+]?84)(?: |\\(|\\)|\\.|-)*(?:3[2-9]|5[25689]|7(?:0|6|7|8|9)|8[1-9]|9[0-46-9])(?: |\\(|\\)|\\.|-)*(?:[0-9](?: |\\(|\\)|\\.|-)*){6}[0-9]"
+          title="Nhập số di động Việt Nam hợp lệ, ví dụ 0987 358 181 hoặc +84 987 358 181."
+          minLength={10}
           maxLength={18}
           required
           value={phone}

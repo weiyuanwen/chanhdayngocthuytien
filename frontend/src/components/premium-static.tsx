@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import { Play } from "lucide-react";
@@ -41,7 +40,10 @@ export function NurseryJourney() {
           <a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a>
         </div>
         <div className="premium-journey-media">
-          <Image src="/images/nursery/nursery.jpg" fill sizes="(max-width: 900px) 100vw, 58vw" alt="Các luống cây giống tại vườn ươm" />
+          <picture className="premium-journey-picture">
+            <source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 900px) 100vw, 58vw" />
+            <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 58vw" alt="Các luống cây giống tại vườn ươm" width={800} height={600} loading="lazy" decoding="async" />
+          </picture>
           <HeroBackgroundVideo src="/videos/tu-vuon-uom.mp4" />
         </div>
       </div>

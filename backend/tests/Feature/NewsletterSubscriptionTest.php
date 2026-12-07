@@ -23,8 +23,9 @@ class NewsletterSubscriptionTest extends TestCase
 
     public function test_non_vietnamese_mobile_numbers_are_rejected(): void
     {
-        foreach (['02812345678', '1234567890', '0712345678', '090000000'] as $phone) {
-            $this->postJson('/api/dang-ky-nhan-tin', ['phone' => $phone])
+        foreach (['02812345678', '1234567890', '0501234567', '0712345678', '0801234567', '0951234567', '090000000'] as $index => $phone) {
+            $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.'.($index + 1)])
+                ->postJson('/api/dang-ky-nhan-tin', ['phone' => $phone])
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors('phone');
         }
