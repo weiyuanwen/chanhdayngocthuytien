@@ -6,7 +6,6 @@ use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use App\Support\OrderWorkflow;
 use App\Support\ProductEditorial;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,26 +17,34 @@ class AdminWorkflowHardeningTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_order_status_transitions_are_sequential_and_audited(): void
+    public function test_admin_delivery_updates_are_validated_and_audited(): void
     {
         $user = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $user->forceFill(['is_admin' => true])->save();
-        $order = Order::create(['customer_name' => 'QA', 'phone' => '0900000000', 'address' => 'Test', 'subtotal' => 100000]);
-        $this->actingAs($user);
-        $this->assertFalse(OrderWorkflow::canTransition('pending_confirmation', 'completed'));
-        $this->assertTrue(OrderWorkflow::canTransition('pending_confirmation', 'confirmed'));
-        Livewire::test(EditOrder::class, ['record' => $order->id])
-            ->fillForm(['status' => 'confirmed'])->call('save')->assertHasNoFormErrors();
-        $this->assertSame('confirmed', $order->fresh()->status);
-        $this->assertDatabaseHas('order_status_events', [
-            'order_id' => $order->id, 'previous_status' => 'pending_confirmation',
-            'next_status' => 'confirmed', 'user_id' => $user->id,
+        $order = Order::create([
+            'customer_name' => 'QA', 'phone' => '0900000000', 'address' => 'Test',
+            'subtotal' => 100000, 'status' => 'confirmed',
         ]);
-        $this->assertNotNull($order->fresh()->confirmed_at);
+        $this->actingAs($user);
         Livewire::test(EditOrder::class, ['record' => $order->id])
-            ->fillForm(['status' => 'completed'])->call('save');
+            ->fillForm(['delivery_status' => 'pending_confirmation'])->call('save')->assertHasNoFormErrors();
         $this->assertSame('confirmed', $order->fresh()->status);
-        $this->assertDatabaseCount('order_status_events', 1);
+        $this->assertDatabaseCount('order_status_events', 0);
+
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->fillForm(['delivery_status' => 'completed', 'subtotal' => '2.00.000'])
+            ->call('save')->assertHasFormErrors(['subtotal']);
+        $this->assertSame('confirmed', $order->fresh()->status);
+
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->fillForm(['delivery_status' => 'completed', 'subtotal' => '2.000.000'])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertSame('completed', $order->fresh()->status);
+        $this->assertSame(2000000, $order->fresh()->subtotal);
+        $this->assertDatabaseHas('order_status_events', [
+            'order_id' => $order->id, 'previous_status' => 'confirmed',
+            'next_status' => 'completed', 'user_id' => $user->id,
+        ]);
     }
 
     public function test_role_permissions_are_scoped_to_editor_sales_and_support(): void

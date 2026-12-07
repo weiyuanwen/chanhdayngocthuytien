@@ -35,8 +35,8 @@ class AdminAccessTest extends TestCase
         $this->get('/quan-tri/don-hang')->assertOk();
         $this->get('/quan-tri/don-hang/'.$order->id.'/edit')->assertOk()->assertSee('QA seedling');
         \Livewire\Livewire::test(\App\Filament\Resources\Orders\Pages\EditOrder::class,['record'=>$order->id])
-            ->fillForm(['status'=>'confirmed'])->call('save')->assertHasNoFormErrors();
-        $this->assertSame('confirmed',$order->fresh()->status);
+            ->fillForm(['delivery_status'=>'completed'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('completed',$order->fresh()->status);
         $this->assertNotNull($order->fresh()->confirmed_at);
     }
 }

@@ -15,9 +15,16 @@ class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['delivery_status'] = OrderWorkflow::deliveryStatus($data['status']);
+
+        return $data;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        unset($data['confirmed_at']);
+        unset($data['confirmed_at'], $data['status']);
 
         return $data;
     }
@@ -28,15 +35,16 @@ class EditOrder extends EditRecord
             /** @var Order $fresh */
             $fresh = Order::query()->lockForUpdate()->findOrFail($record->getKey());
             $from = $fresh->status;
-            $to = $data['status'] ?? $from;
-            OrderWorkflow::validate($from, $to);
+            $to = OrderWorkflow::fromDeliverySelection($from, $data['delivery_status'] ?? OrderWorkflow::deliveryStatus($from));
+            unset($data['delivery_status']);
+            $data['status'] = $to;
             if ($fresh->submitted_via_order_api) {
                 $data['channel'] = 'website';
             }
 
             $data = app(OrderAddresses::class)->normalizeForSave($data);
             $data = array_replace($data, OrderCustomer::link($data));
-            if ($from !== $to && $to === 'confirmed' && ! $fresh->confirmed_at) {
+            if ($from !== $to && $to === 'completed' && ! $fresh->confirmed_at) {
                 $data['confirmed_at'] = now();
             }
             $fresh->update($data);

@@ -4,11 +4,14 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Carrier;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StaffMember;
 use App\Services\OrderAddresses;
 use App\Support\OrderWorkflow;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Support\RawJs;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -22,6 +25,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class OrderForm
 {
@@ -38,26 +42,13 @@ class OrderForm
                             TextInput::make('email')->columnSpan(['md' => 2])->label('Thư điện tử')->email()->maxLength(255),
                             TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->required()->maxLength(30)
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Đơn có cùng số điện thoại sẽ được gom vào hồ sơ khách hàng.'),
-                            Select::make('customer_type')->columnSpan(['md' => 3])->label('Loại khách')->options(Order::CUSTOMER_TYPES)
+                            Select::make('customer_type')->columnSpan(['md' => 3])->label('Nhóm KH')->options(Order::CUSTOMER_TYPES)
                                 ->default('new')->native(false)
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
                             Select::make('channel')->columnSpan(['md' => 3])->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
                                 ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
                             ...array_map(fn (Select $field): Select => $field->columnSpan(['md' => 2]), self::addressFields()),
                             Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->live(onBlur: true)->columnSpanFull(),
-                            TextEntry::make('full_shipping_address')->label('Địa chỉ giao hàng đầy đủ')
-                                ->state(function (Get $get): string {
-                                    $province = $get('province_code');
-                                    $district = $get('district_code');
-                                    $ward = $get('ward_code');
-
-                                    return implode(', ', array_filter([
-                                        trim((string) $get('address')),
-                                        $ward ? (OrderAddresses::options('ward', $province, $district)[$ward] ?? null) : null,
-                                        $district ? (OrderAddresses::options('district', $province)[$district] ?? null) : null,
-                                        $province ? (OrderAddresses::options('province')[$province] ?? null) : null,
-                                    ]));
-                                })->placeholder('Chưa có địa chỉ')->columnSpanFull(),
                         ]),
 
                     Tab::make('Sản phẩm và số tiền')
@@ -67,28 +58,33 @@ class OrderForm
                                 ->minItems(fn (?Order $record): int => $record && ! $record->items()->exists() ? 0 : 1)
                                 ->schema([
                                     Select::make('product_id')->label('Chọn từ danh mục')
-                                        ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
+                                        ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->map(self::shortProductName(...))->all())
+                                        ->required(fn (?OrderItem $record): bool => ! $record || filled($record->product_id))
                                         ->searchable()->preload()->live()
                                         ->afterStateUpdated(function ($state, Get $get, Set $set): void {
                                             $product = Product::query()->find($state);
                                             if ($product) {
                                                 $set('product_name', $product->name);
-                                                $set('unit_price', $product->price);
+                                                $set('unit_price', self::formatMoney($product->price));
                                             }
                                             self::updateSubtotal($get, $set);
                                         }),
-                                    TextInput::make('product_name')->label('Tên trên đơn')->required()->maxLength(255),
+                                    Hidden::make('product_name')->dehydrated(false),
+                                    TextEntry::make('legacy_product_name')->label('Sản phẩm đã lưu')
+                                        ->state(fn (Get $get): string => self::shortProductName((string) $get('product_name')))
+                                        ->visible(fn (Get $get): bool => blank($get('product_id')) && filled($get('product_name'))),
                                     TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->default(1)->minValue(0.01)->step(0.01)->required()
                                         ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
-                                    TextInput::make('unit_price')->label('Giá bán mỗi thùng')->numeric()->default(0)->minValue(0)->suffix('₫')->required()
+                                    self::money('unit_price', 'Giá bán mỗi thùng')->required()
                                         ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::updateSubtotal($get, $set)),
-                                ])->columns(2)->defaultItems(1)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
-                            TextInput::make('subtotal')->label('Thành tiền')->numeric()->default(0)->minValue(0)->suffix('₫')->required()
+                                ])->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => self::resolveOrderItem($data))
+                                ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, OrderItem $record): array => self::resolveOrderItem($data, $record))
+                                ->columns(2)->defaultItems(1)->addActionLabel('Thêm sản phẩm')->columnSpanFull(),
+                            self::money('subtotal', 'Thành tiền')->required()
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Nhập số tiền chốt trên đơn hoặc sửa số lượng, giá bán rồi tính lại theo các dòng sản phẩm.'),
-                            TextInput::make('shipping_fee')->label('Cước xe')->numeric()->default(0)->integer()
-                                ->minValue(0)->maxValue(2147483647)->suffix('₫')
+                            self::money('shipping_fee', 'Cước xe', 2147483647)
                                 ->helperText('Nhập cước xe nếu đơn dưới 1 thùng. Khoản này được lưu riêng với thành tiền.'),
-                            TextInput::make('deposit')->label('Tiền cọc')->numeric()->default(0)->minValue(0)->suffix('₫'),
+                            self::money('deposit', 'Tiền cọc'),
                             TextInput::make('deposit_note')->label('Ghi chú về cọc, giảm giá hoặc phí giao'),
                             Select::make('payment_method')->label('Thanh toán')->options([
                                 'cod' => 'Thanh toán khi nhận hàng',
@@ -101,10 +97,8 @@ class OrderForm
                     Tab::make('Giao hàng và chăm sóc')
                         ->columns(['md' => 6])
                         ->schema([
-                            Select::make('status')->columnSpan(['md' => 2])->label('Tình trạng')->options(
-                                fn (?Order $record): array => OrderWorkflow::options($record?->status ?? 'pending_confirmation')
-                            )->default('pending_confirmation')
-                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Chỉ được chuyển sang bước xử lý kế tiếp. Mỗi lần thay đổi sẽ được ghi lịch sử.')
+                            Select::make('delivery_status')->columnSpan(['md' => 2])->label('Tình trạng')
+                                ->options(OrderWorkflow::DELIVERY_STATUSES)->default('pending_confirmation')
                                 ->required()->native(false),
                             DatePicker::make('delivery_date')->columnSpan(['md' => 2])->label('Ngày giao'),
                             DatePicker::make('closed_date')->columnSpan(['md' => 2])->label('Ngày chốt đơn'),
@@ -125,11 +119,59 @@ class OrderForm
             ]);
     }
 
+    private static function resolveOrderItem(array $data, ?OrderItem $record = null): array
+    {
+        $productId = $data['product_id'] ?? null;
+        if ($record && (string) $productId === (string) $record->product_id) {
+            $data['product_name'] = $record->product_name;
+
+            return $data;
+        }
+
+        $product = $productId ? Product::query()->where('is_active', true)->find($productId) : null;
+        if (! $product) {
+            throw ValidationException::withMessages(['data.items' => 'Chọn một sản phẩm đang có trong danh mục.']);
+        }
+
+        $data['product_name'] = $product->name;
+
+        return $data;
+    }
+
+    private static function money(string $field, string $label, int $max = 999999999999): TextInput
+    {
+        return TextInput::make($field)->label($label)->default('0')->suffix('₫')->inputMode('numeric')
+            ->mask(RawJs::make('$money($input, ",", ".", 0)'))
+            ->formatStateUsing(fn ($state): ?string => is_numeric($state) ? self::formatMoney((int) $state) : $state)
+            ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) use ($max): void {
+                if (! preg_match('/^(?:[0-9]{1,12}|[0-9]{1,3}(?:\.[0-9]{3}){1,3})$/D', (string) $value)
+                    || self::parseMoney($value) > $max) {
+                    $fail('Nhập số tiền nguyên hợp lệ.');
+                }
+            })
+            ->dehydrateStateUsing(fn ($state): ?int => blank($state) ? null : self::parseMoney($state));
+    }
+
+    private static function parseMoney(string|int|float $value): int
+    {
+        return (int) str_replace('.', '', (string) $value);
+    }
+
+    private static function formatMoney(int $value): string
+    {
+        return number_format($value, 0, ',', '.');
+    }
+
+    public static function shortProductName(string $name): string
+    {
+        return preg_replace('/^(?:giống\s+)?chanh dây\s+/iu', '', $name);
+    }
+
     private static function updateSubtotal(Get $get, Set $set): void
     {
         $items = $get('../../items') ?? [];
-        $total = collect($items)->sum(fn (array $item): float => (float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0));
-        $set('../../subtotal', (int) round($total));
+        $total = collect($items)->sum(fn (array $item): float => (float) ($item['quantity'] ?? 0) * self::parseMoney($item['unit_price'] ?? 0));
+        $set('../../subtotal', self::formatMoney((int) round($total)));
     }
 
     public static function addressFields(): array

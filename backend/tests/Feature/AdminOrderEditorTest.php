@@ -31,7 +31,7 @@ class AdminOrderEditorTest extends TestCase
         $this->actingAs($admin)
             ->get('/quan-tri/don-hang/'.$order->id.'/edit')
             ->assertOk()
-            ->assertSee('Loại khách')
+            ->assertSee('Nhóm KH')
             ->assertSee('Nguồn khách')
             ->assertSee('Tỉnh/thành')
             ->assertSee('Quận/huyện')
@@ -74,12 +74,12 @@ class AdminOrderEditorTest extends TestCase
                 'address' => 'Thôn Hăngring',
                 'items' => [[
                     'product_id' => $product->id,
-                    'product_name' => 'NTT One',
+                    'product_name' => 'Tên không dùng để lưu',
                     'quantity' => 2,
-                    'unit_price' => 2200000,
+                    'unit_price' => '2.200.000',
                 ]],
-                'subtotal' => 4400000,
-                'deposit' => 500000,
+                'subtotal' => '4.400.000',
+                'deposit' => '500.000',
                 'deposit_note' => 'Cọc trước',
                 'payment_method' => 'bank_transfer',
                 'delivery_date' => '2026-12-05',

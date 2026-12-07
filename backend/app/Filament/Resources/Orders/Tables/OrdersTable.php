@@ -6,6 +6,8 @@ use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use App\Services\OrderAddresses;
 use App\Support\OrderStatuses;
+use App\Support\OrderWorkflow;
+use App\Filament\Resources\Orders\Schemas\OrderForm;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -30,7 +32,7 @@ class OrdersTable
                 TextColumn::make('note')->label('GHI CHÚ')->limit(60)->wrap()->placeholder('—'),
                 TextColumn::make('customer_name')->label('TÊN KHÁCH HÀNG')->searchable(),
                 TextColumn::make('status')->label('TÌNH TRẠNG')->badge()
-                    ->formatStateUsing(fn (string $state): string => OrderStatuses::label($state))
+                    ->formatStateUsing(fn (string $state): string => OrderWorkflow::DELIVERY_STATUSES[OrderWorkflow::deliveryStatus($state)])
                     ->color(fn (string $state): string => match ($state) {
                         'pending_confirmation' => 'warning',
                         'cancelled', 'customer_cancelled' => 'gray',
@@ -40,7 +42,7 @@ class OrdersTable
                     }),
                 TextColumn::make('delivery_date')->label('NGÀY GIAO')->date('d/m/Y')->sortable(),
                 TextColumn::make('varieties')->label('LOẠI GIỐNG')
-                    ->state(fn (Order $record): array => $record->items->pluck('product_name')->all())
+                    ->state(fn (Order $record): array => $record->items->pluck('product_name')->map(OrderForm::shortProductName(...))->all())
                     ->listWithLineBreaks(),
                 TextColumn::make('quantities')->label('SỐ LƯỢNG')
                     ->state(fn (Order $record): array => $record->items->map(
@@ -59,18 +61,18 @@ class OrdersTable
                         fn ($item): string => number_format((int) $item->unit_price, 0, ',', '.').' ₫',
                     )->all())->listWithLineBreaks(),
                 TextColumn::make('subtotal')->label('THÀNH TIỀN')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫')->sortable(),
+                TextColumn::make('shipping_fee')->label('CƯỚC XE')->numeric(decimalPlaces: 0, locale: 'vi')
+                    ->suffix(' ₫')->sortable(),
                 TextColumn::make('deposit')->label('TIỀN CỌC')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫'),
                 TextColumn::make('carrier')->label('NHÀ XE')
                     ->state(fn (Order $record): ?string => $record->shippingCarrier?->name ?? $record->carrier),
-                TextColumn::make('customer_type')->label('KHÁCH MỚI/ KHÁCH CŨ')
+                TextColumn::make('customer_type')->label('NHÓM KH')
                     ->formatStateUsing(fn (string $state): string => Order::CUSTOMER_TYPES[$state] ?? $state),
-                TextColumn::make('salesperson')->label('NHÂN VIÊN LÊN ĐƠN')
+                TextColumn::make('salesperson')->label('NHÂN VIÊN LÊN ĐƠN')->toggleable(isToggledHiddenByDefault: true)
                     ->state(fn (Order $record): ?string => $record->staffMember?->name ?? $record->salesperson),
-                TextColumn::make('closed_date')->label('NGÀY CHỐT ĐƠN')->date('d/m/Y')->sortable(),
-                TextColumn::make('channel')->label('NGUỒN')
+                TextColumn::make('closed_date')->label('NGÀY CHỐT ĐƠN')->toggleable(isToggledHiddenByDefault: true)->date('d/m/Y')->sortable(),
+                TextColumn::make('channel')->label('NGUỒN')->toggleable(isToggledHiddenByDefault: true)
                     ->formatStateUsing(fn (string $state): string => Order::CHANNELS[$state] ?? $state),
-                TextColumn::make('shipping_fee')->label('CƯỚC XE')->numeric(decimalPlaces: 0, locale: 'vi')
-                    ->suffix(' ₫')->sortable(),
                 TextColumn::make('id')->label('Mã đơn')->prefix('#')->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -82,7 +84,13 @@ class OrdersTable
                 ])->query(fn (Builder $query, array $data): Builder => $query
                     ->when(filled($data['from'] ?? null), fn (Builder $query) => $query->where('delivery_date', '>=', $data['from']))
                     ->when(filled($data['until'] ?? null), fn (Builder $query) => $query->where('delivery_date', '<=', $data['until']))),
-                SelectFilter::make('status')->label('Trạng thái')->options(fn (): array => OrderStatuses::options()),
+                SelectFilter::make('status')->label('Trạng thái')->options(OrderWorkflow::DELIVERY_STATUSES)
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        'pending_confirmation' => $query->whereNotIn('status', ['completed', 'cancelled', 'customer_cancelled', 'returned']),
+                        'cancelled' => $query->whereIn('status', ['cancelled', 'customer_cancelled']),
+                        'completed', 'returned' => $query->where('status', $data['value']),
+                        default => $query,
+                    }),
             ])
             ->recordActions([
                 EditAction::make(),

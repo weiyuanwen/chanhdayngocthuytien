@@ -24,6 +24,31 @@ final class OrderWorkflow
         'cancelled' => [],
     ];
 
+    public const DELIVERY_STATUSES = [
+        'pending_confirmation' => 'Chưa giao',
+        'completed' => 'Đã giao',
+        'cancelled' => 'Huỷ hàng',
+        'returned' => 'Hoàn hàng',
+    ];
+
+    public static function deliveryStatus(string $status): string
+    {
+        return match ($status) {
+            'completed', 'returned', 'cancelled' => $status,
+            'customer_cancelled' => 'cancelled',
+            default => 'pending_confirmation',
+        };
+    }
+
+    public static function fromDeliverySelection(string $current, string $selected): string
+    {
+        if (! array_key_exists($selected, self::DELIVERY_STATUSES)) {
+            throw ValidationException::withMessages(['data.delivery_status' => 'Tình trạng giao hàng không hợp lệ.']);
+        }
+
+        return self::deliveryStatus($current) === $selected ? $current : $selected;
+    }
+
     public static function canTransition(string $from, string $to): bool
     {
         return $from === $to || array_key_exists($to, self::options($from));
