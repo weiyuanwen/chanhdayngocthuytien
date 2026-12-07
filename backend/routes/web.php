@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\PublicationController;
+use App\Http\Controllers\Admin\ProductImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', \App\Http\Controllers\MobileHomeController::class)->name('mobile.home');
@@ -31,6 +32,10 @@ $registerMediaApi = function (string $prefix, bool $named = false): void {
 $registerMediaApi('quan-tri/thu-vien-anh-api', named: true);
 // Keep the former media API path working for existing admin pages during rollout.
 $registerMediaApi('admin/media-api');
+
+Route::get('/quan-tri/san-pham-anh/{product}/{field}/{filename}', ProductImageController::class)
+    ->where(['field' => 'cover_path|social_image_path', 'filename' => '[A-Za-z0-9_-]+\.(?i:jpe?g|png|webp)'])
+    ->name('admin.products.image');
 
 Route::get('/quan-tri/api-phat-hanh/{publication}/candidate', [PublicationController::class, 'download'])
     ->name('admin.publication.download')->middleware('web');

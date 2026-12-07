@@ -87,7 +87,18 @@ class ProductForm
     {
         return AdminImageUpload::configure(
             FileUpload::make($field)->label($label)->disk('public')->directory('products/'.$field)
-                ->visibility('public')->preventFilePathTampering(),
+                ->visibility('public')->preventFilePathTampering()
+                ->getUploadedFileUsing(function (FileUpload $component, string $file, ?Product $record) use ($field): ?array {
+                    if ($record?->{$field} !== $file) {
+                        return null;
+                    }
+                    $info = $component->getUploadedFile($file, null);
+                    if ($info) {
+                        $info['url'] = route('admin.products.image', [$record, $field, basename($file)], absolute: false);
+                    }
+
+                    return $info;
+                }),
             $width,
             $height,
             $ratio,

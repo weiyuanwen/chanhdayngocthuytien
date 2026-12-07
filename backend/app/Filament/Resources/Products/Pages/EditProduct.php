@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
+use App\Models\Product;
 use App\Models\StorefrontEntry;
 use App\Support\ProductEditorial;
 use App\Support\RedirectManager;
@@ -10,6 +11,7 @@ use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class EditProduct extends EditRecord
@@ -33,7 +35,23 @@ class EditProduct extends EditRecord
                 $editorial->update(['slug' => 'giong-'.$newSlug, 'source_metadata' => $metadata]);
                 // Slug is canonical, never silently change publicly deployed URL until release is reviewed.
             }
+            $previousImages = $fresh->only(['cover_path', 'social_image_path']);
             $fresh->update($data);
+            foreach ($previousImages as $field => $previous) {
+                if ($previous === $fresh->{$field} || ! is_string($previous)
+                    || ! preg_match('~^products/'.$field.'/[a-f0-9-]{36}\.(?:webp|jpg)$~D', $previous)) {
+                    continue;
+                }
+                DB::afterCommit(static function () use ($previous): void {
+                    try {
+                        if (! Product::withTrashed()->where('cover_path', $previous)->orWhere('social_image_path', $previous)->exists()) {
+                            Storage::disk('public')->delete($previous);
+                        }
+                    } catch (\Throwable $error) {
+                        report($error);
+                    }
+                });
+            }
 
             return $fresh;
         }, 3);
