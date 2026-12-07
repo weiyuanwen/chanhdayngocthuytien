@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ConsultationRequest;
 use App\Models\Customer;
-use App\Services\OrderCustomer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Ramsey\Uuid\Uuid;
 
 class NewsletterSubscriptionController extends Controller
 {
@@ -25,11 +25,16 @@ class NewsletterSubscriptionController extends Controller
             ]);
         }
 
-        DB::transaction(fn () => OrderCustomer::link([
+        // Reuse the consultation request's unique key for concurrent newsletter submissions.
+        $key = Uuid::uuid5(Uuid::NAMESPACE_URL, 'newsletter:'.hash_hmac('sha256', $phone, config('app.key')))->toString();
+        ConsultationRequest::firstOrCreate([
+            'request_id' => $key,
+        ], [
             'customer_name' => 'Khách đăng ký nhận tin',
             'phone' => $phone,
-            'channel' => 'website',
-        ], forceWebsiteSource: true), 3);
+            'topic' => ConsultationRequest::TOPIC_NEWSLETTER,
+            'message' => 'Đăng ký nhận tin từ website.',
+        ]);
 
         return response()->json(['message' => 'Đã lưu số điện thoại đăng ký nhận tin.']);
     }

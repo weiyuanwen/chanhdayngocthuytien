@@ -9,16 +9,18 @@ class NewsletterSubscriptionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_valid_vietnamese_mobile_is_saved_as_a_website_customer(): void
+    public function test_valid_vietnamese_mobile_is_saved_as_a_consultation_request(): void
     {
         $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '0700 000 000'])
             ->assertOk()
             ->assertJsonPath('message', 'Đã lưu số điện thoại đăng ký nhận tin.');
 
-        $this->assertDatabaseHas('customers', [
+        $this->assertDatabaseHas('consultation_requests', [
             'phone' => '0700000000',
-            'acquisition_channel' => 'website',
+            'topic' => 'newsletter',
+            'status' => 'new',
         ]);
+        $this->assertDatabaseCount('customers', 0);
     }
 
     public function test_non_vietnamese_mobile_numbers_are_rejected(): void
@@ -30,15 +32,19 @@ class NewsletterSubscriptionTest extends TestCase
                 ->assertJsonValidationErrors('phone');
         }
 
+        $this->assertDatabaseCount('consultation_requests', 0);
         $this->assertDatabaseCount('customers', 0);
     }
 
-    public function test_vietnamese_country_code_format_is_accepted(): void
+    public function test_local_and_international_formats_share_one_newsletter_request(): void
     {
         $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '+84 900 000 001'])
             ->assertOk();
 
-        $this->assertDatabaseHas('customers', ['phone' => '0900000001']);
-        $this->assertDatabaseCount('customers', 1);
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '0900 000 001'])->assertOk();
+
+        $this->assertDatabaseHas('consultation_requests', ['phone' => '0900000001', 'topic' => 'newsletter']);
+        $this->assertDatabaseCount('consultation_requests', 1);
+        $this->assertDatabaseCount('customers', 0);
     }
 }
