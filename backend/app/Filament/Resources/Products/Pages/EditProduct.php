@@ -35,16 +35,22 @@ class EditProduct extends EditRecord
                 $editorial->update(['slug' => 'giong-'.$newSlug, 'source_metadata' => $metadata]);
                 // Slug is canonical, never silently change publicly deployed URL until release is reviewed.
             }
-            $previousImages = $fresh->only(['cover_path', 'social_image_path']);
+            $previousImages = [
+                $fresh->cover_path,
+                $fresh->social_image_path,
+                ...array_column($fresh->gallery_images ?? [], 'path'),
+            ];
             $fresh->update($data);
-            foreach ($previousImages as $field => $previous) {
-                if ($previous === $fresh->{$field} || ! is_string($previous)
-                    || ! preg_match('~^products/'.$field.'/[a-f0-9-]{36}\.(?:webp|jpg)$~D', $previous)) {
+            $currentGallery = array_column($fresh->gallery_images ?? [], 'path');
+            foreach ($previousImages as $previous) {
+                if (! is_string($previous) || in_array($previous, [$fresh->cover_path, $fresh->social_image_path, ...$currentGallery], true)
+                    || ! preg_match('~^products/(?:cover_path|social_image_path|gallery)/[a-f0-9-]{36}\.(?:webp|jpg)$~D', $previous)) {
                     continue;
                 }
                 DB::afterCommit(static function () use ($previous): void {
                     try {
-                        if (! Product::withTrashed()->where('cover_path', $previous)->orWhere('social_image_path', $previous)->exists()) {
+                        if (! Product::withTrashed()->where('cover_path', $previous)->orWhere('social_image_path', $previous)
+                            ->orWhereLike('gallery_images', '%'.basename($previous).'%')->exists()) {
                             Storage::disk('public')->delete($previous);
                         }
                     } catch (\Throwable $error) {

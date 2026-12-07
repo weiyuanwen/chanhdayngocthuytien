@@ -4,8 +4,11 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Product;
 use App\Support\AdminImageUpload;
+use App\Support\ProductGallery;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -68,6 +71,50 @@ class ProductForm
                 self::image('social_image_path', 'Ảnh khi chia sẻ đường dẫn', 1200, 630, '1200:630')
                     ->helperText('Ảnh ngang 1.200 × 630 điểm ảnh. Có thể để trống nếu chưa có ảnh riêng.'),
                 TextInput::make('image_alt')->label('Mô tả ảnh cho người không nhìn thấy')->maxLength(255)->columnSpanFull(),
+            ]),
+            Section::make('Bộ ảnh chi tiết')->columnSpanFull()->schema([
+                Repeater::make('gallery_images')->label('Ảnh hiển thị theo thứ tự')
+                    ->defaultItems(0)->maxItems(12)->addActionLabel('Thêm ảnh')
+                    ->formatStateUsing(fn (?array $state, ?Product $record) => $state ?? array_map(
+                        fn (array $image) => ['source' => 'existing', 'existing' => $image['url'], 'alt' => $image['alt']],
+                        ProductGallery::defaults($record),
+                    ))
+                    ->schema([
+                        Select::make('source')->label('Nguồn ảnh')->options(fn (?Product $record) => [
+                            'upload' => 'Tải ảnh mới',
+                            ...((ProductGallery::defaults($record) !== []) ? ['existing' => 'Ảnh gốc đã phát hành'] : []),
+                        ])->required()->default('upload')->live()
+                            ->afterStateUpdated(function (Set $set): void {
+                                $set('existing', null);
+                                $set('path', null);
+                            }),
+                        Select::make('existing')->label('Ảnh gốc')->options(fn (?Product $record) => collect(ProductGallery::defaults($record))
+                            ->mapWithKeys(fn (array $image, int $index) => [$image['url'] => 'Ảnh '.($index + 1).' · '.$image['alt']])->all())
+                            ->distinct()->live()->visible(fn (Get $get) => $get('source') === 'existing')->required()
+                            ->hintAction(Action::make('previewOriginal')->label('Xem ảnh')
+                                ->visible(fn (Get $get, ?Product $record) => in_array($get('existing'), array_column(ProductGallery::defaults($record), 'url'), true))
+                                ->url(fn (Get $get) => 'https://chanhdayngocthuytien.vn'.$get('existing'))
+                                ->openUrlInNewTab()),
+                        AdminImageUpload::configure(
+                            FileUpload::make('path')->label('Tải ảnh chi tiết')->disk('public')->directory('products/gallery')
+                                ->visibility('public')->preventFilePathTampering()
+                                ->getUploadedFileUsing(function (FileUpload $component, string $file, ?Product $record): ?array {
+                                    if (! $record || ProductGallery::uploadedPath($record, basename($file)) !== $file) {
+                                        return null;
+                                    }
+                                    $info = $component->getUploadedFile($file, null);
+                                    if ($info) {
+                                        $info['url'] = route('admin.products.image', [$record, 'gallery', basename($file)], absolute: false);
+                                    }
+
+                                    return $info;
+                                })
+                                ->visible(fn (Get $get) => $get('source') === 'upload')->required(),
+                            1600,
+                            1600,
+                        ),
+                        TextInput::make('alt')->label('Mô tả ảnh')->required()->maxLength(255),
+                    ]),
             ]),
             Section::make('Nguồn và lựa chọn bổ sung')->columnSpanFull()->columns(2)->collapsible()->collapsed()->schema([
                 TextInput::make('slug')->label('Tên trên đường dẫn')->required()->maxLength(160)

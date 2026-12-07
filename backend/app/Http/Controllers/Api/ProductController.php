@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\LegacyContentLinks;
 use App\Support\MediaLibrary;
+use App\Support\ProductGallery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -47,6 +48,7 @@ class ProductController extends Controller
     {
         $product = Product::query()->where('is_active', true)->where('slug', $slug)->firstOrFail();
         $data = $this->serialize($product);
+        $data['gallery'] = ProductGallery::serialize($product);
         $data['details_html'] = $product->details_html
             ? $legacyLinks->rewrite(str($product->details_html)->sanitizeHtml()->toString())
             : null;
@@ -57,7 +59,11 @@ class ProductController extends Controller
     public function image(Request $request, string $slug, string $variant, string $filename): BinaryFileResponse|StreamedResponse
     {
         $product = Product::query()->where('is_active', true)->where('slug', $slug)->firstOrFail();
-        $path = $variant === 'social' ? $product->social_image_path : $product->cover_path;
+        $path = match ($variant) {
+            'gallery' => ProductGallery::uploadedPath($product, $filename),
+            'social' => $product->social_image_path,
+            default => $product->cover_path,
+        };
         abort_unless(filled($path) && hash_equals(basename($path), $filename), 404);
 
         $disk = Storage::disk('public');

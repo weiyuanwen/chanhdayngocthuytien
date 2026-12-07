@@ -34,7 +34,7 @@ $registerMediaApi('quan-tri/thu-vien-anh-api', named: true);
 $registerMediaApi('admin/media-api');
 
 Route::get('/quan-tri/san-pham-anh/{product}/{field}/{filename}', ProductImageController::class)
-    ->where(['field' => 'cover_path|social_image_path', 'filename' => '[A-Za-z0-9_-]+\.(?i:jpe?g|png|webp)'])
+    ->where(['field' => 'cover_path|social_image_path|gallery', 'filename' => '[A-Za-z0-9_-]+\.(?i:jpe?g|png|webp)'])
     ->name('admin.products.image');
 
 Route::get('/quan-tri/api-phat-hanh/{publication}/candidate', [PublicationController::class, 'download'])

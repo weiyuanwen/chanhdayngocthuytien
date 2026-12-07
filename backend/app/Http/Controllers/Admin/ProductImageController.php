@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Product;
 use App\Support\AdminPermission;
+use App\Support\ProductGallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -14,7 +15,7 @@ final class ProductImageController
     {
         abort_unless(AdminPermission::allows($request->user(), 'products'), 403);
 
-        $path = $product->{$field};
+        $path = $field === 'gallery' ? ProductGallery::uploadedPath($product, $filename) : $product->{$field};
         abort_unless(is_string($path) && str_starts_with($path, "products/{$field}/")
             && hash_equals(basename($path), $filename), 404);
         $disk = Storage::disk('public');

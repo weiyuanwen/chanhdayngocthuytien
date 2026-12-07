@@ -45,7 +45,7 @@ Route::get('/san-pham', $products)->name('api.san-pham');
 Route::get('/products', $products); // Backward-compatible API alias.
 
 $productImage = [ProductController::class, 'image'];
-$productImagePattern = ['slug' => '[a-z0-9-]+', 'variant' => 'cover-card|cover|social', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)'];
+$productImagePattern = ['slug' => '[a-z0-9-]+', 'variant' => 'cover-card|cover|social|gallery', 'filename' => '[A-Za-z0-9_-]+\\.(?i:jpe?g|png|webp)'];
 Route::get('/san-pham/{slug}/anh/{variant}/{filename}', $productImage)->where($productImagePattern)->name('api.san-pham.anh');
 Route::get('/products/{slug}/images/{variant}/{filename}', $productImage)->where($productImagePattern);
 

@@ -60,4 +60,32 @@ class AdminProductEditorTest extends TestCase
         $disk->assertMissing($path);
         $this->get($preview)->assertNotFound();
     }
+
+    public function test_product_gallery_can_reorder_originals_and_serve_an_uploaded_photo(): void
+    {
+        Storage::fake('public');
+        $product = Product::create([
+            'name' => 'NTT ONE', 'slug' => 'chanh-day-ntt-one', 'price' => 100,
+            'category' => 'seedlings', 'is_active' => true,
+        ]);
+        $defaults = \App\Support\ProductGallery::defaults($product);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin);
+
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->fillForm(['gallery_images' => [
+                ['source' => 'existing', 'existing' => $defaults[1]['url'], 'alt' => 'Ảnh gốc thứ 2'],
+                ['source' => 'upload', 'path' => UploadedFile::fake()->image('product.jpg'), 'alt' => 'Ảnh mới'],
+            ]])
+            ->call('save')->assertHasNoFormErrors();
+
+        $payload = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()
+            ->assertJsonPath('gallery.0.url', $defaults[1]['url'])
+            ->assertJsonPath('gallery.1.alt', 'Ảnh mới')->json();
+        $path = $product->fresh()->gallery_images[1]['path'];
+        Storage::disk('public')->assertExists($path);
+        $this->get($payload['gallery'][1]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get(route('admin.products.image', [$product, 'gallery', basename($path)]))->assertOk();
+    }
 }

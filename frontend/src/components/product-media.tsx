@@ -4,7 +4,7 @@ type Variant={url:string;width:number};
 const manifest=media as Record<string,{width:number;height:number;variants:Variant[]}>;
 export function ProductMedia({src,alt,sizes,eager=false,thumbnail=false,originalOnDesktop=false}:{src:string;alt:string;sizes:string;eager?:boolean;thumbnail?:boolean;originalOnDesktop?:boolean}){
  const item=manifest[src];
- if(!item)return <Image src={src} alt={alt} fill quality={65} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":"auto"} sizes={sizes}/>;
+ if(!item)return <Image src={src} alt={alt} fill quality={65} unoptimized={/^https?:\/\//i.test(src)} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":"auto"} sizes={sizes}/>;
  const variants=thumbnail?item.variants.filter(v=>v.width<=384):item.variants;
  const source=variants.find(v=>v.width>=(thumbnail?128:384))??variants.at(-1);
  // Static, pre-generated responsive WebP: no runtime image optimization.

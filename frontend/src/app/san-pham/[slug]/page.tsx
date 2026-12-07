@@ -1,3 +1,4 @@
+import { ProductGallery } from "@/components/product-gallery";
 import { PageLoader } from "@/components/page-loader";
 import "./product.css";
 import { Suspense } from "react";
@@ -36,6 +37,7 @@ type Product = {
   image_url: string | null;
   social_image_url: string | null;
   image_alt: string | null;
+  gallery?: { url: string; alt: string }[] | null;
   source_url: string | null;
   tag: string | null;
 };
@@ -46,7 +48,7 @@ function seedlingTitle(name: string) {
   return `Cây giống chanh dây ${name.replace(/^chanh dây\s+/i, "")}`;
 }
 
-async function getProduct(slug: string): Promise<Product> {
+async function getProduct(slug: string): Promise<Product | null> {
   "use cache";
   cacheLife("minutes");
   const base = contentOrigin();
@@ -54,7 +56,7 @@ async function getProduct(slug: string): Promise<Product> {
   const response = await fetch(`${base.replace(/\/$/, "")}/api/san-pham/${encodeURIComponent(slug)}`, {
     signal: AbortSignal.timeout(4000),
   });
-  if (response.status === 404) notFound();
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error("Không tải được thông tin sản phẩm.");
   return response.json();
 }
@@ -76,6 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     } : metadata;
   }
   const product = await getProduct(slug);
+  if (!product) notFound();
   const title = `${seedlingNavigation.some(({ slug }) => slug === product.slug) ? seedlingTitle(product.name) : product.name} | Ngọc Thủy Tiên`;
   const description = product.description || `Xem quy cách và giá ${product.name} tại nhà vườn Ngọc Thủy Tiên. Gọi để xác nhận số lượng và lịch giao cây.`;
   const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
@@ -90,6 +93,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function productGallery(images: Product["gallery"]) {
+  if (!Array.isArray(images)) return undefined;
+  return images.filter(item => item && typeof item.alt === "string" && typeof item.url === "string" &&
+    (safeWebUrl(item.url) || /^\/images\/migrated\/[a-f0-9]+\.webp$/.test(item.url)));
+}
+
 export default function ProductPage(props: Props) {
   return <Suspense fallback={<PageLoader />}>
     <PageContent {...props} />
@@ -99,8 +108,18 @@ export default function ProductPage(props: Props) {
 async function PageContent({ params }: Props) {
   const { slug } = await params;
   const published = getPublishedProduct(`giong-${slug}`);
-  if (published) return <PublishedProductDetail product={published} />;
+  if (published) {
+    const live = await getProduct(slug).catch(() => null);
+    const gallery = productGallery(live?.gallery);
+    const images = gallery ?? published.gallery;
+    return <PublishedProductDetail product={{
+      ...published,
+      gallery: images.length ? images : published.image ? [{ url: published.image, alt: published.title }] : [],
+    }} />;
+  }
   const product = await getProduct(slug);
+  if (!product) notFound();
+  const gallery = productGallery(product.gallery);
   const image = safeWebUrl(product.image_url);
   const source = externalEditorialSource(product.source_url);
   const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
@@ -127,7 +146,7 @@ async function PageContent({ params }: Props) {
     <main className="article-page">
     <article className="article-detail seedling-detail">
       <Breadcrumb current={product.name} parents={[{ href: "/#san-pham", label: "Cây giống" }]} />
-      <div className={`seedling-hero${image ? " seedling-hero-with-photo" : ""}`}>
+      <div className={`seedling-hero${image || gallery?.length ? " seedling-hero-with-photo" : ""}`}>
         <div className="seedling-summary">
           <h1>{isSeedling ? seedlingTitle(product.name) : product.name}</h1>
           {product.description && <p className="seedling-description">{product.description}</p>}
@@ -143,7 +162,7 @@ async function PageContent({ params }: Props) {
           <a className="premium-primary" href="tel:0987358181">Gọi tư vấn giống này</a>
           <p className="seedling-help">Nhà vườn xác nhận giá, số lượng và lịch giao khi tư vấn.</p>
         </div>
-        {image && <figure className="seedling-photo">
+        {gallery?.length ? <ProductGallery images={gallery} title={product.name} /> : image && <figure className="seedling-photo">
           <Image src={image} alt={product.image_alt || product.name} width={1024} height={1024}
             sizes="(max-width: 740px) calc(100vw - 32px), (max-width: 1240px) 48vw, 560px"
             unoptimized={!image.startsWith("https://chanhdayngocthuytien.vn/wp-content/uploads/")}
