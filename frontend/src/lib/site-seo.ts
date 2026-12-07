@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { canonicalSiteOrigin, normalizeSiteUrl } from "@/lib/site-domain";
 
-export const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://chanhdayngocthuytien.com").origin;
+export const siteOrigin = normalizeSiteUrl(new URL(process.env.NEXT_PUBLIC_SITE_URL || canonicalSiteOrigin)).origin;
 
 export function siteUrl(path: string) {
-  return new URL(path, siteOrigin).href;
+  return normalizeSiteUrl(new URL(path, siteOrigin)).href;
 }
 
 export const organizationId = siteUrl("/#nha-vuon");

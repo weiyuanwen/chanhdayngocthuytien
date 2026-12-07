@@ -57,6 +57,21 @@ class ArticleV2ApiTest extends TestCase
         $this->getJson('/api/bai-viet')->assertDontSee('scheduled');
         $this->getJson('/api/v2/articles')->assertJsonMissing(['slug'=>'scheduled']);
     }
+    public function test_legacy_domain_is_normalized_in_published_article_content(): void
+    {
+        Article::create([
+            'title' => 'Kiểm thử tên miền', 'slug' => 'kiem-thu-ten-mien', 'is_published' => true,
+            'image_url' => 'http://www.chanhdayngocthuytien.com/images/logo-ngoc-thuy-tien.png',
+            'body' => '<p><a href="https://chanhdayngocthuytien.com/lien-he">chanhdayngocthuytien.com</a> <a href="https://chanhdayngocthuytien.com.example.org/">External</a></p>',
+        ]);
+        $article = $this->getJson('/api/bai-viet/kiem-thu-ten-mien')->assertOk()
+            ->assertJsonPath('image_url', 'https://chanhdayngocthuytien.vn/images/logo-ngoc-thuy-tien.png')
+            ->json();
+        $this->assertStringContainsString('href="https://chanhdayngocthuytien.vn/lien-he"', $article['body']);
+        $this->assertStringContainsString('>chanhdayngocthuytien.vn<', $article['body']);
+        $this->assertStringContainsString('href="https://chanhdayngocthuytien.com.example.org/"', $article['body']);
+    }
+
     public function test_inline_editorial_image_survives_api_and_storefront_export(): void
     {
         Storage::fake('public');

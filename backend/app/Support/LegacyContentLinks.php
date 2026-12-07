@@ -14,6 +14,7 @@ class LegacyContentLinks
 
     public function rewrite(string $html): string
     {
+        $html = SiteDomain::normalize($html);
         if (! str_contains($html, 'href=')) {
             return $html;
         }

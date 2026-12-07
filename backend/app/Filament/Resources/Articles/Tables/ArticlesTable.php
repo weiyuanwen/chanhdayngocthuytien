@@ -85,7 +85,7 @@ class ArticlesTable
         }
 
         if (str_starts_with($url, '/images/')) {
-            return 'https://chanhdayngocthuytien.com'.$url;
+            return 'https://chanhdayngocthuytien.vn'.$url;
         }
 
         return $record->social_image_path ? asset('storage/'.$record->social_image_path) : null;

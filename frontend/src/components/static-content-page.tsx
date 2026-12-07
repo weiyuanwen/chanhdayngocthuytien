@@ -1,6 +1,7 @@
 import { externalEditorialSource } from "@/data/blog-api";
 import { Breadcrumb } from "@/components/breadcrumb";
 import type { Metadata } from "next";
+import { normalizeLegacySiteDomain } from "@/lib/site-domain";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,7 +26,13 @@ export async function getStaticPage(slug: string): Promise<StaticPage | null> {
     });
     if (!response.ok) return null;
     const page = await response.json();
-    return page?.slug === slug && typeof page.title === "string" && typeof page.body === "string" ? page : null;
+    if (page?.slug !== slug || typeof page.title !== "string" || typeof page.body !== "string") return null;
+    return {
+      ...page,
+      title: normalizeLegacySiteDomain(page.title),
+      body: normalizeLegacySiteDomain(page.body),
+      summary: typeof page.summary === "string" ? normalizeLegacySiteDomain(page.summary) : null,
+    };
   } catch {
     return null;
   }

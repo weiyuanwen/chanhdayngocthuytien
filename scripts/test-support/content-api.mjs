@@ -4,7 +4,7 @@ import path from "node:path";
 
 const sourcePath = path.resolve(import.meta.dirname, "../../backend/database/data/legacy-articles.json");
 
-export async function startContentApi() {
+export async function startContentApi({ legacyStaticPage = false } = {}) {
   const source = JSON.parse(await readFile(sourcePath, "utf8"));
   const categoriesById = new Map(source.categories.map(category => [category.id, category]));
   const articles = source.articles.map(item => {
@@ -70,7 +70,7 @@ export async function startContentApi() {
 
     const staticPage = url.pathname.match(/^\/api\/trang-tinh\/([^/]+)$/);
     if (staticPage) {
-      response.end(JSON.stringify({ slug: staticPage[1], title: "Giới thiệu", body: "<p>Nội dung nhà vườn</p>" }));
+      response.end(JSON.stringify({ slug: staticPage[1], title: "Giới thiệu", body: legacyStaticPage ? '<p><a href="https://www.chanhdayngocthuytien.com/lien-he">chanhdayngocthuytien.com</a><img src="https://chanhdayngocthuytien.com/images/logo-ngoc-thuy-tien.png" alt="Logo"></p>' : "<p>Nội dung nhà vườn</p>" }));
       return;
     }
 

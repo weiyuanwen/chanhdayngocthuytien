@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
+use App\Support\SiteDomain;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +70,9 @@ class ArticleController extends Controller
             'id', 'slug', 'title', 'category', 'excerpt', 'image_url', 'source_url', 'is_published', 'published_at',
             'seo_title', 'seo_description', 'social_title', 'social_description', 'social_image_alt', 'allow_indexing', 'updated_at',
         ]);
+        foreach (['title', 'excerpt', 'image_url', 'source_url', 'seo_title', 'seo_description', 'social_title', 'social_description'] as $field) {
+            $data[$field] = SiteDomain::normalize($data[$field]);
+        }
         $categories = $article->categories->map(fn ($category): array => [
             'id' => $category->id,
             'name' => $category->name,
@@ -81,7 +85,7 @@ class ArticleController extends Controller
             $data['category'] = null;
         }
         $data['social_image_url'] = $article->social_image_path
-            ? asset('storage/'.$article->social_image_path)
+            ? SiteDomain::normalize(asset('storage/'.$article->social_image_path))
             : null;
 
         if ($includeContent) {
@@ -94,7 +98,7 @@ class ArticleController extends Controller
                     $html = $this->sanitize($block['data']['html'] ?? '');
                     $block['data'] = ['html' => $legacyLinks ? $legacyLinks->rewrite($html) : $html];
                 } elseif (in_array($block['type'] ?? null, ['image', 'video'], true) && isset($block['data']['path'])) {
-                    $block['data']['url'] = asset('storage/'.$block['data']['path']);
+                    $block['data']['url'] = SiteDomain::normalize(asset('storage/'.$block['data']['path']));
                 }
 
                 return $block;

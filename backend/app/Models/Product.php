@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteDomain;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ class Product extends Model
     {
         return $this->cover_path
             ? url('/api/san-pham/'.$this->slug.'/anh/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)))
-            : $this->image_url;
+            : SiteDomain::normalize($this->image_url);
     }
 
     protected function casts(): array

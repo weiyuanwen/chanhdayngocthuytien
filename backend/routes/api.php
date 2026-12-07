@@ -9,6 +9,7 @@ use App\Support\ArticleImages;
 use App\Support\LegacyContentLinks;
 use App\Support\MediaLibrary;
 use App\Support\StaticPageImages;
+use App\Support\SiteDomain;
 use Illuminate\Support\Facades\Route;
 
 $homepage = fn () => response()->json(\App\Models\HomepageContent::publicContent());
@@ -26,7 +27,7 @@ $staticPage = function (string $slug, LegacyContentLinks $legacyLinks, StaticPag
 
     return response()->json([
         'title' => $page['title'], 'slug' => $page['slug'],
-        'summary' => $page['summary'] ?? null, 'source_url' => $page['source_url'] ?? null,
+        'summary' => SiteDomain::normalize($page['summary'] ?? null), 'source_url' => SiteDomain::normalize($page['source_url'] ?? null),
         'body' => $images->rewrite($legacyLinks->rewrite(str($page['body'] ?? '')->sanitizeHtml()->toString())),
     ]);
 };

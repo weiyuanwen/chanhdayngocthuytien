@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\StorefrontEntry;
 use App\Support\ArticleImages;
 use App\Support\MediaLibrary;
+use App\Support\SiteDomain;
 use App\Support\ProductEditorial;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -90,7 +91,8 @@ class ExportStorefrontContent extends Command
             return $url;
         };
         $safeBody = function ($html) use ($sanitizer, $localImage): string {
-            if (preg_match('~(?:https?://)?(?:www\\.)?chanhdayngocthuytien\\.vn(?:/|\\b)~i', $html)) {
+            $html = SiteDomain::normalize((string) $html);
+            if (preg_match('~https?://(?:www\.)?chanhdayngocthuytien\.vn/(?:wp-content|wp-includes|wp-admin|wp-json)(?:/|\b)~i', $html)) {
                 throw new \RuntimeException('Content still contains WordPress references.');
             }
             $html = preg_replace_callback('~/storage/'.MediaLibrary::EDITORIAL_PATH.'~',

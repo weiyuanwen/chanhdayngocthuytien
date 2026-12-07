@@ -25,12 +25,12 @@ class ArticleSeo
         $hasHeading = $xpath->evaluate('boolean(//body//*[self::h2 or self::h3][normalize-space(.)])');
         $hasInternalLink = false;
         foreach ($xpath->query('//body//a[@href][normalize-space(.)]') as $link) {
-            $href = trim($link->getAttribute('href'));
+            $href = SiteDomain::normalize(trim($link->getAttribute('href')));
             $parts = parse_url($href);
             $host = strtolower($parts['host'] ?? '');
             $path = $parts['path'] ?? '';
             $isLocal = ($host === '' && str_starts_with($href, '/') && ! str_starts_with($href, '//'))
-                || (in_array($host, ['chanhdayngocthuytien.com', 'www.chanhdayngocthuytien.com'], true)
+                || (in_array($host, ['chanhdayngocthuytien.vn', 'www.chanhdayngocthuytien.vn'], true)
                     && in_array($parts['scheme'] ?? '', ['http', 'https'], true));
 
             if ($isLocal && $path !== '' && rtrim($path, '/') !== '/bai-viet/'.$slug) {

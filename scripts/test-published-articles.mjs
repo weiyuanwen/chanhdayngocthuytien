@@ -4,12 +4,12 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parse } from "../frontend/node_modules/parse5/dist/index.js";
 import { startContentApi } from "./test-support/content-api.mjs";
 
-const api = await startContentApi();
+const api = await startContentApi({ legacyStaticPage: true });
 
 const base = "http://127.0.0.1:19858";
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", process.argv.includes("--dev") ? "dev" : "start", "-H", "127.0.0.1", "-p", "19858"], {
   cwd: new URL("../frontend/", import.meta.url),
-  env: { ...process.env, API_BASE_URL: api.origin },
+  env: { ...process.env, API_BASE_URL: api.origin, NEXT_PUBLIC_SITE_URL: "https://chanhdayngocthuytien.com" },
   stdio: "inherit",
 });
 
@@ -54,6 +54,18 @@ try {
   assert.equal(oldAbout.status, 308);
   assert.equal(oldAbout.headers.get("location"), "/gioi-thieu");
   const about = await page("/gioi-thieu");
+  assert(elements(about, node => node.tagName === "link" && attr(node, "rel") === "canonical")
+    .some(node => attr(node, "href") === "https://chanhdayngocthuytien.vn/gioi-thieu"));
+  const dynamicPage = await page("/kiem-tra-ten-mien");
+  assert(elements(dynamicPage, node => node.tagName === "a")
+    .some(node => attr(node, "href") === "https://chanhdayngocthuytien.vn/lien-he"));
+  assert(elements(dynamicPage, node => node.tagName === "img")
+    .some(node => attr(node, "src") === "https://chanhdayngocthuytien.vn/images/logo-ngoc-thuy-tien.png"));
+  for (const asset of ["/images/logo-ngoc-thuy-tien.png", "/images/social/og-home.jpg"]) {
+    const response = await fetch(base + asset);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^image\//);
+  }
   assert(elements(about, node => node.tagName === "link" && attr(node, "rel") === "canonical")
     .some(node => new URL(attr(node, "href"), base).pathname === "/gioi-thieu"));
   const issues = [];

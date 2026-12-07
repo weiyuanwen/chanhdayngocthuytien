@@ -17,6 +17,7 @@ import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { externalEditorialSource, safeWebUrl } from "@/data/blog-api";
 import { productShareImage } from "@/lib/product-share-image";
+import { normalizeLegacySiteDomain } from "@/lib/site-domain";
 import { siteUrl } from "@/lib/site-seo";
 import { contentOrigin } from "@/lib/public-site-settings";
 
@@ -172,7 +173,7 @@ async function PageContent({ params }: Props) {
       <div className="article-detail-body">
         {product.details_html ? <section aria-labelledby="product-description-title">
           <h2 id="product-description-title">Thông tin chi tiết</h2>
-          <div className="static-page-body" dangerouslySetInnerHTML={{ __html: product.details_html }} />
+          <div className="static-page-body" dangerouslySetInnerHTML={{ __html: normalizeLegacySiteDomain(product.details_html) }} />
         </section> : product.details && <section>
           <h2>Thông tin chi tiết</h2><p style={{ whiteSpace: "pre-line" }}>{product.details}</p>
         </section>}

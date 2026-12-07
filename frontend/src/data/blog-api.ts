@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizeLegacySiteDomain, normalizeSiteUrl } from "@/lib/site-domain";
 import { backendOrigin } from "@/lib/backend-origin";
 
 export type BlogCategory = { id: number; name: string; slug: string };
@@ -67,7 +68,7 @@ export function safeWebUrl(value?: string | null): string | undefined {
   if (!value) return;
   try {
     const url = new URL(value);
-    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+    if (url.protocol === "https:" || url.protocol === "http:") return normalizeSiteUrl(url).href;
   } catch {
     return;
   }
@@ -87,21 +88,23 @@ function fromApi(record: BlogRecord): BlogArticle {
   const categories = record.categories ?? [];
   const image = safeImage(record.image_url);
 
+  const text = (value?: string | null) => normalizeLegacySiteDomain(value ?? "");
+
   return {
     slug: record.slug,
-    title: record.title,
+    title: text(record.title),
     category: categories[0]?.name ?? record.category ?? "",
     categories,
-    summary: record.excerpt ?? "",
+    summary: text(record.excerpt),
     image,
     shareImage: safeWebUrl(record.social_image_url) ?? image,
     sourceUrl: safeWebUrl(record.source_url) ?? "",
-    body: record.body,
+    body: record.body ? text(record.body) : record.body,
     blocks: record.content_blocks,
-    seoTitle: record.seo_title || record.title,
-    seoDescription: record.seo_description || record.excerpt || record.title,
-    socialTitle: record.social_title || record.seo_title || record.title,
-    socialDescription: record.social_description || record.seo_description || record.excerpt || record.title,
+    seoTitle: text(record.seo_title || record.title),
+    seoDescription: text(record.seo_description || record.excerpt || record.title),
+    socialTitle: text(record.social_title || record.seo_title || record.title),
+    socialDescription: text(record.social_description || record.seo_description || record.excerpt || record.title),
     shareAlt: record.social_image_alt || record.title,
     indexable: record.allow_indexing !== false,
     publishedAt: record.published_at ?? undefined,
@@ -137,7 +140,7 @@ export function articleBodyHtml(article: BlogArticle): string {
 
   return (article.blocks ?? []).map(block => {
     const data = block.data ?? {};
-    if (block.type === "text" || block.type === "rich_text") return data.html ?? "";
+    if (block.type === "text" || block.type === "rich_text") return normalizeLegacySiteDomain(data.html ?? "");
     if (block.type === "image") {
       const url = safeMediaUrl(data.url);
       return url ? `<figure><img src="${escapeHtml(url)}" alt="${escapeHtml(data.alt ?? "")}" loading="lazy"></figure>` : "";
