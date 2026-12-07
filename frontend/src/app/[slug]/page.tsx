@@ -12,6 +12,7 @@ import { ConsultationForm } from "@/components/consultation-form";
 import { TechnicalVideos } from "@/components/technical-videos";
 import { ShopCatalog } from "@/components/shop-catalog";
 import { JsonLd } from "@/components/json-ld";
+import { productShareImage } from "@/lib/product-share-image";
 import { pageMetadata, siteUrl } from "@/lib/site-seo";
 import { Phone } from "lucide-react";
 import { responsiveProductEditorial } from "@/data/product-editorial";
@@ -84,13 +85,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!record) return {};
   const adminPolicy = slug === "chinh-sach-thanh-toan" ? await getAdminPaymentPolicy() : null;
   const copy = pageCopy[slug];
-  return {
-    ...pageMetadata({
+  const share = record.kind === "product" ? productShareImage(slug.replace(/^giong-/, ""), record.title) : undefined;
+  const metadata = pageMetadata({
       path: "/" + slug,
       title: adminPolicy?.title ?? copy?.title ?? record.title,
       description: copy?.description ?? (adminPolicy?.summary?.trim() || description(record)),
       image: record.image || record.extraImages[0],
-    }),
+  });
+  return {
+    ...metadata,
+    ...(share ? {
+      openGraph: { ...metadata.openGraph, images: [share] },
+      twitter: { ...metadata.twitter, images: [share] },
+    } : {}),
     ...(["gio-hang", "thanh-toan", "tai-khoan"].includes(slug)
       ? { robots: { index: false, follow: true } }
       : {}),

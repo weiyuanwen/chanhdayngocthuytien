@@ -12,6 +12,7 @@ import { cacheLife } from "next/cache";
 import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { externalEditorialSource, safeWebUrl } from "@/data/blog-api";
+import { productShareImage } from "@/lib/product-share-image";
 import { siteUrl } from "@/lib/site-seo";
 import { contentOrigin } from "@/lib/public-site-settings";
 
@@ -60,8 +61,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${seedlingNavigation.some(({ slug }) => slug === product.slug) ? seedlingTitle(product.name) : product.name} | Ngọc Thủy Tiên`;
   const description = product.description || `Xem quy cách và giá ${product.name} tại nhà vườn Ngọc Thủy Tiên. Gọi để xác nhận số lượng và lịch giao cây.`;
   const canonical = siteUrl(`/san-pham/${encodeURIComponent(product.slug)}`);
-  const image = safeWebUrl(product.social_image_url) ?? safeWebUrl(product.image_url) ?? "/images/social/og-home.jpg";
-  const images = [{ url: image, alt: product.image_alt || product.name }];
+  const configuredImage = safeWebUrl(product.social_image_url);
+  const fallback = { url: safeWebUrl(product.image_url) ?? "/images/social/og-home.jpg", alt: product.image_alt || product.name };
+  const images = [configuredImage ? { url: configuredImage, alt: fallback.alt } : productShareImage(product.slug, product.name) ?? fallback];
 
   return {
     title, description, alternates: { canonical },
