@@ -97,7 +97,7 @@ try {
         await page.locator(".premium-search-result").first().waitFor();
         await page.screenshot({path:path.join(screenshotDir,"search-panel-"+width+".png"),animations:"disabled"});
         await text.press("Enter");
-        await page.waitForURL(/\/san-pham/chanh-day-ntt-one/,{timeout:10000});
+        await page.waitForURL(/\/san-pham\/chanh-day-ntt-one/,{timeout:10000});
       }
       passed++;
       await page.close();
