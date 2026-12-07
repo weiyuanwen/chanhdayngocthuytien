@@ -15,10 +15,10 @@ import { StoreSearchField } from "./store-search-field";
 type HomeArticle={slug:string;title:string;summary:string;image:string;date:string;category:string};
 
 const products = [
-  { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/nursery/ntt-one.jpg", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
-  { slug:"chanh-day-ntt-gold", name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/nursery/ntt-gold.jpg", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
-  { slug:"chanh-day-dai-nong-1", name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/nursery/dai-nong.jpg", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
-  { slug:"chanh-day-summit", name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/nursery/summit.jpg", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
+  { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/migrated/9955e2bee89f0b221a11.webp", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
+  { slug:"chanh-day-ntt-gold", name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/migrated/9ced8c2a0ddafc91f833.webp", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
+  { slug:"chanh-day-dai-nong-1", name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/migrated/776071009a4cff513c58.webp", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
+  { slug:"chanh-day-summit", name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/migrated/a4769999f3c6a2895aa9.webp", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
 ];
 
 // Only substitute the original catalog's small thumbnails. Admin changes remain authoritative.
@@ -79,11 +79,7 @@ function DeferredTechnicalVideos({videos}:{videos:readonly {id:string;title:stri
   },[]);
   return <div className="technical-videos-async" ref={target}>{near?<Suspense fallback={<div className="technical-video-placeholder" aria-hidden="true"/>}><StableVideos videos={videos} nested/></Suspense>:<div className="technical-video-placeholder" aria-hidden="true"/>}</div>;
 }
-// Contained portrait/square photos occupy less horizontal space in a 4:3 frame.
-const productImageSizes = (image: string) => {
-  const mobile = image === "/images/nursery/ntt-gold.jpg" ? "calc((100vw - 38px) * 0.5625)" : image === "/images/nursery/ntt-one.jpg" ? "calc((100vw - 38px) * 0.75)" : "calc(100vw - 38px)";
-  return "(max-width: 520px) " + mobile + ", (max-width: 1200px) 46vw, 24vw";
-};
+const productImageSizes = "(max-width: 520px) calc(100vw - 38px), (max-width: 1200px) 46vw, 24vw";
 const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g,"d");
 
 export default function Home({articles,hero,journey}:{articles:HomeArticle[];hero:React.ReactNode;journey:React.ReactNode}) {
@@ -200,7 +196,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><StoreSearchField label="Tìm tên giống" placeholder="Tìm tên giống" value={query} onChange={setQuery}/><button type="button" className="premium-link" onClick={()=>setCompare(compare.length===seedlingProducts.length?[]:seedlingProducts.map(p=>p.name))}>{compare.length===seedlingProducts.length&&compare.length>0?"Bỏ chọn tất cả":"So sánh cả "+seedlingProducts.length+" giống"}</button></div>
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"san-pham-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
-          <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={65} sizes={productImageSizes(product.image)}/>{product.old>product.price && <span className="product-sale-tag">GIẢM GIÁ</span>}</div>
+          <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={75} sizes={productImageSizes}/>{product.old>product.price && <span className="product-sale-tag">GIẢM GIÁ</span>}</div>
           <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3><Link prefetch={false} href={productPath(product.slug)}>{product.name}</Link></h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><Link prefetch={false} className="premium-link product-detail-link" href={productPath(product.slug)}>Xem chi tiết giống</Link><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button><label className="premium-compare-check"><input type="checkbox" checked={compare.includes(product.name)} onChange={e=>setCompare(e.target.checked?[...compare,product.name]:compare.filter(n=>n!==product.name))}/> So sánh giống</label></div>
         </article>)}</div>
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}

@@ -112,7 +112,11 @@ async function PageContent({ params }: Props) {
   if (published) {
     const live = await getProduct(slug).catch(() => null);
     const gallery = productGallery(live?.gallery);
-    const images = gallery ?? published.gallery;
+    const cover = safeWebUrl(live?.image_url);
+    const uploadedCover = cover && /\/api\/(?:san-pham|products)\/.+\/(?:anh|images)\/cover\//.test(new URL(cover).pathname);
+    const images = gallery ?? (uploadedCover
+      ? [{ url: cover, alt: live?.image_alt || published.title }, ...published.gallery.slice(1)]
+      : published.gallery);
     return <PublishedProductDetail product={{
       ...published,
       gallery: images.length ? images : published.image ? [{ url: published.image, alt: published.title }] : [],

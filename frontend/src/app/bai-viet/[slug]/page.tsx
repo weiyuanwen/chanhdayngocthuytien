@@ -66,7 +66,7 @@ export default async function Page({ params }: Props) {
     <div className="store-wrap">
       <Breadcrumb title={article.title} section="Kiến thức nhà vườn" href="/kien-thuc" />
       <article className="store-editorial">
-        <header className="store-intro">
+        <header className="store-intro store-article-intro">
           <p className="store-kicker">{article.category || "Kiến thức nhà vườn"}</p>
           <h1>{article.title}</h1>
           {article.summary && <p>{article.summary}</p>}

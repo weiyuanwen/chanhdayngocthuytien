@@ -104,7 +104,7 @@
 }
 
 .body p br {
-  display: none;
+  display: revert;
 }
 
 .body a,

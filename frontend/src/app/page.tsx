@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function Page() {
   await connection();
-  const { articles } = await fetchBlogPage(1, 3);
+  const { articles } = await fetchBlogPage(1, 4);
   return <>
     <NewsletterPopupLoader />
     <JsonLd data={{

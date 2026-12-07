@@ -80,10 +80,10 @@ export function StaticContentPage({ page }: { page: StaticPage }) {
               </div>
               <Image
                 className={styles.photo}
-                src="/images/nursery/nursery-800.webp"
-                alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai"
+                src="/images/nursery/support.jpg"
+                alt="Kỹ thuật viên chăm sóc cây chanh dây tại vườn"
                 width={800}
-                height={600}
+                height={800}
                 sizes="(max-width: 760px) 100vw, 56vw"
                 preload
               />
