@@ -59,7 +59,10 @@ class EditProduct extends EditRecord
                 });
             }
 
-            return $fresh;
+            // Filament keeps the original model instance for the form after saving.
+            // The locked instance above contains the new image paths and editor HTML,
+            // so refresh the form's model too before Filament renders the saved state.
+            return $record->refresh();
         }, 3);
     }
 
