@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\Product;
+use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Models\Product;
 use App\Models\StorefrontEntry;
 use App\Models\User;
-use Filament\Facades\Filament;
+use App\Support\ProductGallery;
+use Database\Seeders\ProductCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -20,20 +22,20 @@ class AdminProductEditorTest extends TestCase
 
     public function test_filament_product_creation_also_creates_a_private_editorial_draft(): void
     {
-        $user=User::factory()->create();
-        $user->forceFill(['is_admin'=>true])->save();
+        $user = User::factory()->create();
+        $user->forceFill(['is_admin' => true])->save();
         $this->actingAs($user);
 
-        Livewire::test(\App\Filament\Resources\Products\Pages\CreateProduct::class)
+        Livewire::test(CreateProduct::class)
             ->fillForm([
-                'name'=>'QA Product','slug'=>'qa-filament-product','price'=>140000,
-                'category'=>'seedlings','is_active'=>true,'sort_order'=>0,
+                'name' => 'QA Product', 'slug' => 'qa-filament-product', 'price' => 140000,
+                'category' => 'seedlings', 'is_active' => true, 'sort_order' => 0,
             ])->call('create')->assertHasNoFormErrors();
 
-        $product=Product::where('slug','qa-filament-product')->firstOrFail();
-        $entry=StorefrontEntry::where('kind','product')->where('slug','giong-qa-filament-product')->firstOrFail();
+        $product = Product::where('slug', 'qa-filament-product')->firstOrFail();
+        $entry = StorefrontEntry::where('kind', 'product')->where('slug', 'giong-qa-filament-product')->firstOrFail();
         $this->assertFalse($entry->is_published);
-        $this->assertSame($product->name,$entry->title);
+        $this->assertSame($product->name, $entry->title);
     }
 
     public function test_image_preview_is_private_and_removed_image_is_cleaned_up(): void
@@ -61,6 +63,35 @@ class AdminProductEditorTest extends TestCase
         $this->get($preview)->assertNotFound();
     }
 
+    public function test_admin_can_edit_the_published_product_intro_and_body(): void
+    {
+        $this->seed(ProductCatalogSeeder::class);
+
+        $product = Product::query()->where('slug', 'chanh-day-ntt-one')->firstOrFail();
+        $this->assertStringStartsWith('Giống chanh dây NTT ONE là dòng giống', $product->editorial_intro);
+        $this->assertStringContainsString('<figure>', $product->details_html);
+        $original = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()->json();
+        $this->assertSame($product->editorial_intro, $original['editorial_intro']);
+        $this->assertStringContainsString('/images/migrated/3a2f101971e6fd8ba661.webp', $original['details_html']);
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin);
+
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->fillForm([
+                'editorial_intro' => 'Đoạn giới thiệu đã cập nhật.',
+                'details_html' => '<h3>Nội dung đã cập nhật</h3><script>alert(1)</script>',
+            ])
+            ->call('save')->assertHasNoFormErrors();
+
+        $payload = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()
+            ->assertJsonPath('editorial_intro', 'Đoạn giới thiệu đã cập nhật.')
+            ->json();
+        $this->assertStringContainsString('<h3>Nội dung đã cập nhật</h3>', $payload['details_html']);
+        $this->assertStringNotContainsString('<script>', $payload['details_html']);
+    }
+
     public function test_product_gallery_can_reorder_originals_and_serve_an_uploaded_photo(): void
     {
         Storage::fake('public');
@@ -68,7 +99,7 @@ class AdminProductEditorTest extends TestCase
             'name' => 'NTT ONE', 'slug' => 'chanh-day-ntt-one', 'price' => 100,
             'category' => 'seedlings', 'is_active' => true,
         ]);
-        $defaults = \App\Support\ProductGallery::defaults($product);
+        $defaults = ProductGallery::defaults($product);
         $admin = User::factory()->create();
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);

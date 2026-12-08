@@ -71,6 +71,11 @@ class ProductCatalogSeeder extends Seeder
                     'brand_url' => $source.'/thuong-hieu/ngoc-thuy-tien/',
                     'category_url' => $source.'/san-pham/',
                 ];
+                if ($key === 'ntt-one') {
+                    $content = json_decode(file_get_contents(database_path('data/ntt-one-editorial.json')), true, flags: JSON_THROW_ON_ERROR);
+                    $metadata['editorial_intro'] = $content['intro'];
+                    $metadata['details_html'] = $content['html'];
+                }
                 if ($key === 'dai-nong-1') {
                     $metadata['sku'] = 'NT-03';
                     $metadata['details_html'] = file_get_contents(database_path('data/dai-nong-1-details.html'));

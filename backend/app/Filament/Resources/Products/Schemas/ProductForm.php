@@ -7,16 +7,16 @@ use App\Support\AdminImageUpload;
 use App\Support\ProductGallery;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
 class ProductForm
@@ -49,6 +49,9 @@ class ProductForm
                 TextInput::make('brand_url')->label('Đường dẫn thương hiệu')->url()->regex('#^https?://#i')->maxLength(500),
             ]),
             Section::make('Chi tiết và hướng dẫn')->columnSpanFull()->schema([
+                Textarea::make('editorial_intro')->label('Đoạn giới thiệu trên trang chi tiết')
+                    ->rows(5)->maxLength(4000)->columnSpanFull()
+                    ->visible(fn (?Product $record): bool => $record?->slug === 'chanh-day-ntt-one'),
                 RichEditor::make('details_html')->label('Thông tin chi tiết')->columnSpanFull()
                     ->formatStateUsing(fn (?string $state, ?Product $record) => $state ?: (
                         filled($record?->details) ? '<p>'.nl2br(e($record->details)).'</p>' : null

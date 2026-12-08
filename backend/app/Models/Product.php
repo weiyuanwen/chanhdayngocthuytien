@@ -3,16 +3,15 @@
 namespace App\Models;
 
 use App\Support\SiteDomain;
-use Illuminate\Database\Eloquent\SoftDeletes;
-
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
     use SoftDeletes;
 
     protected $fillable = ['name', 'slug', 'category', 'description', 'price', 'compare_price', 'image_url', 'tag', 'is_active', 'sort_order',
-        'details', 'growing_notes', 'plants_per_box', 'reference_price', 'source_url',
+        'details', 'editorial_intro', 'growing_notes', 'plants_per_box', 'reference_price', 'source_url',
         'cover_path', 'social_image_path', 'image_alt', 'sku', 'brand_name', 'brand_url', 'category_url', 'details_html', 'gallery_images',
     ];
 

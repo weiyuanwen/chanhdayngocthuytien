@@ -31,6 +31,7 @@ type Product = {
   brand_url?: string | null;
   category_url?: string | null;
   details_html?: string | null;
+  editorial_intro?: string | null;
   description: string | null;
   details: string | null;
   growing_notes: string | null;
@@ -119,6 +120,10 @@ async function PageContent({ params }: Props) {
       : published.gallery);
     return <PublishedProductDetail product={{
       ...published,
+      ...(slug === 'chanh-day-ntt-one' ? {
+        summary: live?.editorial_intro?.trim() || published.summary,
+        html: live?.details_html ? normalizeLegacySiteDomain(live.details_html) : published.html,
+      } : {}),
       gallery: images.length ? images : published.image ? [{ url: published.image, alt: published.title }] : [],
     }} />;
   }

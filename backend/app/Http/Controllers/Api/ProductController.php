@@ -49,6 +49,7 @@ class ProductController extends Controller
         $product = Product::query()->where('is_active', true)->where('slug', $slug)->firstOrFail();
         $data = $this->serialize($product);
         $data['gallery'] = ProductGallery::serialize($product);
+        $data['editorial_intro'] = $product->editorial_intro;
         $data['details_html'] = $product->details_html
             ? $legacyLinks->rewrite(str($product->details_html)->sanitizeHtml()->toString())
             : null;
