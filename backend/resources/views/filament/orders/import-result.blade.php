@@ -1,7 +1,7 @@
 <dl>
     <div><dt>Tổng số dòng dữ liệu</dt><dd><strong>{{ $total }}</strong></dd></div>
-    <div><dt>Thêm thành công</dt><dd><strong>{{ $created }}</strong></dd></div>
-    <div><dt>Thêm thất bại</dt><dd><strong>{{ $failed }}</strong></dd></div>
+    <div style="color: var(--success-700);"><dt>Thêm thành công</dt><dd><strong>{{ $created }}</strong></dd></div>
+    <div style="color: var(--danger-700);"><dt>Thêm thất bại</dt><dd><strong>{{ $failed }}</strong></dd></div>
     <div><dt>Bỏ qua vì đã nhập</dt><dd><strong>{{ $skipped }}</strong></dd></div>
 </dl>
 
