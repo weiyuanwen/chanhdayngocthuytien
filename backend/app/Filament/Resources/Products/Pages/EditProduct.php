@@ -69,7 +69,15 @@ class EditProduct extends EditRecord
             // Filament keeps the original model instance for the form after saving.
             // The locked instance above contains the new image paths and editor HTML,
             // so refresh the form's model too before Filament renders the saved state.
-            return $record->refresh();
+            $record->refresh();
+            // gallery_images is hidden from attributesToArray(), so refresh this
+            // field explicitly to make the saved upload available to FileUpload preview.
+            $this->form->fillPartially(
+                ['gallery_images' => $record->gallery_images],
+                ['gallery_images'],
+            );
+
+            return $record;
         }, 3);
     }
 

@@ -67,13 +67,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const published = getPublishedProduct(`giong-${slug}`);
   if (published) {
+    const live = await getProduct(slug).catch(() => null);
+    const liveGallery = productGallery(live?.gallery);
+    const publishedImage = live && liveGallery !== undefined
+      ? safeWebUrl(live.social_image_url) ?? liveGallery[0]?.url
+      : published.image;
     const share = productShareImage(slug, published.title);
     const metadata = pageMetadata({
       path: productPath(slug), title: published.title,
       description: publishedProductCopy[published.slug]?.description ?? publishedDescription(published),
-      image: published.image,
+      image: publishedImage,
     });
-    return share ? {
+    return share && !(live && liveGallery !== undefined) ? {
       ...metadata,
       openGraph: { ...metadata.openGraph, images: [share] },
       twitter: { ...metadata.twitter, images: [share] },
@@ -113,18 +118,18 @@ async function PageContent({ params }: Props) {
   if (published) {
     const live = await getProduct(slug).catch(() => null);
     const gallery = productGallery(live?.gallery);
-    const cover = safeWebUrl(live?.image_url);
-    const uploadedCover = cover && /\/api\/(?:san-pham|products)\/.+\/(?:anh|images)\/cover\//.test(new URL(cover).pathname);
-    const images = gallery ?? (uploadedCover
-      ? [{ url: cover, alt: live?.image_alt || published.title }, ...published.gallery.slice(1)]
-      : published.gallery);
+    // A non-null API gallery is the admin's saved choice, including [] when
+    // the user intentionally removed every original image. Only use the
+    // published snapshot when no live gallery state is available.
+    const images = live && gallery !== undefined ? gallery : published.gallery;
     return <PublishedProductDetail product={{
       ...published,
+      image: images[0]?.url ?? (live && gallery !== undefined ? "" : published.image),
       ...(slug === 'chanh-day-ntt-one' ? {
         summary: live?.editorial_intro?.trim() || published.summary,
         html: live?.details_html ? normalizeLegacySiteDomain(live.details_html) : published.html,
       } : {}),
-      gallery: images.length ? images : published.image ? [{ url: published.image, alt: published.title }] : [],
+      gallery: images,
     }} />;
   }
   const product = await getProduct(slug);

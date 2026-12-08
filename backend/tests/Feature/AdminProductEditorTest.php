@@ -139,7 +139,7 @@ class AdminProductEditorTest extends TestCase
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin);
 
-        Livewire::test(EditProduct::class, ['record' => $product->id])
+        $editor = Livewire::test(EditProduct::class, ['record' => $product->id])
             ->fillForm(['gallery_images' => $gallery])
             ->call('save')->assertHasNoFormErrors();
 
@@ -154,5 +154,13 @@ class AdminProductEditorTest extends TestCase
         $this->assertSame($defaults[1]['url'], $payload['gallery'][2]['url']);
         $this->assertStringContainsString(basename($newPath), $payload['gallery'][0]['url']);
         $this->get($payload['gallery'][0]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $preview = route('admin.products.image', [$product, 'gallery', basename($newPath)], absolute: false);
+        $this->get(route('admin.products.image', [$product, 'gallery', basename($newPath)]))->assertOk();
+        $this->assertSame($newPath, $editor->instance()->getRecord()->gallery_images[0]['path'] ?? null);
+        $this->assertSame($newPath, array_values($editor->get('data.gallery_images.0.path'))[0] ?? null);
+        $upload = $editor->instance()->getSchemaComponent('form.gallery_images.0.path', withHidden: true);
+        $this->assertNotNull($upload);
+        $this->assertSame($newPath, array_values($upload->getRawState())[0] ?? null);
+        $this->assertSame($preview, array_values($upload->getUploadedFiles())[0]['url'] ?? null);
     }
 }
