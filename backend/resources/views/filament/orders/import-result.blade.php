@@ -1,8 +1,16 @@
 <dl>
-    <div><dt>Tổng số dòng dữ liệu</dt><dd><strong>{{ $total }}</strong></dd></div>
-    <div style="color: var(--success-700);"><dt>Thêm thành công</dt><dd><strong>{{ $created }}</strong></dd></div>
-    <div style="color: var(--danger-700);"><dt>Thêm thất bại</dt><dd><strong>{{ $failed }}</strong></dd></div>
-    <div><dt>Bỏ qua vì đã nhập</dt><dd><strong>{{ $skipped }}</strong></dd></div>
+    <div style="display: flex; align-items: baseline; gap: .25rem; white-space: nowrap;">
+        <dt>Tổng số dòng dữ liệu:</dt><dd style="margin: 0;"><strong>{{ $total }}</strong></dd>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: .25rem; white-space: nowrap; color: var(--success-700);">
+        <dt>Thêm thành công:</dt><dd style="margin: 0;"><strong>{{ $created }}</strong></dd>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: .25rem; white-space: nowrap; color: var(--danger-700);">
+        <dt>Thêm thất bại:</dt><dd style="margin: 0;"><strong>{{ $failed }}</strong></dd>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: .25rem; white-space: nowrap;">
+        <dt>Bỏ qua vì đã nhập:</dt><dd style="margin: 0;"><strong>{{ $skipped }}</strong></dd>
+    </div>
 </dl>
 
 @if ($errors)
