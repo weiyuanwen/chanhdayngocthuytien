@@ -77,6 +77,7 @@ class ProductForm
             ]),
             Section::make('Bộ ảnh chi tiết')->columnSpanFull()->schema([
                 Repeater::make('gallery_images')->label('Ảnh hiển thị theo thứ tự')
+                    ->helperText('Ảnh mới tải lên sẽ tự chuyển lên đầu để khách thấy trước. Ảnh gốc còn lại vẫn được giữ phía sau.')
                     ->defaultItems(0)->maxItems(12)->addActionLabel('Thêm ảnh')
                     ->formatStateUsing(fn (?array $state, ?Product $record) => $state ?? array_map(
                         fn (array $image) => ['source' => 'existing', 'existing' => $image['url'], 'alt' => $image['alt']],

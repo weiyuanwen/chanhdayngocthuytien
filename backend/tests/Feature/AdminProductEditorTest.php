@@ -112,11 +112,47 @@ class AdminProductEditorTest extends TestCase
             ->call('save')->assertHasNoFormErrors();
 
         $payload = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()
-            ->assertJsonPath('gallery.0.url', $defaults[1]['url'])
-            ->assertJsonPath('gallery.1.alt', 'Ảnh mới')->json();
-        $path = $product->fresh()->gallery_images[1]['path'];
+            ->assertJsonPath('gallery.0.alt', 'Ảnh mới')
+            ->assertJsonPath('gallery.1.url', $defaults[1]['url'])->json();
+        $path = $product->fresh()->gallery_images[0]['path'];
         Storage::disk('public')->assertExists($path);
-        $this->get($payload['gallery'][1]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get($payload['gallery'][0]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get(route('admin.products.image', [$product, 'gallery', basename($path)]))->assertOk();
+    }
+
+    public function test_replacing_a_gallery_photo_with_a_new_upload_makes_the_new_photo_first(): void
+    {
+        Storage::fake('public');
+        $product = Product::create([
+            'name' => 'NTT ONE', 'slug' => 'chanh-day-ntt-one', 'price' => 100,
+            'category' => 'seedlings', 'is_active' => true,
+        ]);
+        $defaults = ProductGallery::defaults($product);
+        $gallery = array_map(fn (array $image) => [
+            'source' => 'existing', 'existing' => $image['url'], 'alt' => $image['alt'],
+        ], $defaults);
+        $gallery[2] = [
+            'source' => 'upload', 'path' => UploadedFile::fake()->image('replacement.jpg'), 'alt' => 'Ảnh vừa thay',
+        ];
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin);
+
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->fillForm(['gallery_images' => $gallery])
+            ->call('save')->assertHasNoFormErrors();
+
+        $saved = $product->fresh()->gallery_images;
+        $newPath = $saved[0]['path'] ?? null;
+        $this->assertIsString($newPath);
+        Storage::disk('public')->assertExists($newPath);
+
+        $payload = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()->json();
+        $this->assertSame('Ảnh vừa thay', $payload['gallery'][0]['alt']);
+        $this->assertSame($defaults[0]['url'], $payload['gallery'][1]['url']);
+        $this->assertSame($defaults[1]['url'], $payload['gallery'][2]['url']);
+        $this->assertStringContainsString(basename($newPath), $payload['gallery'][0]['url']);
+        $this->get($payload['gallery'][0]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
     }
 }

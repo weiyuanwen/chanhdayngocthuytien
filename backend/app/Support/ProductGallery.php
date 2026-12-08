@@ -27,6 +27,25 @@ final class ProductGallery
         return null;
     }
 
+    public static function promoteNewUploads(?array $previous, ?array $next): array
+    {
+        $previousPaths = array_fill_keys(array_filter(array_column($previous ?? [], 'path'), 'is_string'), true);
+        $newUploads = [];
+        $remaining = [];
+
+        foreach ($next ?? [] as $image) {
+            $path = $image['path'] ?? null;
+
+            if (is_string($path) && ! isset($previousPaths[$path])) {
+                $newUploads[] = $image;
+            } else {
+                $remaining[] = $image;
+            }
+        }
+
+        return [...$newUploads, ...$remaining];
+    }
+
     public static function serialize(Product $product): ?array
     {
         if ($product->gallery_images === null) {

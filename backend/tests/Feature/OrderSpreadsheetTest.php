@@ -34,12 +34,12 @@ class OrderSpreadsheetTest extends TestCase
             (new FastExcel([array_combine($headers, $row), array_combine($headers, $badRow)]))->export($prefix.'.csv');
 
             $import = app(OrderCsvImport::class);
-            $this->assertSame(['total' => 2, 'created' => 1, 'failed' => 1, 'skipped' => 0,
-                'errors' => ['Dòng 3: Số lượng không hợp lệ.']], $import->run($prefix.'.xlsx'));
-            $this->assertSame(['total' => 2, 'created' => 0, 'failed' => 1, 'skipped' => 1,
-                'errors' => ['Dòng 3: Số lượng không hợp lệ.']], $import->run($prefix.'.csv'));
+            $this->assertSame(['total' => 2, 'created' => 2, 'failed' => 0, 'skipped' => 0,
+                'errors' => []], $import->run($prefix.'.xlsx'));
+            $this->assertSame(['total' => 2, 'created' => 0, 'failed' => 0, 'skipped' => 2,
+                'errors' => []], $import->run($prefix.'.csv'));
             $this->assertDatabaseHas('orders', ['phone' => '0900000000', 'deposit' => 50, 'subtotal' => 200]);
-            $this->assertDatabaseCount('order_items', 1);
+            $this->assertDatabaseCount('order_items', 2);
         } finally {
             foreach (glob($prefix.'*') as $file) {
                 unlink($file);

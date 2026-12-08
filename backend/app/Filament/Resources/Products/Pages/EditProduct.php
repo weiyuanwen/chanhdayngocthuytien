@@ -6,6 +6,7 @@ use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use App\Models\StorefrontEntry;
 use App\Support\ProductEditorial;
+use App\Support\ProductGallery;
 use App\Support\RedirectManager;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
@@ -40,6 +41,12 @@ class EditProduct extends EditRecord
                 $fresh->social_image_path,
                 ...array_column($fresh->gallery_images ?? [], 'path'),
             ];
+            if (is_array($data['gallery_images'] ?? null)) {
+                $data['gallery_images'] = ProductGallery::promoteNewUploads(
+                    $fresh->gallery_images,
+                    $data['gallery_images'],
+                );
+            }
             $fresh->update($data);
             $currentGallery = array_column($fresh->gallery_images ?? [], 'path');
             foreach ($previousImages as $previous) {
