@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { showsPolicySummary } from "@/lib/policy-page";
 import Link from "next/link";
 import Image from "next/image";
@@ -16,7 +17,7 @@ import { Phone } from "lucide-react";
 import { getStaticPage, staticPageMetadata, StaticContentPage } from "@/components/static-content-page";
 type Props={params:Promise<{slug:string}>};
 export const ensureStatic = "navigation";
-const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/san-pham/chanh-day-ntt-one","ntt-one-2":"/san-pham/chanh-day-ntt-one","landing-page-4-loai-giong":"/san-pham","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/giong-chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
+const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/san-pham/chanh-day-ntt-one","ntt-one-2":"/san-pham/chanh-day-ntt-one","landing-page-4-loai-giong":"/cua-hang","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/san-pham/chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
 const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"")+"…";
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
@@ -79,15 +80,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+async function hasLegacyArticle(slug: string): Promise<boolean> {
+  "use cache";
+  cacheLife("minutes");
+  return Boolean(await fetchBlogArticle(slug));
+}
+
 function ProductGrid(){return <ShopCatalog products={products.map(p=>({slug:p.slug,title:p.title,image:p.image,sku:p.sku||"",summary:short(p.summary,115),price:p.price||0}))}/>;}
 export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPage=await managedPage(slug),r=sourcePage&&adminPage?{...sourcePage,title:adminPage.title,summary:adminPage.summary??sourcePage.summary,html:adminPage.body}:sourcePage;
  if(product)permanentRedirect(productPath(product.slug));
  if(adminPage && (slug==="gioi-thieu" || !r))return <StaticContentPage page={adminPage}/>;
  if(slug==="gioi-thieu" && r)return <StaticContentPage page={{slug,title:r.title,summary:r.summary,body:r.html,source_url:r.url}}/>;
  if(!r){
-  try {
-   if(await fetchBlogArticle(slug))permanentRedirect("/bai-viet/"+slug);
-  } catch {}
+  if (await hasLegacyArticle(slug)) permanentRedirect("/bai-viet/" + slug);
   notFound();
  }
  if(["cua-hang","giong-chanh-day-ngoc-thuy-tien"].includes(slug))return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Cây giống chanh dây"/><header className="store-intro"><h1>{slug==="cua-hang"?"Cửa hàng cây giống chanh dây":"Cây giống chanh dây Ngọc Thủy Tiên"}</h1><p>Tìm hiểu bốn dòng cây giống Ngọc Thủy Tiên. Chọn đúng giống theo điều kiện canh tác và mục tiêu của nhà vườn.</p><Link prefetch={false} className="premium-link" href="/#tinh-so-luong-cay">Tính số lượng cây cần trồng</Link> · <Link prefetch={false} className="premium-link" href="/gio-hang">Giỏ hàng</Link></header><ProductGrid/>{r.html.trim()&&slug!=="cua-hang"&&<div className="store-prose" dangerouslySetInnerHTML={{__html:r.html}}/>}</div></StorefrontShell>;

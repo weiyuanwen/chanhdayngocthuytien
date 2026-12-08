@@ -13,7 +13,10 @@ export type WebsiteNavigation = {
 export const defaultNavigation: WebsiteNavigation = defaults;
 
 export function visibleMenuLinks(links: MenuLink[] = []) {
-  return links.filter(link => link.visible);
+  return links.filter(link => link.visible).map(link => ({
+    ...link,
+    href: link.href.replace(/^\/trang(?=\/[a-z0-9-]+\/?(?:[?#]|$))/, ""),
+  }));
 }
 
 const publicHashAliases: Record<string, string> = {
