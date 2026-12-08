@@ -194,6 +194,7 @@ class OrderCsvImport
 
         $status = $statusLookup[OrderAddresses::normalize($status)]
             ?? throw new RuntimeException('Tình trạng đơn chưa có trong Cài đặt → Đơn hàng.');
+        $isDelivered = $status === 'completed';
 
         $type = match (OrderAddresses::normalize($type)) {
             'khach moi' => 'new',
@@ -206,13 +207,22 @@ class OrderCsvImport
         $provinceCode = $this->addresses->matchProvince($province);
         $quantity = str_replace(',', '.', $quantity);
         if (! preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D', $quantity)) {
-            throw new RuntimeException('Số lượng không hợp lệ.');
+            $quantity = '0';
         }
 
         $price = $this->money($unitPrice);
         $subtotal = $this->money($total);
         if ($price === null || $subtotal === null) {
-            throw new RuntimeException('Giá bán hoặc thành tiền không hợp lệ.');
+            if ($isDelivered) {
+                throw new RuntimeException('Giá bán hoặc thành tiền không hợp lệ.');
+            }
+
+            $price ??= 0;
+            $subtotal ??= 0;
+        }
+
+        if ($isDelivered && $delivery === '') {
+            throw new RuntimeException('Ngày phải đúng định dạng ngày/tháng/năm.');
         }
 
         $product = Product::withTrashed()->where('slug', match (OrderAddresses::normalize($variety)) {
@@ -251,7 +261,7 @@ class OrderCsvImport
             'status' => $status,
             'subtotal' => $subtotal,
             'payment_method' => 'cod',
-            'delivery_date' => $this->date($delivery),
+            'delivery_date' => $isDelivered ? $this->date($delivery) : null,
             'closed_date' => $this->date($closed),
             'deposit' => $this->money($deposit),
             'received_amount' => $received,
