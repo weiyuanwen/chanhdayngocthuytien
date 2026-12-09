@@ -32,6 +32,8 @@ class CustomerResource extends Resource
 
     protected static ?string $navigationLabel = 'Khách hàng';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedUsers;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Khách hàng';
 
     public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'customers'); }

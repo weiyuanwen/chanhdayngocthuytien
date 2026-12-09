@@ -36,6 +36,8 @@ class ManageHomepage extends Page
 
     protected static ?string $navigationLabel = 'Nội dung website';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedRectangleGroup;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Cài đặt chung';
 
     protected static ?int $navigationSort = 2;

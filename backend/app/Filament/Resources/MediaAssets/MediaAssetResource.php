@@ -33,6 +33,8 @@ class MediaAssetResource extends Resource
 
     protected static ?string $navigationLabel = 'Thư viện ảnh';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedPhoto;
+
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
 
     public static function canViewAny(): bool

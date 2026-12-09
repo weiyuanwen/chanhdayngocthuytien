@@ -21,6 +21,8 @@ class ConsultationResource extends Resource {
     protected static ?string $modelLabel = 'yêu cầu tư vấn';
     protected static ?string $pluralModelLabel = 'yêu cầu tư vấn';
     protected static ?string $navigationLabel='Yêu cầu tư vấn';
+
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedChatBubbleLeftRight;
     protected static string|UnitEnum|null $navigationGroup='Khách hàng';
     private const TOPICS = ['seedling'=>'Tư vấn cây giống','technical'=>'Hỗ trợ kỹ thuật','dealership'=>'Đăng ký đại lý','promotion'=>'Tư vấn ưu đãi','other'=>'Nhu cầu khác',ConsultationRequest::TOPIC_NEWSLETTER=>'Đăng ký nhận tin'];
     public const STATUSES = ['new'=>'Mới','contacted'=>'Đã liên hệ','closed'=>'Hoàn tất'];

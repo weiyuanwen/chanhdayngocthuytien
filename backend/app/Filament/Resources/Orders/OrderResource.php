@@ -30,7 +30,7 @@ class OrderResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Chăm sóc khách hàng';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
     public static function canViewAny(): bool
     {

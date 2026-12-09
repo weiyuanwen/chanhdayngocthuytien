@@ -30,6 +30,8 @@ class WebsiteSettings extends Page
 
     protected static ?string $navigationLabel = 'Cài đặt';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedCog6Tooth;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Cài đặt chung';
 
     protected static ?int $navigationSort = 1;

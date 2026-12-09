@@ -23,6 +23,8 @@ class GoogleReports extends Page
 
     protected static ?string $navigationLabel = 'Báo cáo trang web';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedChartBar;
+
     protected static ?string $title = 'Báo cáo trang web';
 
     protected string $view = 'filament.pages.google-reports';

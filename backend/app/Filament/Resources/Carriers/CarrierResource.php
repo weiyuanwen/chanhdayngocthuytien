@@ -28,6 +28,8 @@ class CarrierResource extends Resource
 
     protected static ?string $navigationLabel = 'Nhà xe';
 
+    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedTruck;
+
     protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
 
     public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'carriers'); }
