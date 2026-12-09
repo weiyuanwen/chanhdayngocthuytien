@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.VERCEL ? ".next" : ".next-local",
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
+    unoptimized: true,
     qualities: [65, 75],
     // CMS media uses versioned URLs. Cache optimized responses for one day
     // so repeat visits do not download and transform the same image again.
