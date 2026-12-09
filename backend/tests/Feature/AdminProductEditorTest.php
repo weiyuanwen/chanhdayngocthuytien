@@ -85,11 +85,38 @@ class AdminProductEditorTest extends TestCase
             ])
             ->call('save')->assertHasNoFormErrors();
 
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->assertSet('data.details_html', fn (mixed $state): bool => str_contains(
+                json_encode($state, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'Nội dung đã cập nhật',
+            ));
+
         $payload = $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()
             ->assertJsonPath('editorial_intro', 'Đoạn giới thiệu đã cập nhật.')
             ->json();
         $this->assertStringContainsString('<h3>Nội dung đã cập nhật</h3>', $payload['details_html']);
         $this->assertStringNotContainsString('<script>', $payload['details_html']);
+    }
+
+    public function test_removed_originals_stay_removed_when_reopening_an_empty_gallery(): void
+    {
+        $product = Product::create([
+            'name' => 'NTT ONE', 'slug' => 'chanh-day-ntt-one', 'price' => 100,
+            'category' => 'seedlings', 'is_active' => true,
+        ]);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin);
+
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->fillForm(['gallery_images' => []])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame([], $product->fresh()->gallery_images);
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->assertSet('data.gallery_images', []);
+        $this->getJson('/api/san-pham/chanh-day-ntt-one')->assertOk()
+            ->assertJsonPath('gallery', []);
     }
 
     public function test_product_gallery_can_reorder_originals_and_serve_an_uploaded_photo(): void
@@ -162,5 +189,11 @@ class AdminProductEditorTest extends TestCase
         $this->assertNotNull($upload);
         $this->assertSame($newPath, array_values($upload->getRawState())[0] ?? null);
         $this->assertSame($preview, array_values($upload->getUploadedFiles())[0]['url'] ?? null);
+
+        $reopened = Livewire::test(EditProduct::class, ['record' => $product->id]);
+        $rows = array_values($reopened->get('data.gallery_images'));
+        $this->assertSame('upload', $rows[0]['source']);
+        $this->assertSame($newPath, array_values($rows[0]['path'])[0]);
+        $this->assertNotContains($defaults[2]['url'], array_column($rows, 'existing'));
     }
 }

@@ -19,6 +19,15 @@ class EditProduct extends EditRecord
 {
     protected static string $resource = ProductResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        // Filament omits hidden attributes, including a deliberately empty gallery.
+        $data['details_html'] = $this->getRecord()->details_html;
+        $data['gallery_images'] = $this->getRecord()->gallery_images;
+
+        return $data;
+    }
+
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         return DB::transaction(function () use ($record, $data): Model {
