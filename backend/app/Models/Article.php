@@ -23,6 +23,7 @@ class Article extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(ArticleCategory::class, 'article_article_category')
+            ->using(ArticleCategoryAssignment::class)
             ->orderBy('article_categories.sort_order')
             ->orderBy('article_categories.name');
     }

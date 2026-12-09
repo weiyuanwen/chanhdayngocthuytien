@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \App\Support\AdminAudit::register();
+
         config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:51200']]);
 
         RateLimiter::for('checkout', function (Request $request): array {

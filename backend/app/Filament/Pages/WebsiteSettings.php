@@ -208,12 +208,24 @@ class WebsiteSettings extends Page
         if ($clearCredentials && $setting->exists) {
             // Clear the old ciphertext without trying to decrypt it during change detection.
             $setting->credentials = $credentials === [] ? null : $credentials;
-            WebsiteSetting::query()->whereKey($setting->getKey())->toBase()->update([
-                'credentials' => $setting->getAttributes()['credentials'],
-                'options' => $setting->getAttributes()['options'],
-                'updated_at' => now(),
-                'r2_credentials' => $setting->getAttributes()['r2_credentials'] ?? null,
-            ]);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($setting): void {
+                WebsiteSetting::query()->whereKey($setting->getKey())->toBase()->update([
+                    'credentials' => $setting->getAttributes()['credentials'],
+                    'options' => $setting->getAttributes()['options'],
+                    'updated_at' => now(),
+                    'r2_credentials' => $setting->getAttributes()['r2_credentials'] ?? null,
+                ]);
+                $actor = auth()->user();
+                if ($actor instanceof \App\Models\User) {
+                    \App\Support\AdminAudit::write(
+                        $actor,
+                        'updated',
+                        $setting,
+                        ['options' => $setting->getRawOriginal('options')],
+                        ['options' => $setting->options, 'credentials' => '[Đã thay đổi]'],
+                    );
+                }
+            });
         } else {
             if ($updateCredentials) {
                 $setting->credentials = $credentials;

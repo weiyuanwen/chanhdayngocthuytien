@@ -31,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('15rem')
             ->maxContentWidth(Width::Full)
             ->login()
+            ->databaseTransactions()
             ->brandName('Ngọc Thủy Tiên')
             ->brandLogo(asset('images/logo-ngoc-thuy-tien.png'))
             ->brandLogoHeight('8rem')
