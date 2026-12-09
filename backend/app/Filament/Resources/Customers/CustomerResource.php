@@ -63,7 +63,10 @@ class CustomerResource extends Resource
                 ->dehydrateStateUsing(fn ($state) => Customer::normalizePhone($state)),
             TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Textarea::make('address')->label('Địa chỉ'),
-            Select::make('customer_type')->label('Nhóm khách hàng')->options(Order::CUSTOMER_TYPES),
+            Select::make('customer_type')->label('Nhóm khách hàng')->options(fn (?Customer $record): array => $record?->customer_type === Order::WALK_IN
+                ? [Order::WALK_IN => Order::CUSTOMER_TYPES[Order::WALK_IN]]
+                : array_diff_key(Order::CUSTOMER_TYPES, [Order::WALK_IN => true]))
+                ->disabled(fn (?Customer $record): bool => $record?->customer_type === Order::WALK_IN),
             Select::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS)
                 ->helperText(fn (?Customer $record): ?string => $record?->acquisition_channel === 'website'
                     ? 'Nguồn Website được giữ cố định theo dữ liệu khách gửi từ website.'

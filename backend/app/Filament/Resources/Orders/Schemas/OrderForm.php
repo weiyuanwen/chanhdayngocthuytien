@@ -40,9 +40,12 @@ class OrderForm
                         ->schema([
                             TextInput::make('customer_name')->columnSpan(['md' => 2])->label('Tên khách hàng')->required()->maxLength(255),
                             TextInput::make('email')->columnSpan(['md' => 2])->label('Thư điện tử')->email()->maxLength(255),
-                            TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->required()->maxLength(30)
-                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Đơn có cùng số điện thoại sẽ được gom vào hồ sơ khách hàng.'),
-                            Select::make('customer_type')->columnSpan(['md' => 3])->label('Nhóm KH')->options(Order::CUSTOMER_TYPES)
+                            TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->maxLength(30)
+                                ->hintIcon(Heroicon::OutlinedInformationCircle, 'Để trống số điện thoại nếu đây là khách vãng lai.'),
+                            Select::make('customer_type')->columnSpan(['md' => 3])->label('Nhóm KH')->options(fn (?Order $record): array => $record?->customer_type === Order::WALK_IN
+                                    ? [Order::WALK_IN => Order::CUSTOMER_TYPES[Order::WALK_IN]]
+                                    : array_diff_key(Order::CUSTOMER_TYPES, [Order::WALK_IN => true]))
+                                ->disabled(fn (?Order $record): bool => $record?->customer_type === Order::WALK_IN)
                                 ->default('new')->native(false)
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
                             Select::make('channel')->columnSpan(['md' => 3])->label('Nguồn khách')->options(Order::CHANNELS)->native(false)

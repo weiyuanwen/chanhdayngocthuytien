@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\Order;
 
 class OrderCustomer
 {
@@ -15,11 +16,15 @@ class OrderCustomer
             array_map(Customer::normalizePhone(...), $phones),
             fn ($phone) => preg_match('/^\d{9,15}$/D', $phone),
         )));
+        if ($phones === [] || $recordedType === Order::WALK_IN) {
+            return ['customer_id' => null, 'customer_type' => Order::WALK_IN];
+        }
+
         $requestedType = $order['customer_type'] ?? null;
         $specialType = in_array($requestedType, self::SPECIAL_TYPES, true) ? $requestedType : null;
 
         $existing = Customer::withTrashed()->whereIn('phone', $phones)->limit(2)->get();
-        if ($phones === [] || $existing->count() > 1) {
+        if ($existing->count() > 1) {
             return ['customer_id' => null, 'customer_type' => $specialType ?? $recordedType];
         }
 

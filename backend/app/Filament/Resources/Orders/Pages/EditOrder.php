@@ -43,7 +43,7 @@ class EditOrder extends EditRecord
             }
 
             $data = app(OrderAddresses::class)->normalizeForSave($data);
-            $data = array_replace($data, OrderCustomer::link($data));
+            $data = array_replace($data, OrderCustomer::link($data, $fresh->customer_type === Order::WALK_IN ? Order::WALK_IN : null));
             if ($from !== $to && $to === 'completed' && ! $fresh->confirmed_at) {
                 $data['confirmed_at'] = now();
             }

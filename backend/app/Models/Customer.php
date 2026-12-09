@@ -12,6 +12,15 @@ class Customer extends Model
 
     protected $fillable = ['name', 'phone', 'email', 'address', 'customer_type', 'province_code', 'district_code', 'ward_code', 'acquisition_channel'];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Customer $customer): void {
+            if (blank($customer->phone) || $customer->getRawOriginal('customer_type') === Order::WALK_IN) {
+                $customer->customer_type = Order::WALK_IN;
+            }
+        });
+    }
+
     public static function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D/', '', $phone);

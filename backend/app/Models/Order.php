@@ -27,7 +27,10 @@ class Order extends Model
         'hotline' => 'Hotline', 'direct' => 'Trực tiếp', 'multi' => 'Nhiều nguồn', 'other' => 'Khác',
     ];
 
+    public const WALK_IN = 'walk_in';
+
     public const CUSTOMER_TYPES = [
+        self::WALK_IN => 'Khách vãng lai',
         'new' => 'Khách mới', 'returning' => 'Khách cũ', 'dealer' => 'Đại lý', 'partner' => 'Cộng tác viên',
     ];
 
@@ -73,6 +76,13 @@ class Order extends Model
     protected static function booted(): void
     {
         static::saving(function (Order $order): void {
+            $order->phone ??= '';
+            if (blank($order->phone) || $order->getRawOriginal('customer_type') === self::WALK_IN) {
+                $order->customer_type = self::WALK_IN;
+                $order->customer_id = null;
+            }
+
+
             if ($order->isDirty('staff_member_id')) {
                 $order->salesperson = $order->staff_member_id ? $order->staffMember()->value('name') : null;
             }
