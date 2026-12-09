@@ -43,6 +43,12 @@ class AdminPanelProvider extends PanelProvider
                 // Match the brand mark's deep red while keeping a full accessible shade palette.
                 'primary' => Color::hex('#9F111D'),
             ])
+            ->navigationGroups([
+                'Vận hành đơn hàng',
+                'Nội dung',
+                'Khách hàng',
+                'Cài đặt chung',
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

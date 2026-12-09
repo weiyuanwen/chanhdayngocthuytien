@@ -30,7 +30,7 @@ class CarrierResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedTruck;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+    protected static string | UnitEnum | null $navigationGroup = 'Vận hành đơn hàng';
 
     public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'carriers'); }
     public static function canCreate(): bool { return self::canViewAny(); }

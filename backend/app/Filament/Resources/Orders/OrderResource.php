@@ -28,7 +28,7 @@ class OrderResource extends Resource
 
     protected static ?string $navigationLabel = 'Theo dõi đơn hàng';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Chăm sóc khách hàng';
+    protected static string|UnitEnum|null $navigationGroup = 'Vận hành đơn hàng';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 

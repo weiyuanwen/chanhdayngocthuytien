@@ -26,7 +26,7 @@ class OrderReports extends Page
 
     protected static ?string $title = 'Thống kê đơn hàng';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vận hành đơn hàng';
 
     protected string $view = 'filament.pages.order-reports';
 

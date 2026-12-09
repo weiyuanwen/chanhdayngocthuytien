@@ -29,7 +29,7 @@ class StaffMemberResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedUserGroup;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+    protected static string | UnitEnum | null $navigationGroup = 'Vận hành đơn hàng';
 
     public static function canViewAny(): bool { return AdminPermission::allows(auth()->user(), 'staff-members'); }
     public static function canCreate(): bool { return self::canViewAny(); }
