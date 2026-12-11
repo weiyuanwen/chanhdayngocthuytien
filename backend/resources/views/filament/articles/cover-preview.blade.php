@@ -2,12 +2,12 @@
     @if ($path !== '')
         @php
             $isEditorialPath = preg_match('~^/storage/'.\App\Support\MediaLibrary::EDITORIAL_PATH.'$~D', $path);
-            $isMigratedImagePath = str_starts_with($path, '/images/migrated/');
+            $isPublicSiteImagePath = str_starts_with($path, '/images/');
             $isPublicImageUrl = filter_var($path, FILTER_VALIDATE_URL)
                 && parse_url($path, PHP_URL_SCHEME) === 'https';
-            $coverUrl = $isMigratedImagePath ? 'https://chanhdayngocthuytien.vn'.$path : $path;
+            $coverUrl = $isPublicSiteImagePath ? 'https://chanhdayngocthuytien.vn'.$path : $path;
         @endphp
-        @if ($isEditorialPath || $isMigratedImagePath || $isPublicImageUrl)
+        @if ($isEditorialPath || $isPublicSiteImagePath || $isPublicImageUrl)
             <img
                 src="{{ $coverUrl }}"
                 alt="Xem trước ảnh bìa"
