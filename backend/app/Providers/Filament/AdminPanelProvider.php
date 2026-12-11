@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Resources\MediaAssets\Pages\EditMediaAsset;
+use App\Filament\Resources\MediaAssets\Pages\ListMediaAssets;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Ngọc Thủy Tiên')
             ->brandLogo(asset('images/logo-ngoc-thuy-tien.png'))
             ->brandLogoHeight('8rem')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.media-assets.copy-script'), scopes: [ListMediaAssets::class, EditMediaAsset::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.form-action-spacing'))
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))

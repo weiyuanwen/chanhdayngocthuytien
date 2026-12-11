@@ -86,15 +86,17 @@ class AdminMediaLibraryTest extends TestCase
             ->assertSeeText('Dung lượng gốc')
             ->assertSeeText('523321.png')
             ->assertSeeHtml('value="'.route('api.anh-bai-viet', ['path' => $asset->path]).'"')
-            ->assertSeeHtml('x-on:click.stop="copyPath()"')
-            ->assertSeeText('Sao chép liên kết');
+            ->assertSeeHtml('data-copy-url')
+            ->assertSee('filament-media-copy-', false)
+            ->assertSeeText('Bấm vào đường dẫn để sao chép.')
+            ->assertDontSeeText('Sao chép liên kết');
 
         $this->get('/quan-tri/thu-vien-anh/'.$asset->id.'/edit')
             ->assertOk()
             ->assertSeeHtml('src="'.url('/quan-tri/thu-vien-anh-api/'.$asset->id.'/preview/large').'"')
             ->assertSeeHtml('value="'.route('api.anh-bai-viet', ['path' => $asset->path]).'"')
-            ->assertSeeHtml('x-on:click.stop="copyPath()"')
-            ->assertSeeText('Sao chép liên kết');
+            ->assertSeeHtml('data-copy-url')
+            ->assertDontSeeText('Sao chép liên kết');
     }
 
     public function test_media_preview_serves_smaller_webp_and_keeps_the_original(): void
