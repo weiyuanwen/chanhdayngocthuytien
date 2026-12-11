@@ -1,5 +1,7 @@
+import styles from "./landing-preview.module.css";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { HighlandsMap } from "@/components/highlands-map";
 import Home from "@/components/home-page";
 import { PremiumHero,NurseryJourney } from "@/components/premium-static";
 import { fetchBlogPage } from "@/data/blog-api";
@@ -28,6 +30,7 @@ export default async function Page() {
       telephone: "+84987358181",
       address: { "@type": "PostalAddress", streetAddress: "Thôn Hăngring, Xã Chư Sê", addressRegion: "Gia Lai", addressCountry: "VN" },
     }} />
+    <div className={styles.preview}>
     <Home articles={articles.map(article => ({
       slug: article.slug,
       title: article.title,
@@ -35,6 +38,7 @@ export default async function Page() {
       image: article.image,
       date: article.publishedAt ?? "",
       category: article.category || "Kiến thức nhà vườn",
-    }))} hero={<PremiumHero/>} journey={<NurseryJourney/>}/>
+    }))} hero={<PremiumHero/>} journey={<><NurseryJourney/><HighlandsMap/></>}/>
+    </div>
   </>;
 }

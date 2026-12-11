@@ -14,7 +14,16 @@ export function NewsletterPopup() {
 
   useEffect(() => {
     if (window.localStorage.getItem(DISMISSED_KEY)) return;
-    dialogRef.current?.showModal();
+    const header = document.querySelector(".premium-header");
+    const openWhenMenuCloses = () => {
+      if (header?.matches(".is-mobile-open, .is-search-open, .is-open")) return;
+      observer.disconnect();
+      dialogRef.current?.showModal();
+    };
+    const observer = new MutationObserver(openWhenMenuCloses);
+    if (header) observer.observe(header, { attributes: true, attributeFilter: ["class"] });
+    openWhenMenuCloses();
+    return () => observer.disconnect();
   }, []);
 
   function dismiss() {

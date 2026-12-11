@@ -6,7 +6,7 @@
   --ink: #193327;
   --muted: #38483e;
   --copper: #c88b47;
-  --lemon: #e8ed59;
+  --lemon: var(--logo-red, #e8ed59);
   --line: #d8ded3;
   background: var(--cream);
   color: var(--ink);
@@ -794,7 +794,7 @@
   font-size: 12px;
 }
 .premium-home .contact-band {
-  background: #e8ed59;
+  background: var(--logo-red-surface, #e8ed59);
 }
 .premium-home .contact-inner h2 {
   font-size: clamp(32px, 4vw, 52px);
@@ -880,7 +880,7 @@
   font-weight: 650;
 }
 .premium-map > a {
-  color: #e8ed59 !important;
+  color: var(--logo-red-light, #e8ed59) !important;
   font-size: 13px !important;
   text-decoration: underline;
   text-underline-offset: 3px;

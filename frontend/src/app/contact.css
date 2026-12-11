@@ -44,7 +44,7 @@
   min-height: 46px;
   padding: 11px 17px;
   border-radius: 999px;
-  background: #e8ed59;
+  background: var(--logo-red, #e8ed59);
   color: #193327;
   font-weight: 700;
   font-size: 13px;
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 .contact-hub-headphones {
-  color: #e8ed59;
+  color: var(--logo-red-light, #e8ed59);
 }
 .contact-hub-more {
   display: none;
@@ -350,7 +350,7 @@ body:has(.premium-order-dialog[open]) .contact-hub-panel {
     color: #fff;
   }
   .contact-hub-zalo {
-    background: #e8ed59;
+    background: var(--logo-red, #e8ed59);
     color: #193327;
   }
   .contact-hub-trigger {

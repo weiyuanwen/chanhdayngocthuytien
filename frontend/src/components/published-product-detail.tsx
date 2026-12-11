@@ -26,9 +26,9 @@ export const publishedProductCopy: Record<string, { description: string }> = {
   },
 };
 
-export function PublishedProductDetail({ product }: { product: RecordItem }) {
+export function PublishedProductDetail({ product, showCart = true }: { product: RecordItem; showCart?: boolean }) {
   const { slug } = product;
-  return <StorefrontShell><JsonLd data={{
+  return <StorefrontShell showCart={showCart}><JsonLd data={{
    "@context": "https://schema.org",
    "@type": "Product",
    name: product.title,
@@ -39,5 +39,5 @@ export function PublishedProductDetail({ product }: { product: RecordItem }) {
    ...(["giong-chanh-day-ntt-one", "giong-chanh-day-ntt-gold"].includes(slug)
      ? { brand: { "@type": "Brand", name: "Ngọc Thủy Tiên" } }
      : {}),
- }}/><div className="store-wrap"><Breadcrumb section="Cây giống" href="/cua-hang" title={product.title}/><div className="store-product-detail"><header className="store-product-heading"><p className="store-kicker">CÂY GIỐNG · {product.sku}</p><h1>{product.title}</h1></header>{product.gallery.length > 0 && <ProductGallery images={product.gallery} title={product.title}/>}<div className="store-product-buy"><ProductPurchase product={cardProducts.find(p=>p.slug===slug)!}/><p className="store-product-short">{short(product.summary)}</p></div></div><section className="store-editorial"><h2>Hiểu rõ giống trước khi xuống cây</h2><p className="store-product-overview">{product.summary}</p><div className="store-prose" dangerouslySetInnerHTML={{__html:responsiveProductEditorial(product.html)}}/></section><section className="store-related"><h2>Khám phá các giống khác</h2>{products.filter(p=>p.slug!==slug).map(p=><Link prefetch={false} key={p.slug} href={productPath(p.slug)}>{p.title}</Link>)}</section></div></StorefrontShell>;
+ }}/><div className="store-wrap"><Breadcrumb section="Cây giống" href="/cua-hang" title={product.title}/><div className="store-product-detail"><header className="store-product-heading"><p className="store-kicker">CÂY GIỐNG · {product.sku}</p><h1>{product.title}</h1></header>{product.gallery.length > 0 && <ProductGallery images={product.gallery} title={product.title}/>}<div className="store-product-buy">{showCart ? <ProductPurchase product={cardProducts.find(p=>p.slug===slug)!}/> : <Link className="premium-primary" href={`/#san-pham-${slug.replace(/^giong-chanh-day-/, "")}`}>Đặt hàng tại trang chủ</Link>}<p className="store-product-short">{short(product.summary)}</p></div></div><section className="store-editorial"><h2>Hiểu rõ giống trước khi xuống cây</h2><p className="store-product-overview">{product.summary}</p><div className="store-prose" dangerouslySetInnerHTML={{__html:responsiveProductEditorial(product.html)}}/></section><section className="store-related"><h2>Khám phá các giống khác</h2>{products.filter(p=>p.slug!==slug).map(p=><Link prefetch={false} key={p.slug} href={productPath(p.slug)}>{p.title}</Link>)}</section></div></StorefrontShell>;
 }

@@ -20,7 +20,7 @@ export function SiteFooter() {
   }, []);
 
   return <div className="premium-home site-footer-shell">
-    <footer className="footer">
+    <footer className="footer" id="lien-he">
       <div className="container footer-main">
         <div className="footer-brand">
           <Link href="/" className="brand" aria-label="Giống Chanh Dây Ngọc Thủy Tiên">

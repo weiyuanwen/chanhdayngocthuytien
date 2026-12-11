@@ -1,0 +1,168 @@
+:global(body):has(.preview) {
+  --logo-red: #9f111d;
+  --logo-red-deep: #78101a;
+  --logo-red-light: #ffc5c9;
+  --logo-red-surface: #f8eae8;
+}
+
+.preview :global(.premium-home) {
+  --lemon: var(--logo-red);
+}
+
+.preview :is(:global(.premium-nav-phone), :global(.buy-button), :global(.premium-primary), :global(.contact-hub-zalo)),
+:global(body):has(.preview) :global(.site-footer-shell) :global(.nursery-directions) {
+  background: var(--logo-red);
+  color: #fff;
+}
+
+.preview :is(:global(.premium-nav-phone), :global(.buy-button), :global(.premium-primary), :global(.contact-hub-zalo)):hover,
+:global(body):has(.preview) :global(.site-footer-shell) :global(.nursery-directions):hover {
+  background: var(--logo-red-deep);
+}
+
+.preview :global(.premium-hero) {
+  background: var(--logo-red-surface);
+}
+
+.preview :global(.premium-hero-copy) h1 span {
+  color: var(--logo-red);
+}
+
+.preview :is(:global(.technical-play-icon), :global(.contact-hub-headphones), :global(.menu-discovery-cta)) {
+  color: var(--logo-red-light);
+}
+
+.preview :global(.technical-play-icon) {
+  border-color: var(--logo-red-light);
+}
+
+.preview :is(:global(.premium-journey-media), :global(.menu-discovery-feature)):focus-visible {
+  outline-color: var(--logo-red-light) !important;
+}
+
+.preview :global(.premium-map) > a {
+  color: var(--logo-red-light) !important;
+}
+
+.preview :global(.premium-journey-progress) span {
+  background: var(--logo-red-light);
+}
+
+@media (max-width: 640px) {
+  .preview :global(#san-pham) :global(.product-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .preview :global(#san-pham) :global(.product-card) {
+    min-width: 0;
+  }
+
+  .preview :global(#san-pham) :global(.product-info) {
+    padding-inline: clamp(8px, 2.5vw, 12px);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 640px) {
+  .preview :global(#san-pham) :global(.product-photo) {
+    overflow: clip;
+  }
+
+  .preview :global(#san-pham) :global(.product-info) {
+    padding-block: 10px;
+    gap: 6px;
+  }
+
+  .preview :global(#san-pham) :global(.product-info) > p:not(:global(.premium-product-tag)) {
+    display: none;
+  }
+
+  .preview :global(#san-pham) :global(.product-info) h3 {
+    font-size: clamp(16px, 4.4vw, 19px);
+  }
+
+  .preview :global(#san-pham) :global(.price-row) {
+    padding-top: 6px;
+  }
+
+  .preview :global(#san-pham) :global(.price-row) strong {
+    font-size: clamp(15px, 4vw, 18px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .preview :global(.premium-brand-mark-only) :global(.premium-brand-desktop) {
+    display: block;
+  }
+
+  .preview :global(.premium-brand-mark-only) :global(.premium-brand-mobile) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .preview :global(.premium-header) {
+    --mobile-nav-height: 64px;
+    background: #fbf6ef;
+  }
+
+  .preview :global(.premium-header .container.premium-nav) {
+    width: 100%;
+    min-height: 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-inline-start: clamp(10px, 4vw, 24px);
+  }
+
+  .preview :global(.premium-header .premium-brand .premium-brand-mobile) {
+    display: block;
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    transform: translate(-50%, -50%);
+  }
+
+  .preview :global(.premium-header .premium-brand .premium-brand-desktop) {
+    display: none;
+  }
+
+  .preview :global(.premium-header .premium-brand > span) {
+    max-inline-size: calc(50vw - clamp(10px, 4vw, 24px) - 24px);
+  }
+
+  .preview :global(.premium-header .premium-brand strong) {
+    font-size: clamp(12px, 3.6vw, 18px);
+    letter-spacing: -.03em;
+  }
+
+  .preview :global(.premium-header .premium-nav-actions) {
+    grid-column: 2;
+    gap: 4px;
+  }
+
+  .preview :global(.premium-header .premium-menu-toggle) {
+    inline-size: clamp(54px, 15vw, 64px);
+    block-size: 64px;
+    border-radius: 0;
+    color: #fff;
+    background: var(--logo-red);
+  }
+
+  .preview :global(.premium-header .premium-menu-toggle):is(:hover, [aria-expanded="true"]) {
+    background: var(--logo-red-deep);
+  }
+
+  .preview :global(.premium-header .premium-menu-toggle):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .preview :global(.premium-mobile-list) > div > button {
+    padding-inline-end: 8px;
+  }
+}

@@ -122,7 +122,7 @@ async function PageContent({ params }: Props) {
     // the user intentionally removed every original image. Only use the
     // published snapshot when no live gallery state is available.
     const images = live && gallery !== undefined ? gallery : published.gallery;
-    return <PublishedProductDetail product={{
+    return <PublishedProductDetail showCart={false} product={{
       ...published,
       image: images[0]?.url ?? (live && gallery !== undefined ? "" : published.image),
       ...(slug === 'chanh-day-ntt-one' ? {
@@ -157,7 +157,7 @@ async function PageContent({ params }: Props) {
         "@type": "Offer", url: canonical, price: Number(product.price), priceCurrency: "VND",
       } : undefined,
     }} />
-    <PremiumHeader home={false} />
+    <PremiumHeader home={false} showCart={false} />
     <main className="article-page">
     <article className="article-detail seedling-detail">
       <Breadcrumb current={product.name} parents={[{ href: "/#san-pham", label: "Cây giống" }]} />
