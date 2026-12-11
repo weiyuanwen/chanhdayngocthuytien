@@ -1422,15 +1422,16 @@ body:has(.order-modal[open]) .contact-float {
   }
 }
 
-.premium-hero-photo .premium-nursery-video-link {
-  top: 20px;
-  right: auto;
-  bottom: auto;
-  left: 10px;
+.premium-hero-photo .hero-background-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
 }
 
-@media (min-width: 641px) {
-  .premium-hero-photo .premium-nursery-video-link {
-    left: 20px;
-  }
+.premium-hero-photo .hero-background-video[data-ready="true"] {
+  opacity: 1;
 }

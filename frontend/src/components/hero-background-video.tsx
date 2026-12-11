@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function HeroBackgroundVideo({ src = "/videos/vuon-uom-hero.mp4" }: { src?: string }) {
+export function HeroBackgroundVideo({ src = "/videos/vuon-uom-hero.mp4" , playbackRate = 1 }: { src?: string; playbackRate?: number }) {
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -56,9 +56,10 @@ export function HeroBackgroundVideo({ src = "/videos/vuon-uom-hero.mp4" }: { src
   useEffect(() => {
     const player = video.current;
     if (!player) return;
+    player.playbackRate = playbackRate;
     if (enabled && requested && inView && foreground) void player.play().catch(() => {});
     else player.pause();
-  }, [enabled, inView, requested, foreground, src]);
+  }, [enabled, inView, requested, foreground, src, playbackRate]);
 
   return (
     <video
