@@ -2,7 +2,6 @@
 
 import { defaultNavigation, localizePublicHash, visibleMenuLinks, type WebsiteNavigation } from "@/lib/website-navigation";
 import { getPublicJson } from "@/lib/public-json";
-import { CartLink } from "@/components/cart-link";
 import { loadSearchIndex } from "@/lib/search-index";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -19,7 +18,7 @@ function warmSearch(){
   void loadSearchIndex().catch(()=>{});
 }
 
-export function PremiumHeader({home = true, showCart = true, desktopMarkOnly = false, onCatalogNavigate}: {home?: boolean;showCart?: boolean;desktopMarkOnly?: boolean;onCatalogNavigate?:(href:string)=>void}) {
+export function PremiumHeader({home = true, onCatalogNavigate}: {home?: boolean;onCatalogNavigate?:(href:string)=>void}) {
   const [navigation, setNavigation] = useState<Partial<WebsiteNavigation>>(defaultNavigation);
   useEffect(() => {
     const controller = new AbortController();
@@ -214,16 +213,15 @@ export function PremiumHeader({home = true, showCart = true, desktopMarkOnly = f
   }, [expanded,mobile,searchOpen]);
   return <>
     <a className="premium-skip" href={home?"#trang-chu":"#noi-dung-bai-viet"}>Bỏ qua điều hướng</a>
-    <header ref={header} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
+    <header ref={header} data-home={home ? "true" : "false"} className={"premium-header" + (expanded ? " is-open" : "")+(mobile?" is-mobile-open":"")+(searchOpen?" is-search-open":"")} onPointerEnter={cancelHover} onPointerLeave={leaveDesktop}>
       <div className="container premium-nav">
-        <Link prefetch={false} href="/" className={`premium-brand${desktopMarkOnly ? " premium-brand-mark-only" : ""}`} aria-label="Ngọc Thủy Tiên – Trang chủ" onClick={navigateHome}><Image className="premium-brand-desktop" src={desktopMarkOnly ? "/icon.png" : "/images/logo-ngoc-thuy-tien.png"} alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
+        <Link prefetch={false} href="/" className="premium-brand" aria-label="Ngọc Thủy Tiên – Trang chủ" onClick={navigateHome}><Image className="premium-brand-desktop" src="/images/logo-ngoc-thuy-tien.png" alt="" width={43} height={43} sizes="43px" quality={75}/><Image className="premium-brand-mobile" src="/icon.png" alt="" width={38} height={38} unoptimized/><span><strong>NGỌC THỦY TIÊN</strong><small>Giống tốt, mùa bội thu</small></span></Link>
         <nav aria-label="Điều hướng chính" className="premium-nav-links">
           {groups.map((g, i) => <button key={g.label} type="button" aria-expanded={active === i && !mobile} aria-controls="premium-mega" onPointerEnter={e => hoverDesktop(e,i)} onPointerLeave={cancelHover} onClick={e => { trigger.current=e.currentTarget; if(active===i && (e.detail===0 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches))close();else selectDesktop(i); }}>{g.label}</button>)}
           {directLinks.map(({ label, href }) => <Link key={label} prefetch={false} href={route(href)} onPointerEnter={e=>{if(e.pointerType==="mouse"){cancelHover();setActive(null);}}} onClick={e=>navigateAnchor(e,href)}>{label}</Link>)}
         </nav>
         <div className="premium-nav-actions">
           <button ref={searchTrigger} type="button" className="premium-icon premium-search-trigger" aria-label={searchOpen?"Đóng tìm kiếm":"Mở tìm kiếm"} aria-expanded={searchOpen} aria-controls="premium-search-panel" onPointerEnter={warmSearch} onFocus={warmSearch} onPointerDown={warmSearch} onClick={()=>{warmSearch();cancelHover();setSearchReady(true);setSearchOpen(current=>!current);setActive(null);setMobile(false);}}><Search className="premium-search-open-icon" size={21} aria-hidden="true"/><X className="premium-search-dismiss-icon" size={21} aria-hidden="true"/></button>
-          {showCart && <CartLink onNavigate={()=>close()}/>}
           <a className="premium-nav-phone" href="tel:0987358181">Tư vấn chọn giống</a>
           <button type="button" className="premium-icon premium-menu-toggle" aria-expanded={mobile} aria-controls="premium-mobile-nav" aria-label={mobile ? "Đóng menu" : "Mở menu"} onClick={e => { trigger.current=e.currentTarget; if(mobile)close();else {setActive(null);setSearchOpen(false);setMobile(true);setDiscoveryReady(true);} }}><Menu className="premium-menu-open-icon" size={23}/><X className="premium-menu-close-icon" size={23}/></button>
         </div>

@@ -350,8 +350,8 @@ body:has(.premium-order-dialog[open]) .contact-hub-panel {
     color: #fff;
   }
   .contact-hub-zalo {
-    background: var(--logo-red, #e8ed59);
-    color: #193327;
+    background: var(--logo-red, #9f111d);
+    color: #fff;
   }
   .contact-hub-trigger {
     min-height: 48px;

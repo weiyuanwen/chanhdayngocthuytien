@@ -67,7 +67,9 @@ function PlaceSelect({
           else onSelect(places.find((place) => place.code === value));
         }}
       >
-        <option value="">{places.length ? `Chọn ${label.toLowerCase()}` : disabled ? "Chưa có danh sách" : "Đang tải…"}</option>
+        <option value="">
+          {places.length ? `Chọn ${label.toLowerCase()}` : disabled ? "Chưa có danh sách" : "Đang tải…"}
+        </option>
         {places.map((place) => (
           <option key={place.code} value={place.code}>
             {place.label}
@@ -82,9 +84,11 @@ function PlaceSelect({
 export function OrderAddress({
   disabled = false,
   invalid = false,
+  provinceOnly = false,
 }: {
   disabled?: boolean;
   invalid?: boolean;
+  provinceOnly?: boolean;
 }) {
   const [province, setProvince] = useState<Place>();
   const [district, setDistrict] = useState<Place>();
@@ -103,95 +107,144 @@ export function OrderAddress({
           .join(", ");
 
   return (
-    <fieldset className="order-address" disabled={disabled}>
-      <legend>Địa chỉ nhận hàng</legend>
-      {failed && <p role="status">Không tải được danh mục địa chỉ. Bạn có thể nhập địa chỉ đầy đủ.</p>}
-      {manual && (
-        <p className="store-muted">
-          Nhập số nhà, thôn/xóm, xã/phường và tỉnh/thành phố hiện tại. CSKH xác nhận trước khi giao hàng.
-        </p>
-      )}
-      {!manual && (
+    <fieldset
+      className={`order-address${provinceOnly ? " order-address-province-only" : ""}`}
+      disabled={disabled}
+    >
+      <legend>{provinceOnly ? "Khu vực nhận hàng" : "Địa chỉ nhận hàng"}</legend>
+      {provinceOnly ? (
         <>
-          <small>Địa chỉ cũ trước sáp nhập</small>
-          <div className="order-address-row">
+          <small>Chọn tỉnh/thành phố để đội ngũ tư vấn xác nhận khi liên hệ.</small>
+          {!manual && !failed && (
             <PlaceSelect
               label="Tỉnh/thành phố"
               query="?scheme=legacy"
               allowedCodes={centralHighlandProvinceCodes}
               onOther={() => {
                 setProvince(undefined);
-                setDistrict(undefined);
-                setWard(undefined);
                 setManual(true);
               }}
-              disabled={failed}
+              disabled={disabled}
               onError={showManualEntry}
-              onSelect={(place) => {
-                setProvince(place);
-                setDistrict(undefined);
-                setWard(undefined);
-              }}
-            />
-            {province ? (
-              <PlaceSelect
-                key={province.code}
-                label="Quận/huyện"
-                query={`?province=${province.code}`}
-                disabled={failed}
-                onError={showManualEntry}
-                onSelect={(place) => { setDistrict(place); setWard(undefined); }}
-              />
-            ) : (
-              <label>Quận/huyện
-                <select disabled><option>Chọn tỉnh trước</option></select>
-              </label>
-            )}
-          </div>
-          {district && (
-            <PlaceSelect
-              key={district.code}
-              label="Xã/phường"
-              query={`?district=${district.code}`}
-              disabled={failed}
-              onError={showManualEntry}
-              onSelect={setWard}
+              onSelect={setProvince}
             />
           )}
+          {(manual || failed) && (
+            <label>
+              Tỉnh/thành phố
+              <input
+                ref={streetInput}
+                name="address"
+                required
+                maxLength={120}
+                autoComplete="address-level1"
+                placeholder="Nhập tên tỉnh/thành phố"
+                value={street}
+                onChange={(event) => setStreet(event.target.value)}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "order-error" : undefined}
+              />
+            </label>
+          )}
+          {!manual && !failed && <input type="hidden" name="address" value={province?.label ?? ""} />}
+        </>
+      ) : (
+        <>
+          {failed && <p role="status">Không tải được danh mục địa chỉ. Bạn có thể nhập địa chỉ đầy đủ.</p>}
+          {manual && (
+            <p className="store-muted">
+              Nhập số nhà, thôn/xóm, xã/phường và tỉnh/thành phố hiện tại. CSKH xác nhận trước khi giao hàng.
+            </p>
+          )}
+          {!manual && (
+            <>
+              <small>Địa chỉ cũ trước sáp nhập</small>
+              <div className="order-address-row">
+                <PlaceSelect
+                  label="Tỉnh/thành phố"
+                  query="?scheme=legacy"
+                  allowedCodes={centralHighlandProvinceCodes}
+                  onOther={() => {
+                    setProvince(undefined);
+                    setDistrict(undefined);
+                    setWard(undefined);
+                    setManual(true);
+                  }}
+                  disabled={failed}
+                  onError={showManualEntry}
+                  onSelect={(place) => {
+                    setProvince(place);
+                    setDistrict(undefined);
+                    setWard(undefined);
+                  }}
+                />
+                {province ? (
+                  <PlaceSelect
+                    key={province.code}
+                    label="Quận/huyện"
+                    query={`?province=${province.code}`}
+                    disabled={failed}
+                    onError={showManualEntry}
+                    onSelect={(place) => {
+                      setDistrict(place);
+                      setWard(undefined);
+                    }}
+                  />
+                ) : (
+                  <label>
+                    Quận/huyện
+                    <select disabled>
+                      <option>Chọn tỉnh trước</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+              {district && (
+                <PlaceSelect
+                  key={district.code}
+                  label="Xã/phường"
+                  query={`?district=${district.code}`}
+                  disabled={failed}
+                  onError={showManualEntry}
+                  onSelect={setWard}
+                />
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            className="premium-link"
+            onClick={() => {
+              // Reading the live DOM also preserves input typed before hydration.
+              if (streetInput.current) setStreet(streetInput.current.value);
+              setManual(!manual);
+              setFailed(false);
+              setProvince(undefined);
+              setDistrict(undefined);
+              setWard(undefined);
+            }}
+          >
+            {manual ? "Chọn địa chỉ từ danh sách" : "Nhập địa chỉ đầy đủ"}
+          </button>
+          {(manual || failed || ward) && (
+            <label>
+              {manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
+              <input
+                ref={streetInput}
+                name="address"
+                required
+                maxLength={800}
+                autoComplete="street-address"
+                value={street}
+                onChange={(event) => setStreet(event.target.value)}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "order-error" : undefined}
+              />
+            </label>
+          )}
+          <input type="hidden" name="address_area" value={suffix} />
         </>
       )}
-      <button
-        type="button"
-        className="premium-link"
-        onClick={() => {
-          // Reading the live DOM also preserves input typed before hydration.
-          if (streetInput.current) setStreet(streetInput.current.value);
-          setManual(!manual);
-          setFailed(false);
-          setProvince(undefined);
-          setDistrict(undefined);
-          setWard(undefined);
-        }}
-      >
-        {manual ? "Chọn địa chỉ từ danh sách" : "Nhập địa chỉ đầy đủ"}
-      </button>
-      {(manual || failed || ward) && (
-        <label>
-          {manual || failed ? "Địa chỉ đầy đủ" : "Số nhà, đường hoặc thôn/ấp"}
-          <input
-            ref={streetInput}
-            name="address"
-            required
-            maxLength={800}
-            autoComplete="street-address"
-            value={street}
-            onChange={(event) => setStreet(event.target.value)}
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? "order-error" : undefined}
-          />
-        </label>
-      )}
-      <input type="hidden" name="address_area" value={suffix} />
     </fieldset>
   );
 }

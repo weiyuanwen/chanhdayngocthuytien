@@ -170,6 +170,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.premium-header[data-home="false"] .premium-nav-phone {
+  color: var(--forest, #193327);
+}
 .premium-mega {
   display: grid;
   grid-template-rows: 0fr;

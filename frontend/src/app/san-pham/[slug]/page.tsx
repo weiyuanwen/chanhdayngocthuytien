@@ -157,7 +157,7 @@ async function PageContent({ params }: Props) {
         "@type": "Offer", url: canonical, price: Number(product.price), priceCurrency: "VND",
       } : undefined,
     }} />
-    <PremiumHeader home={false} showCart={false} />
+    <PremiumHeader home={false} />
     <main className="article-page">
     <article className="article-detail seedling-detail">
       <Breadcrumb current={product.name} parents={[{ href: "/#san-pham", label: "Cây giống" }]} />
