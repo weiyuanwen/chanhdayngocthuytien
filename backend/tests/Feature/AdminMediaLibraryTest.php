@@ -12,6 +12,7 @@ use App\Support\MediaLibrary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -19,6 +20,34 @@ use Tests\TestCase;
 class AdminMediaLibraryTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_cover_upload_is_converted_to_webp_before_being_registered(): void
+    {
+        Storage::fake('public');
+
+        $asset = MediaLibrary::registerWebp(UploadedFile::fake()->image('cover.png', 32, 24), destination: 'public');
+
+        $this->assertSame('image/webp', $asset->mime_type);
+        $this->assertStringEndsWith('.webp', $asset->path);
+        $this->assertSame('image/webp', getimagesize(Storage::disk('public')->path($asset->path))['mime']);
+    }
+
+    public function test_cover_upload_does_not_fall_back_to_local_storage_when_r2_is_unconfigured(): void
+    {
+        Storage::fake('public');
+
+        try {
+            MediaLibrary::registerWebp(UploadedFile::fake()->image('cover.png', 32, 24));
+            $this->fail('The cover upload must require a working R2 configuration.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra cấu hình trong Cài đặt.',
+                $exception->errors()['upload'][0],
+            );
+        }
+
+        $this->assertDatabaseCount('media_assets', 0);
+    }
 
     private function validImage(): UploadedFile
     {

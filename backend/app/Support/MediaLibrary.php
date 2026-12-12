@@ -92,6 +92,55 @@ final class MediaLibrary
         return self::store($file->getRealPath(), $file->getClientOriginalName(), $mime, $file->getSize(), $userId);
     }
 
+    public static function registerWebp(UploadedFile $file, ?int $userId = null, string $destination = 'r2'): MediaAsset
+    {
+        if (! $file->isValid() || $file->getSize() > 8 * 1024 * 1024 || $file->getSize() < 1) {
+            throw ValidationException::withMessages(['upload' => 'Ảnh phải hợp lệ, không rỗng và nhỏ hơn 8 MB.']);
+        }
+
+        $source = $file->getRealPath();
+        $size = $source ? @getimagesize($source) : false;
+        if (! $size || ! isset(self::MIMES[$size['mime']]) || $size[0] * $size[1] > 24_000_000) {
+            throw ValidationException::withMessages(['upload' => 'Chỉ nhận ảnh JPEG, PNG, WebP hoặc AVIF hợp lệ, tối đa 24 triệu điểm ảnh.']);
+        }
+
+        $gdSupportsImage = extension_loaded('gd') && function_exists('imagewebp')
+            && ($size['mime'] !== 'image/avif' || function_exists('imagecreatefromavif'));
+        if (! $gdSupportsImage && ! extension_loaded('imagick')) {
+            throw ValidationException::withMessages(['upload' => 'Máy chủ chưa có bộ xử lý để chuyển ảnh sang WebP.']);
+        }
+
+        try {
+            $image = (new ImageManager($gdSupportsImage ? GdDriver::class : ImagickDriver::class, decodeAnimation: false, strip: true))
+                ->read($source)
+                ->toWebp(quality: 82);
+            $encoded = (string) $image;
+        } catch (ImageException) {
+            throw ValidationException::withMessages(['upload' => 'Không đọc hoặc chuyển được ảnh sang WebP. Hãy thử ảnh khác.']);
+        }
+
+        if ($encoded === '' || strlen($encoded) > 8 * 1024 * 1024) {
+            throw ValidationException::withMessages(['upload' => 'Ảnh WebP sau khi chuyển phải nhỏ hơn 8 MB.']);
+        }
+
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'ntt-cover-');
+        if ($temporaryPath === false) {
+            throw ValidationException::withMessages(['upload' => 'Không thể xử lý ảnh lúc này. Hãy thử lại.']);
+        }
+
+        try {
+            if (file_put_contents($temporaryPath, $encoded) !== strlen($encoded)) {
+                throw ValidationException::withMessages(['upload' => 'Không thể xử lý ảnh lúc này. Hãy thử lại.']);
+            }
+
+            $filename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME).'.webp';
+
+            return self::store($temporaryPath, $filename, 'image/webp', strlen($encoded), $userId, destination: $destination);
+        } finally {
+            @unlink($temporaryPath);
+        }
+    }
+
     public static function registerStored(string $source, ?int $userId = null, ?string $destination = null, bool $rejectDuplicate = false): MediaAsset
     {
         $disk = Storage::disk('public');

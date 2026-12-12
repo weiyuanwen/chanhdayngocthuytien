@@ -12,14 +12,45 @@ use App\Models\MediaAsset;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Illuminate\Support\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class ArticlePublishingTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_article_list_shows_newest_created_articles_first_by_default(): void
+    {
+        $editor = User::factory()->create(['email' => 'article-list@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $older = Article::create([
+            'title' => 'Bài cũ hơn',
+            'slug' => 'bai-cu-hon',
+            'created_at' => Carbon::parse('2026-12-10 09:00:00'),
+            'updated_at' => Carbon::parse('2026-12-10 09:00:00'),
+        ]);
+        $newest = Article::create([
+            'title' => 'Bài mới nhất',
+            'slug' => 'bai-moi-nhat',
+            'created_at' => Carbon::parse('2026-12-11 09:00:00'),
+            'updated_at' => Carbon::parse('2026-12-11 09:00:00'),
+        ]);
+
+        $records = Livewire::test(\App\Filament\Resources\Articles\Pages\ListArticles::class)
+            ->searchTable('Bài')
+            ->instance()
+            ->getTableRecords();
+
+        $this->assertSame([$newest->id, $older->id], $records->pluck('id')->all());
+    }
 
     public function test_admin_can_save_article_metadata_and_see_the_preview(): void
     {
@@ -135,6 +166,47 @@ class ArticlePublishingTest extends TestCase
             ])
             ->assertHasNoFormErrors()
             ->assertSee('src="https://media.example.test/'.$r2Path.'"', false);
+    }
+
+    public function test_article_cover_upload_field_supports_pasting_images(): void
+    {
+        $editor = User::factory()->create(['email' => 'cover-paste@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $livewire = Livewire::test(CreateArticle::class);
+        $cover = $livewire->instance()->form->getComponent(
+            fn ($field): bool => $field instanceof Select && $field->getStatePath() === 'data.image_url',
+        );
+        $upload = $cover?->getCreateOptionActionForm($livewire->instance()->form)[0] ?? null;
+
+        $this->assertNotNull($upload);
+        $this->assertTrue($upload->isPasteable());
+        $this->assertContains('image/webp', $upload->getAcceptedFileTypes() ?? []);
+    }
+
+    public function test_article_cover_upload_requires_r2_instead_of_falling_back_to_local_storage(): void
+    {
+        $editor = User::factory()->create(['email' => 'cover-cloud@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $livewire = Livewire::test(CreateArticle::class);
+        $cover = $livewire->instance()->form->getComponent(
+            fn ($field): bool => $field instanceof Select && $field->getStatePath() === 'data.image_url',
+        );
+
+        try {
+            $cover->getCreateOptionUsing()(['upload' => UploadedFile::fake()->image('cover.png', 32, 24)]);
+            $this->fail('The article cover action must upload to R2.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                'Không tải được ảnh lên Cloudflare R2. Hãy kiểm tra cấu hình trong Cài đặt.',
+                $exception->errors()['upload'][0],
+            );
+        }
+
+        $this->assertDatabaseCount('media_assets', 0);
     }
 
     public function test_editor_can_update_existing_rich_text_image_inside_article_builder(): void

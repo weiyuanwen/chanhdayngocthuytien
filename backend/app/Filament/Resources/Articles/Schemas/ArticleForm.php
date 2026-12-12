@@ -165,7 +165,9 @@ class ArticleForm
                 ->createOptionForm(fn (): ?array => MediaAssetResource::canCreate() ? [
                     FileUpload::make('upload')
                         ->label('Tệp ảnh')
-                        ->helperText('JPG, PNG, WebP hoặc AVIF · tối đa 8 MB')
+                        ->helperText('Dán ảnh từ bộ nhớ tạm hoặc tải ảnh lên. Ảnh sẽ chuyển sang WebP và lưu lên Cloudflare R2.')
+                        ->pasteable()
+                        ->image()
                         ->panelLayout('compact')
                         ->imagePreviewHeight('120')
                         ->acceptedFileTypes(array_keys(MediaLibrary::MIMES))
@@ -183,7 +185,7 @@ class ArticleForm
                 ->createOptionUsing(function (array $data): string {
                     abort_unless(MediaAssetResource::canCreate(), 403);
 
-                    $asset = MediaLibrary::register($data['upload'], auth()->id());
+                    $asset = MediaLibrary::registerWebp($data['upload'], auth()->id(), destination: 'r2');
 
                     return self::coverUrl($asset) ?? throw ValidationException::withMessages([
                         'data.upload' => 'Ảnh chưa có đường dẫn công khai. Hãy kiểm tra cấu hình kho ảnh.',
