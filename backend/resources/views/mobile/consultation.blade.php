@@ -25,7 +25,7 @@
         <label class="mobile-field">
             <x-heroicon-o-user class="mobile-field-icon" aria-hidden="true" />
             <span>Họ và tên <span class="text-red-700" aria-hidden="true">*</span>
-                <input name="customer_name" autocomplete="name" placeholder="Nhập họ và tên của bác" required maxlength="160">
+                <input name="customer_name" autocomplete="name" placeholder="Nhập họ tên của anh/chị" required maxlength="160">
             </span>
         </label>
         <label class="mobile-field">

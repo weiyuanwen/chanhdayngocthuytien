@@ -48,16 +48,6 @@
             <a class="mobile-action size-11 border border-green-950/15 bg-white shadow-xs hover:bg-green-50" href="https://zalo.me/{{ $phone }}" aria-label="Nhắn Zalo">
                 <img src="{{ asset('images/zalo-icon.png') }}" alt="" width="26" height="26" class="size-[26px] shrink-0">
             </a>
-            <details>
-                <summary class="mobile-action size-11 cursor-pointer list-none hover:bg-green-50 [&::-webkit-details-marker]:hidden" aria-label="Menu">
-                    <x-heroicon-o-bars-3 class="size-6" aria-hidden="true" />
-                </summary>
-                <nav aria-label="Điều hướng" class="absolute right-4 top-full z-20 rounded-xl border border-green-950/10 bg-white p-1.5 shadow-lg">
-                    <a class="mobile-action gap-2 px-3 text-sm hover:bg-green-50" href="https://chanhdayngocthuytien.vn/?view=full">
-                        <x-heroicon-o-home class="size-5 shrink-0" aria-hidden="true" /> Trang chủ
-                    </a>
-                </nav>
-            </details>
         </div>
     </header>
     <main>
@@ -149,12 +139,12 @@
             </div>
         </section>
     </main>
-    <nav aria-label="Liên hệ nhanh" class="mobile-bar fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-xl grid-cols-[1fr_.8fr_1.15fr] gap-2 border-t border-green-950/10 bg-white px-3 pt-2 text-xs sm:text-sm">
+    <nav aria-label="Liên hệ nhanh" class="mobile-bar fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-xl grid-cols-[1fr_1fr_1.15fr] gap-2 border-t border-green-950/10 bg-white px-3 pt-2 text-xs sm:text-sm">
         <a class="mobile-action gap-1.5 bg-green-800 text-white" href="tel:{{ $phone }}">
             <x-heroicon-s-phone class="size-4 shrink-0" aria-hidden="true" /> Gọi ngay
         </a>
-        <a class="mobile-action gap-1.5 border border-blue-600 text-blue-700" href="https://zalo.me/{{ $phone }}">
-            <img src="{{ asset('images/zalo-icon.png') }}" alt="" width="20" height="20" class="size-5 shrink-0"> Zalo
+        <a class="mobile-action gap-1.5 border border-green-800 text-green-900" href="https://chanhdayngocthuytien.vn/?view=full">
+            <x-heroicon-o-home class="size-4 shrink-0" aria-hidden="true" /> Trang chủ
         </a>
         <button type="button" class="mobile-action mobile-yellow gap-1.5" data-consult="">
             <x-heroicon-s-shopping-cart class="size-4 shrink-0" aria-hidden="true" /> Đặt tư vấn
