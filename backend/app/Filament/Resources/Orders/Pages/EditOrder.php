@@ -17,7 +17,7 @@ class EditOrder extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['delivery_status'] = OrderWorkflow::deliveryStatus($data['status']);
+        $data['delivery_status'] = OrderWorkflow::deliverySelection($data['status']);
 
         return $data;
     }
@@ -35,7 +35,7 @@ class EditOrder extends EditRecord
             /** @var Order $fresh */
             $fresh = Order::query()->lockForUpdate()->findOrFail($record->getKey());
             $from = $fresh->status;
-            $to = OrderWorkflow::fromDeliverySelection($from, $data['delivery_status'] ?? OrderWorkflow::deliveryStatus($from));
+            $to = OrderWorkflow::fromDeliverySelection($from, $data['delivery_status'] ?? OrderWorkflow::deliverySelection($from));
             unset($data['delivery_status']);
             $data['status'] = $to;
             if ($fresh->submitted_via_order_api) {

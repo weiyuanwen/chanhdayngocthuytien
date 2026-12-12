@@ -25,7 +25,7 @@ class CreateOrder extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['status'] = OrderWorkflow::fromDeliverySelection('pending_confirmation', $data['delivery_status'] ?? 'pending_confirmation');
+        $data['status'] = OrderWorkflow::fromDeliverySelection(null, $data['delivery_status'] ?? 'pending_confirmation');
         unset($data['delivery_status']);
         $data = app(OrderAddresses::class)->normalizeForSave($data);
         $data = array_replace($data, OrderCustomer::link($data));

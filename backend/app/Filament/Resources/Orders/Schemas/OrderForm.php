@@ -101,7 +101,8 @@ class OrderForm
                         ->columns(['md' => 6])
                         ->schema([
                             Select::make('delivery_status')->columnSpan(['md' => 2])->label('Tình trạng')
-                                ->options(OrderWorkflow::DELIVERY_STATUSES)->default('pending_confirmation')
+                                ->options(fn (?Order $record): array => OrderWorkflow::deliveryOptions($record?->status))
+                                ->default(fn (): ?string => isset(OrderWorkflow::deliveryOptions()['pending_confirmation']) ? 'pending_confirmation' : null)
                                 ->required()->native(false),
                             DatePicker::make('delivery_date')->columnSpan(['md' => 2])->label('Ngày giao'),
                             DatePicker::make('closed_date')->columnSpan(['md' => 2])->label('Ngày chốt đơn'),

@@ -40,13 +40,43 @@ final class OrderWorkflow
         };
     }
 
-    public static function fromDeliverySelection(string $current, string $selected): string
+    public static function deliveryVisibility(): array
     {
-        if (! array_key_exists($selected, self::DELIVERY_STATUSES)) {
-            throw ValidationException::withMessages(['data.delivery_status' => 'Tình trạng giao hàng không hợp lệ.']);
+        return \App\Models\WebsiteSetting::current()->options['order_status_visibility'] ?? [];
+    }
+
+    public static function deliveryOptions(?string $current = null): array
+    {
+        $visibility = self::deliveryVisibility();
+        $choices = self::DELIVERY_STATUSES + OrderStatuses::options();
+        $defaults = self::DELIVERY_STATUSES + OrderStatuses::custom();
+        $visible = array_filter($choices, fn (string $code): bool => $visibility[$code] ?? isset($defaults[$code]), ARRAY_FILTER_USE_KEY);
+
+        if ($current !== null) {
+            $selection = self::deliverySelection($current, $visibility);
+            $visible[$selection] ??= $choices[$selection] ?? OrderStatuses::label($selection);
         }
 
-        return self::deliveryStatus($current) === $selected ? $current : $selected;
+        return $visible;
+    }
+
+    public static function deliverySelection(string $status, ?array $visibility = null): string
+    {
+        $visibility ??= self::deliveryVisibility();
+
+        // Keep existing delivery labels for legacy workflow statuses unless configured.
+        return array_key_exists($status, $visibility) || ! isset(\App\Models\Order::STATUSES[$status])
+            ? $status
+            : self::deliveryStatus($status);
+    }
+
+    public static function fromDeliverySelection(?string $current, string $selected): string
+    {
+        if (! array_key_exists($selected, self::deliveryOptions($current))) {
+            throw ValidationException::withMessages(['data.delivery_status' => 'Tình trạng này không còn trong danh sách chọn.']);
+        }
+
+        return $current !== null && self::deliverySelection($current) === $selected ? $current : $selected;
     }
 
     public static function canTransition(string $from, string $to): bool

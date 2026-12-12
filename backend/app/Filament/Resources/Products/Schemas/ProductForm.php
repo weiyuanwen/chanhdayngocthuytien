@@ -78,6 +78,7 @@ class ProductForm
             Section::make('Bộ ảnh chi tiết')->columnSpanFull()->schema([
                 Repeater::make('gallery_images')->label('Ảnh hiển thị theo thứ tự')
                     ->helperText('Có thể đổi ảnh gốc sang ảnh mới hoặc xóa từng dòng ảnh. Thứ tự từ trên xuống là thứ tự hiển thị trên website.')
+                    ->grid(['default' => 1, 'lg' => 3])
                     ->defaultItems(0)->maxItems(12)->addActionLabel('Thêm ảnh')
                     ->formatStateUsing(fn (?array $state, ?Product $record) => $state ?? array_map(
                         fn (array $image) => ['source' => 'existing', 'existing' => $image['url'], 'alt' => $image['alt']],

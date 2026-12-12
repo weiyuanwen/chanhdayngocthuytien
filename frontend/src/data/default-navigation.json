@@ -72,6 +72,42 @@
       ]
     },
     {
+      "label": "Dịch vụ",
+      "visible": true,
+      "links": [
+        {
+          "label": "Giống chanh dây Ngọc Thủy Tiên",
+          "href": "/giong-chanh-day-ngoc-thuy-tien",
+          "visible": true
+        },
+        {
+          "label": "Giống chanh dây tại Gia Lai",
+          "href": "/giong-chanh-day-gia-lai",
+          "visible": true
+        },
+        {
+          "label": "Giống chanh dây tại Đắk Lắk",
+          "href": "/giong-chanh-day-dak-lak",
+          "visible": true
+        },
+        {
+          "label": "Giống chanh dây tại Kon Tum",
+          "href": "/giong-chanh-day-kon-tum",
+          "visible": true
+        },
+        {
+          "label": "Giống chanh dây tại Đắk Nông",
+          "href": "/giong-chanh-day-dak-nong",
+          "visible": true
+        },
+        {
+          "label": "Giống chanh dây tại Lâm Đồng",
+          "href": "/giong-chanh-day-lam-dong",
+          "visible": true
+        }
+      ]
+    },
+    {
       "label": "Kỹ thuật",
       "visible": true,
       "links": [

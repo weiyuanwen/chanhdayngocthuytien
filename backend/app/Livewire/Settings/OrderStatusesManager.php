@@ -3,10 +3,13 @@
 namespace App\Livewire\Settings;
 
 use App\Models\CustomOrderStatus;
+use App\Models\WebsiteSetting;
 use App\Support\AdminPermission;
 use App\Support\OrderStatuses;
+use App\Support\OrderWorkflow;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class OrderStatusesManager extends Component
@@ -103,6 +106,29 @@ class OrderStatusesManager extends Component
         Notification::make()->success()->title('Đã ẩn tình trạng đơn hàng')->body('Đơn cũ vẫn giữ nguyên tên tình trạng này.')->send();
     }
 
+    public function toggleVisibility(string $code): void
+    {
+        $this->authorizeSettings();
+        abort_unless(array_key_exists($code, OrderStatuses::options()), 404);
+
+        DB::transaction(function () use ($code): void {
+            WebsiteSetting::query()->insertOrIgnore(['id' => 1, 'options' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+            $setting = WebsiteSetting::query()->lockForUpdate()->findOrFail(1);
+            $options = $setting->options ?? [];
+            $visible = OrderWorkflow::deliveryOptions();
+
+            if (isset($visible[$code]) && count($visible) === 1) {
+                Notification::make()->warning()->title('Cần giữ ít nhất một tình trạng để tạo đơn')->send();
+
+                return;
+            }
+
+            $options['order_status_visibility'][$code] = ! isset($visible[$code]);
+            $setting->options = $options;
+            $setting->save();
+        }, 3);
+    }
+
     public function render()
     {
         $this->authorizeSettings();
@@ -113,6 +139,7 @@ class OrderStatusesManager extends Component
 
         return view('livewire.settings.order-statuses-manager', [
             'statuses' => $systemStatuses->concat($customStatuses),
+            'visibleOptions' => OrderWorkflow::deliveryOptions(),
         ]);
     }
 

@@ -23,7 +23,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -34,6 +33,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder as Query;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ArticleForm
@@ -43,6 +43,7 @@ class ArticleForm
         return $schema->columns(1)->components([
             Tabs::make('Soạn bài')->tabs([
                 self::writingTab(),
+                self::coverTab(),
                 self::reviewTab(),
                 self::publishingTab(),
             ]),
@@ -85,7 +86,6 @@ class ArticleForm
                         ->url(fn (): string => ArticleCategoryResource::getUrl('index'))
                         ->openUrlInNewTab())
                     ->helperText('Có thể chọn nhiều chuyên mục. Thêm hoặc sửa danh sách tại Bài viết → Chuyên mục.'),
-                self::coverPicker(),
                 Builder::make('content_blocks')
                     ->label('Nội dung bài viết')
                     ->addActionLabel('Thêm đoạn văn, ảnh hoặc video')
@@ -143,12 +143,12 @@ class ArticleForm
             ]);
     }
 
-    private static function coverPicker(): Group
+    private static function coverTab(): Tab
     {
-        return Group::make([
+        return Tab::make('Ảnh bìa')->schema([
             Select::make('image_url')
                 ->label('Ảnh bìa')
-                ->placeholder('Chọn ảnh từ thư viện')
+                ->placeholder('Tìm hoặc chọn ảnh trong thư viện')
                 ->allowHtml()
                 ->searchable()
                 ->options(fn (): array => self::coverOptions())
@@ -162,12 +162,34 @@ class ArticleForm
 
                     return $record?->image_url === $value ? e('Ảnh bìa hiện tại') : null;
                 })
-                ->noSearchResultsMessage('Không tìm thấy ảnh. Bạn có thể tải thêm trong Thư viện ảnh.')
-                ->helperText('Tìm theo tên tệp hoặc mô tả ảnh. Ảnh CL R2 cần có tên miền phân phối công khai.')
-                ->hintAction(Action::make('openCoverLibrary')
-                    ->label('Mở thư viện ảnh')
-                    ->url(fn (): string => MediaAssetResource::getUrl('index'))
-                    ->openUrlInNewTab())
+                ->createOptionForm(fn (): ?array => MediaAssetResource::canCreate() ? [
+                    FileUpload::make('upload')
+                        ->label('Tệp ảnh')
+                        ->helperText('JPG, PNG, WebP hoặc AVIF · tối đa 8 MB')
+                        ->panelLayout('compact')
+                        ->imagePreviewHeight('120')
+                        ->acceptedFileTypes(array_keys(MediaLibrary::MIMES))
+                        ->maxSize(8192)
+                        ->storeFiles(false)
+                        ->required(),
+                ] : null)
+                ->createOptionModalHeading('Tải ảnh bìa mới')
+                ->createOptionAction(fn (Action $action): Action => $action
+                    ->button()
+                    ->color('primary')
+                    ->label('Tải ảnh mới')
+                    ->modalWidth('sm')
+                    ->modalSubmitActionLabel('Tải lên và chọn'))
+                ->createOptionUsing(function (array $data): string {
+                    abort_unless(MediaAssetResource::canCreate(), 403);
+
+                    $asset = MediaLibrary::register($data['upload'], auth()->id());
+
+                    return self::coverUrl($asset) ?? throw ValidationException::withMessages([
+                        'data.upload' => 'Ảnh chưa có đường dẫn công khai. Hãy kiểm tra cấu hình kho ảnh.',
+                    ]);
+                })
+                ->noSearchResultsMessage('Không tìm thấy ảnh. Bạn có thể tải ảnh mới ngay tại đây.')
                 ->live(),
             View::make('filament.articles.cover-preview')
                 ->viewData(fn (Get $get): array => ['path' => $get->string('image_url')]),
@@ -359,4 +381,5 @@ class ArticleForm
                 ->default(true),
         ]);
     }
+
 }

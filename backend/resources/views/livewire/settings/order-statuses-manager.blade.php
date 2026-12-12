@@ -12,6 +12,11 @@
         .order-status-manager__row:hover { background: #fafafa; }
         .order-status-manager__name { margin: 0; overflow: hidden; color: #111827; font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
         .order-status-manager__meta { margin: 3px 0 0; color: #6b7280; font-size: 12px; line-height: 18px; }
+        .order-status-manager__switch { appearance: none; display: inline-block; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: #64748b; cursor: pointer; position: relative; vertical-align: middle; }
+        .order-status-manager__switch::before { content: ""; position: absolute; inset: 3px auto auto 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+        .order-status-manager__switch:checked { background: #24583e; }
+        .order-status-manager__switch:checked::before { transform: translateX(16px); }
+        .order-status-manager__switch:focus-visible { outline: 2px solid #64748b; outline-offset: 3px; }
         .order-status-manager__fixed { display: inline-flex; align-items: center; gap: 6px; color: #6b7280; font-size: 12px; }
         .order-status-manager__fixed svg { width: 15px; height: 15px; }
         .order-status-manager__empty { padding: 28px 16px; color: #6b7280; font-size: 13px; text-align: center; }
@@ -59,13 +64,13 @@
         <div class="order-status-manager__list">
             <div class="order-status-manager__columns">
                 <span>Tên tình trạng</span>
-                <span>Phân loại</span>
+                <span>Hiện trong danh sách chọn</span>
                 <span class="text-right">Thao tác</span>
             </div>
 
             <div role="list" aria-label="Danh sách tình trạng đơn hàng">
                 @forelse ($statuses as $status)
-                    <div role="listitem" wire:key="order-status-{{ $status['code'] }}" class="order-status-manager__row">
+                    <div role="listitem" wire:key="order-status-{{ $status['code'] }}-{{ isset($visibleOptions[$status['code']]) ? 'on' : 'off' }}" class="order-status-manager__row">
                         <div class="order-status-manager__row-main">
                             <p class="order-status-manager__name">{{ $status['label'] }}</p>
                             @if (! $status['custom'])
@@ -74,11 +79,13 @@
                         </div>
 
                         <div class="order-status-manager__row-type">
-                            @if ($status['custom'])
-                                <x-filament::badge color="primary">Tùy chỉnh</x-filament::badge>
-                            @else
-                                <x-filament::badge color="gray">Mặc định</x-filament::badge>
-                            @endif
+                            <input type="checkbox" role="switch" class="order-status-manager__switch"
+                                aria-label="Hiện trong danh sách chọn: {{ $status['label'] }}"
+                                @checked(isset($visibleOptions[$status['code']]))
+                                wire:change="toggleVisibility('{{ $status['code'] }}')"
+                                wire:loading.attr="disabled"
+                                wire:target="toggleVisibility"
+                            >
                         </div>
 
                         <div class="order-status-manager__row-action">
@@ -103,7 +110,7 @@
             </div>
         </div>
 
-        <p class="order-status-manager__footnote">Tình trạng mặc định gắn với quy trình giao hàng và thống kê nên không thể đổi tên hoặc xóa. Tình trạng tùy chỉnh có thể sửa hoặc ẩn; lịch sử các đơn cũ vẫn được giữ.</p>
+        <p class="order-status-manager__footnote">Tình trạng mặc định gắn với quy trình giao hàng và thống kê nên không thể đổi tên hoặc xóa. Công tắc chỉ thay đổi danh sách chọn trên form đơn hàng. Các đơn cũ vẫn giữ tình trạng đã lưu.</p>
     </section>
 
     <x-filament::modal id="add-order-status" heading="Thêm tình trạng đơn hàng" description="Tình trạng mới sẽ xuất hiện trong đơn hàng và khi nhập CSV hoặc Excel." width="md">

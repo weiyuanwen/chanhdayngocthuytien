@@ -204,7 +204,7 @@ class WebsiteSettings extends Page
         unset($data['ga4_json'], $data['pagespeed_key'], $data['clear_google_credentials']);
 
         $setting->id = 1;
-        $setting->options = $data;
+        $setting->options = $data + array_intersect_key($setting->options ?? [], ['order_status_visibility' => true]);
         if ($clearCredentials && $setting->exists) {
             // Clear the old ciphertext without trying to decrypt it during change detection.
             $setting->credentials = $credentials === [] ? null : $credentials;

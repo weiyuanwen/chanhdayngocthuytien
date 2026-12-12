@@ -1,3 +1,4 @@
+import overview from "./seedling-overview.module.css";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { showsPolicySummary } from "@/lib/policy-page";
@@ -22,7 +23,7 @@ const short=(s:string,max=210)=>s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/
 const cardProducts=products.map(p=>({slug:p.slug,title:p.title,image:p.image,price:p.price||0,regularPrice:p.regularPrice||0}));
 const policy=(s:string)=>s.startsWith("chinh-sach-")||["giai-quyet-phan-anh-yeu-cau-khieu-nai","giao-hang-van-chuyen","thoa-thuan-nguoi-dung"].includes(s);
 export function generateStaticParams(){return [...new Set([...pages,...products].map(r=>r.slug).concat(Object.keys(aliases)))].map(slug=>({slug}));}
-const appPageSlugs = new Set(["cua-hang", "giong-chanh-day-ngoc-thuy-tien", "gio-hang", "thanh-toan", "tai-khoan", "video-ky-thuat", "lien-he"]);
+const appPageSlugs = new Set(["cua-hang", "gio-hang", "thanh-toan", "tai-khoan", "video-ky-thuat", "lien-he"]);
 
 function managedPage(slug: string) {
   if (appPageSlugs.has(slug) || Object.hasOwn(aliases, slug) || getProduct(slug)) return null;
@@ -69,11 +70,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const metadata = pageMetadata({
       path: "/" + slug,
       title: adminPage?.title ?? copy?.title ?? record.title,
-      description: copy?.description ?? (adminPage?.summary?.trim() || description(record)),
+      description: adminPage?.summary?.trim() || copy?.description || description(record),
       image: record.image || record.extraImages[0],
   });
   return {
     ...metadata,
+    ...(slug === "giong-chanh-day-ngoc-thuy-tien"
+      ? { title: { absolute: adminPage?.title ?? record.title } }
+      : {}),
     ...(["gio-hang", "thanh-toan", "tai-khoan"].includes(slug)
       ? { robots: { index: false, follow: true } }
       : {}),
@@ -95,7 +99,37 @@ export default async function Page({params}:Props){const {slug}=await params;if(
   if (await hasLegacyArticle(slug)) permanentRedirect("/bai-viet/" + slug);
   notFound();
  }
- if(["cua-hang","giong-chanh-day-ngoc-thuy-tien"].includes(slug))return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Cây giống chanh dây"/><header className="store-intro"><h1>{slug==="cua-hang"?"Cửa hàng cây giống chanh dây":"Cây giống chanh dây Ngọc Thủy Tiên"}</h1><p>Tìm hiểu bốn dòng cây giống Ngọc Thủy Tiên. Chọn đúng giống theo điều kiện canh tác và mục tiêu của nhà vườn.</p><Link prefetch={false} className="premium-link" href="/#tinh-so-luong-cay">Tính số lượng cây cần trồng</Link> · <Link prefetch={false} className="premium-link" href="/gio-hang">Giỏ hàng</Link></header><ProductGrid/>{r.html.trim()&&slug!=="cua-hang"&&<div className="store-prose" dangerouslySetInnerHTML={{__html:r.html}}/>}</div></StorefrontShell>;
+ if (slug === "giong-chanh-day-ngoc-thuy-tien") {
+  return (
+   <StorefrontShell>
+    <div className="store-wrap">
+     <Breadcrumb title={r.title} />
+     <header className={overview.intro}>
+      <div className="store-intro">
+       <h1>{r.title}</h1>
+       <p>{r.summary?.trim() || "Khám phá các giống chanh dây và chọn giống phù hợp với vườn của bạn."}</p>
+       <div className={overview.actions}>
+        <Link href="/#tinh-so-luong-cay" className="store-secondary">Tính số cây cần trồng</Link>
+        <Link href="/gio-hang" className="premium-link">Giỏ hàng</Link>
+       </div>
+      </div>
+      <Image src="/images/nursery/nursery-800.webp" alt="Vườn ươm cây giống Ngọc Thủy Tiên" width={800} height={450} sizes="(max-width: 720px) 90vw, 38vw" className={overview.photo} />
+     </header>
+     <section aria-labelledby="seedling-options">
+      <h2 id="seedling-options" className={overview.sectionTitle}>Các giống chanh dây</h2>
+      <ProductGrid />
+     </section>
+     {r.html.trim() && (
+      <section className={overview.details} aria-labelledby="nursery-contact-title">
+       <h2 id="nursery-contact-title">Thông tin nhà vườn và kênh liên hệ</h2>
+       <div className="store-prose" dangerouslySetInnerHTML={{ __html: r.html }} />
+      </section>
+     )}
+    </div>
+   </StorefrontShell>
+  );
+ }
+ if (slug === "cua-hang") return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Cây giống chanh dây"/><header className="store-intro"><h1>Cửa hàng cây giống chanh dây</h1><p>Tìm hiểu bốn dòng cây giống Ngọc Thủy Tiên. Chọn đúng giống theo điều kiện canh tác và mục tiêu của nhà vườn.</p><Link prefetch={false} className="premium-link" href="/#tinh-so-luong-cay">Tính số lượng cây cần trồng</Link> · <Link prefetch={false} className="premium-link" href="/gio-hang">Giỏ hàng</Link></header><ProductGrid/></div></StorefrontShell>;
  if(["gio-hang","thanh-toan"].includes(slug))return <StorefrontShell><div className="store-wrap"><Breadcrumb title={r.title}/><header className="store-intro"><p className="store-kicker">CÂY GIỐNG NGỌC THỦY TIÊN</p><h1>{r.title}</h1></header><CartCheckout products={cardProducts} checkout={slug==="thanh-toan"}/></div></StorefrontShell>;
  if(slug==="tai-khoan")return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Tài khoản"/><header className="store-intro"><h1>Hỗ trợ đơn hàng</h1><p>Đặt cây giống không cần tài khoản. Đội ngũ chăm sóc khách hàng xác nhận đơn qua số điện thoại đã cung cấp.</p></header><div className="store-callout"><h2>Cần tra cứu đơn hàng cũ?</h2><p>Hệ thống tài khoản cũ chưa được chuyển sang website mới. Vui lòng liên hệ CSKH; không nhập mật khẩu WordPress tại đây.</p><a className="premium-primary" href="tel:0987358181">Gọi chăm sóc khách hàng</a><Link prefetch={false} href="/gio-hang">Giỏ hàng</Link></div></div></StorefrontShell>;
  if(slug==="video-ky-thuat")return <StorefrontShell><div className="store-wrap"><Breadcrumb title="Video kỹ thuật"/><header className="store-intro"><h1>Video kỹ thuật trồng chanh dây</h1><p>Hướng dẫn trồng, chăm sóc và bảo vệ cây chanh dây.</p></header><TechnicalVideos videos={videos}/><div className="store-prose" dangerouslySetInnerHTML={{__html:r.html}}/></div></StorefrontShell>;
