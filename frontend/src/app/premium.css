@@ -165,13 +165,11 @@
   min-height: 42px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: var(--lemon);
+  background: var(--logo-red, #9f111d);
+  color: #fff;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-}
-.premium-header[data-home="false"] .premium-nav-phone {
-  color: var(--forest, #193327);
 }
 .premium-mega {
   display: grid;
