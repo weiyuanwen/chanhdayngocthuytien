@@ -110,7 +110,10 @@ class ArticleForm
                                         && preg_match('~^'.MediaLibrary::EDITORIAL_PATH.'$~D', $file)
                                         ? ArticleImages::PREFIX.$file : null,
                                 )
-                                ->preventFileAttachmentPathTampering()
+                                ->preventFileAttachmentPathTampering(
+                                    allowFilePathUsing: fn (string $file): bool => preg_match('~^'.MediaLibrary::EDITORIAL_PATH.'$~D', $file) === 1
+                                        && MediaLibrary::findByPublishedPath($file) !== null,
+                                )
                                 ->live(debounce: 800)->required(),
                         ]),
                         Block::make('image')->label('Ảnh')->schema([
@@ -275,12 +278,31 @@ class ArticleForm
                     Textarea::make('social_description')->label('Mô tả chia sẻ')->maxLength(320)->live(onBlur: true),
                     AdminImageUpload::configure(
                         FileUpload::make('social_image_path')->label('Ảnh chia sẻ')->disk('public')
-                            ->directory('articles/social')->visibility('public')->preventFilePathTampering(),
+                            ->directory('articles/social')->visibility('public')->preventFilePathTampering()
+                            ->getUploadedFileUsing(function (FileUpload $component, string $file, ?Article $record): ?array {
+                                if ($record?->social_image_path !== $file
+                                    || ! preg_match('~^articles/social/[a-f0-9-]{36}\\.(?:jpg|png|webp)$~D', $file)
+                                    || ! $component->getDisk()->exists($file)) {
+                                    return null;
+                                }
+
+                                $info = $component->getUploadedFile($file, null);
+                                if ($info) {
+                                    $info['url'] = route('admin.articles.image', [$record, basename($file)], absolute: false);
+                                }
+
+                                return $info;
+                            }),
                         1200,
                         630,
                         '40:21',
                         jpeg: true,
                     )->helperText('Ảnh ngang 1.200 × 630. Bấm nút sửa ảnh để chọn phần hiển thị khi chia sẻ.'),
+                    View::make('filament.articles.social-image-preview')
+                        ->viewData(fn (Get $get, ?Article $record): array => [
+                            'url' => self::socialImagePreviewUrl($get, $record),
+                            'alt' => $get->string('social_image_alt'),
+                        ]),
                     TextInput::make('social_image_alt')->label('Mô tả ảnh chia sẻ')->maxLength(255),
                     View::make('filament.articles.metadata-preview')
                         ->columnSpanFull()
@@ -291,6 +313,24 @@ class ArticleForm
                         ]),
                 ]),
         ]);
+    }
+
+    private static function socialImagePreviewUrl(Get $get, ?Article $record): ?string
+    {
+        if (! $record) {
+            return null;
+        }
+
+        $state = $get('social_image_path');
+        $paths = is_array($state) ? array_values($state) : [$state];
+        $path = collect($paths)->first(fn ($value): bool => is_string($value)
+            && preg_match('~^articles/social/[a-f0-9-]{36}\\.(?:jpg|png|webp)$~D', $value) === 1);
+
+        if (! is_string($path) || $record->social_image_path !== $path || ! Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return route('admin.articles.image', [$record, basename($path)], absolute: false);
     }
 
     private static function publishingTab(): Tab

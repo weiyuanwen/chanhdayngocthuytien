@@ -11,6 +11,7 @@ use App\Models\ArticleCategory;
 use App\Models\MediaAsset;
 use App\Models\User;
 use App\Models\WebsiteSetting;
+use Filament\Forms\Components\FileUpload;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -134,6 +135,88 @@ class ArticlePublishingTest extends TestCase
             ])
             ->assertHasNoFormErrors()
             ->assertSee('src="https://media.example.test/'.$r2Path.'"', false);
+    }
+
+    public function test_editor_can_update_existing_rich_text_image_inside_article_builder(): void
+    {
+        Storage::fake('public');
+        $editor = User::factory()->create(['email' => 'rich-image@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $path = 'editorial/aa/aaaaaaaaaaaa.webp';
+        Storage::disk('public')->put($path, 'image bytes');
+        MediaAsset::create([
+            'disk' => 'public', 'path' => $path, 'filename' => 'article-image.webp',
+            'mime_type' => 'image/webp', 'size_bytes' => 11,
+            'sha256' => hash('sha256', 'image bytes'),
+        ]);
+        $blockId = '64a83b1a-1efe-42ef-8d2a-2cd0e293a8b1';
+        $html = '<p>Đã đăng <img src="/api/anh-bai-viet/'.$path.'" data-id="'.$path.'"></p>';
+        $article = Article::create([
+            'title' => 'Bài có ảnh nội dung', 'slug' => 'bai-co-anh-noi-dung',
+            'content_blocks' => [$blockId => ['type' => 'rich_text', 'data' => ['html' => $html]]],
+        ]);
+
+        Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+            ->fillForm(['content_blocks' => [$blockId => ['type' => 'rich_text', 'data' => ['html' => $html]]]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $savedHtml = collect(Article::findOrFail($article->id)->content_blocks)
+            ->firstWhere('type', 'rich_text')['data']['html'];
+        $this->assertStringContainsString($path, $savedHtml);
+    }
+
+    public function test_editor_cannot_add_an_unregistered_file_path_to_rich_text_inside_article_builder(): void
+    {
+        $editor = User::factory()->create(['email' => 'tampered-rich-image@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $blockId = '64a83b1a-1efe-42ef-8d2a-2cd0e293a8b1';
+        $html = '<p><img src="/storage/editorial/aa/bbbbbbbbbbbb.webp" data-id="editorial/aa/bbbbbbbbbbbb.webp"></p>';
+        $article = Article::create([
+            'title' => 'Bài có đường dẫn lạ', 'slug' => 'bai-co-duong-dan-la',
+            'content_blocks' => [$blockId => ['type' => 'rich_text', 'data' => ['html' => '<p>Nội dung</p>']]],
+        ]);
+
+        $component = Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+            ->fillForm(['content_blocks' => [$blockId => ['type' => 'rich_text', 'data' => ['html' => $html]]]])
+            ->call('save')
+            ->assertHasFormErrors();
+
+        $this->assertStringContainsString('Đường dẫn tệp của nội dung không được phép.', $component->errors()->first());
+    }
+
+    public function test_existing_social_image_has_a_loadable_preview_in_the_article_editor(): void
+    {
+        Storage::fake('public');
+        $editor = User::factory()->create(['email' => 'social-image@chanhdayngocthuytien.vn']);
+        $editor->forceFill(['admin_role' => 'editor'])->save();
+        $this->actingAs($editor);
+
+        $path = 'articles/social/123e4567-e89b-42d3-a456-426614174000.jpg';
+        Storage::disk('public')->put($path, base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9k=', true));
+        $article = Article::create([
+            'title' => 'Bài có ảnh chia sẻ', 'slug' => 'bai-co-anh-chia-se',
+            'social_image_path' => $path,
+        ]);
+
+        $previewUrl = route('admin.articles.image', [$article, basename($path)], absolute: false);
+        $component = Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()]);
+        $this->assertStringContainsString('src="'.$previewUrl.'"', $component->html());
+        $upload = $component->instance()->form->getComponent(
+            fn ($field): bool => $field instanceof FileUpload && $field->getStatePath() === 'data.social_image_path',
+        );
+        $files = $upload?->getUploadedFiles() ?? [];
+        $this->assertSame($previewUrl, collect($files)->first()['url'] ?? null);
+
+        $this->get(route('admin.articles.image', [$article, basename($path)], absolute: false))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+
+        auth()->logout();
+        $this->get(route('admin.articles.image', [$article, basename($path)], absolute: false))->assertForbidden();
     }
 
     public function test_imported_articles_keep_their_slugs_and_content(): void
