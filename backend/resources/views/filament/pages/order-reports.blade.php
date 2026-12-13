@@ -42,17 +42,19 @@
         .order-period-dates { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
         .order-period-field { display: grid; gap: .25rem; min-width: 0; font-size: .8125rem; font-weight: 600; }
         .order-period-field input { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
-        .order-period-shortcuts { display: flex; align-items: end; flex-wrap: wrap; gap: .4rem; }
+        .order-period-presets { display: grid; align-content: start; gap: .45rem; }
+        .order-period-presets-label { font-size: .8125rem; font-weight: 650; color: #506459; }
+        .order-period-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: .4rem; }
         .order-period-button {
-            border: 1px solid #dce3de; border-radius: .55rem; background: transparent; padding: .45rem .6rem;
-            min-height: 2.5rem; color: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer;
+            border: 1px solid #dce3de; border-radius: .55rem; background: transparent; padding: .4rem .5rem;
+            min-height: 2.35rem; color: inherit; font-size: .78rem; font-weight: 600; line-height: 1.2; cursor: pointer;
         }
         .order-period-button:hover { background: #f0f5f1; }
         .order-period-button[aria-pressed="true"] { background: #ecf6ef; border-color: #a6cbb3; color: #18543a; }
         .order-period-button:focus-visible { outline: 2px solid #23754e; outline-offset: 2px; }
         .order-period-button:disabled { opacity: .6; cursor: wait; }
         .dark .order-period { background: #202722; border-color: #3c4940; color: #eef5ee; }
-        .dark .order-period-header p { color: #bed5c5; }
+        .dark .order-period-header p, .dark .order-period-presets-label { color: #bed5c5; }
         .dark .order-period-controls, .dark .order-period-button { border-color: #495950; }
         .dark .order-period-button:hover { background: #2d3931; }
         .dark .order-period-header .order-period-range,
@@ -140,14 +142,17 @@
                 </div>
             </form>
 
-            <div class="order-period-shortcuts" role="group" aria-label="Chọn nhanh kỳ báo cáo">
-                @foreach ($presets as $key => $preset)
-                    <button type="button" class="order-period-button"
-                        wire:click="selectPeriod('{{ $key }}')" wire:loading.attr="disabled" wire:target="selectPeriod"
-                        aria-pressed="{{ [$this->from, $this->until] === $preset['range'] ? 'true' : 'false' }}">
-                        {{ $preset['label'] }}
-                    </button>
-                @endforeach
+            <div class="order-period-presets">
+                <span class="order-period-presets-label">Chọn nhanh khoảng thời gian</span>
+                <div class="order-period-shortcuts" role="group" aria-label="Chọn nhanh kỳ báo cáo">
+                    @foreach ($presets as $key => $preset)
+                        <button type="button" class="order-period-button"
+                            wire:click="selectPeriod('{{ $key }}')" wire:loading.attr="disabled" wire:target="selectPeriod"
+                            aria-pressed="{{ [$this->from, $this->until] === $preset['range'] ? 'true' : 'false' }}">
+                            {{ $preset['label'] }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>

@@ -90,6 +90,15 @@ class OrderReports extends Page
     {
         $today = now('Asia/Ho_Chi_Minh');
         $previous = $today->copy()->subMonthNoOverflow();
+        $availableDates = Order::query()->delivered()->whereNotNull('delivery_date')
+            ->selectRaw('MIN(delivery_date) as earliest, MAX(delivery_date) as latest')
+            ->first();
+        $allTimeFrom = $availableDates?->earliest
+            ? Carbon::parse($availableDates->earliest)->toDateString()
+            : $today->toDateString();
+        $allTimeUntil = $availableDates?->latest
+            ? Carbon::parse($availableDates->latest)->toDateString()
+            : $today->toDateString();
 
         return [
             'today' => ['label' => 'Hôm nay', 'range' => [$today->toDateString(), $today->toDateString()]],
@@ -103,6 +112,13 @@ class OrderReports extends Page
             'last-30-days' => ['label' => '30 ngày gần đây', 'range' => [
                 $today->copy()->subDays(29)->toDateString(), $today->toDateString(),
             ]],
+            'last-3-months' => ['label' => '3 tháng gần đây', 'range' => [
+                $today->copy()->subMonthsNoOverflow(3)->toDateString(), $today->toDateString(),
+            ]],
+            'last-6-months' => ['label' => '6 tháng gần đây', 'range' => [
+                $today->copy()->subMonthsNoOverflow(6)->toDateString(), $today->toDateString(),
+            ]],
+            'all-time' => ['label' => 'Từ trước đến nay', 'range' => [$allTimeFrom, $allTimeUntil]],
         ];
     }
 
@@ -113,7 +129,7 @@ class OrderReports extends Page
             'until' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        if ($dates->fails() || Carbon::parse($this->from)->diffInYears(Carbon::parse($this->until)) > 10) {
+        if ($dates->fails()) {
             return ['invalidPeriod' => true, 'metrics' => [], 'charts' => [], 'presets' => $this->periodPresets(), 'topBuyersByProvince' => []];
         }
 
