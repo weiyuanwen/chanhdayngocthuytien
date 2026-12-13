@@ -11,11 +11,13 @@ use App\Filament\Resources\Orders\Schemas\OrderForm;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Support\Enums\TextSize;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class OrdersTable
 {
@@ -29,9 +31,26 @@ class OrdersTable
             ->defaultPaginationPageOption(25)
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('note')->label('GHI CHÚ')->limit(60)->wrap()->placeholder('—'),
-                TextColumn::make('customer_name')->label('TÊN KHÁCH HÀNG')->searchable(),
-                TextColumn::make('status')->label('TÌNH TRẠNG')->badge()
+                self::compactColumn(TextColumn::make('note')->label('GHI CHÚ')
+                    ->limit(42)->tooltip(fn (Order $record): ?string => $record->note)->placeholder('—'), '14rem'),
+                self::compactColumn(TextColumn::make('customer_name')->label('TÊN KHÁCH HÀNG')
+                    ->searchable()->limit(24)->tooltip(fn (Order $record): string => $record->customer_name)
+                    ->description(function (Order $record): ?HtmlString {
+                        if (! filled($record->customer_type)) {
+                            return null;
+                        }
+
+                        $label = Order::CUSTOMER_TYPES[$record->customer_type] ?? $record->customer_type;
+                        [$background, $foreground, $border] = match ($record->customer_type) {
+                            'new' => ['#ecfdf5', '#047857', '#a7f3d0'],
+                            'returning' => ['#eff6ff', '#1d4ed8', '#bfdbfe'],
+                            'dealer', 'partner' => ['#f5f3ff', '#6d28d9', '#ddd6fe'],
+                            default => ['#f3f4f6', '#4b5563', '#d1d5db'],
+                        };
+
+                        return new HtmlString('<span style="display:inline-flex;align-items:center;border:1px solid '.$border.';border-radius:9999px;background:'.$background.';padding:2px 8px;color:'.$foreground.';font-size:.6875rem;font-weight:600;line-height:1.25">'.e($label).'</span>');
+                    }), '12rem'),
+                self::compactColumn(TextColumn::make('status')->label('TÌNH TRẠNG')->badge()
                     ->formatStateUsing(fn (string $state): string => OrderWorkflow::DELIVERY_STATUSES[OrderWorkflow::deliveryStatus($state)])
                     ->color(fn (string $state): string => match ($state) {
                         'pending_confirmation' => 'warning',
@@ -39,42 +58,51 @@ class OrdersTable
                         'returned' => 'danger',
                         'completed' => 'success',
                         default => 'info',
-                    }),
-                TextColumn::make('delivery_date')->label('NGÀY GIAO')->date('d/m/Y')->sortable(),
-                TextColumn::make('varieties')->label('LOẠI GIỐNG')
-                    ->state(fn (Order $record): array => $record->items->pluck('product_name')->map(OrderForm::shortProductName(...))->all())
-                    ->listWithLineBreaks(),
-                TextColumn::make('quantities')->label('SỐ LƯỢNG')
-                    ->state(fn (Order $record): array => $record->items->map(
+                    })),
+                self::compactColumn(TextColumn::make('delivery_date')->label('NGÀY GIAO')->date('d/m/Y')->sortable()),
+                self::compactColumn(TextColumn::make('varieties')->label('LOẠI GIỐNG')
+                    ->state(fn (Order $record): string => $record->items->pluck('product_name')->map(OrderForm::shortProductName(...))->implode(' · '))
+                    ->limit(36)->tooltip(fn (Order $record): string => $record->items->pluck('product_name')->map(OrderForm::shortProductName(...))->implode(' · ')), '14rem'),
+                self::compactColumn(TextColumn::make('quantities')->label('SỐ LƯỢNG')
+                    ->state(fn (Order $record): string => $record->items->map(
                         fn ($item): string => rtrim(rtrim(number_format((float) $item->quantity, 2, ',', ''), '0'), ','),
-                    )->all())->listWithLineBreaks(),
-                TextColumn::make('address')->label('ĐỊA CHỈ')->limit(80)->wrap(),
-                TextColumn::make('province_code')->label('TỈNH')
-                    ->formatStateUsing(function (string $state) use (&$provinces): string {
+                    )->implode(' · '))->tooltip(fn (Order $record): string => $record->items->map(
+                        fn ($item): string => rtrim(rtrim(number_format((float) $item->quantity, 2, ',', ''), '0'), ','),
+                    )->implode(' · ')), '8rem'),
+                self::compactColumn(TextColumn::make('address')->label('ĐỊA CHỈ')
+                    ->state(function (Order $record) use (&$provinces): string {
                         $provinces ??= OrderAddresses::options('province');
+                        $province = $provinces[$record->province_code] ?? $record->province_code;
 
-                        return $provinces[$state] ?? $state;
-                    }),
-                TextColumn::make('phone')->label('SĐT')->searchable(),
-                TextColumn::make('unit_prices')->label('GIÁ BÁN/THÙNG')
-                    ->state(fn (Order $record): array => $record->items->map(
+                        return collect([$record->address, $province])->filter(fn ($value): bool => filled($value))->implode(', ');
+                    })
+                    ->limit(56)
+                    ->tooltip(fn (Order $record): ?string => collect([$record->address, OrderAddresses::options('province')[$record->province_code] ?? $record->province_code])
+                        ->filter(fn ($value): bool => filled($value))->implode(', '))
+                    ->copyable(fn (?string $state): bool => filled($state))
+                    ->copyMessage('Đã sao chép địa chỉ và tỉnh'), '18rem'),
+                self::compactColumn(TextColumn::make('phone')->label('SĐT')->searchable()
+                    ->copyable(fn (?string $state): bool => filled($state))
+                    ->copyMessage('Đã sao chép số điện thoại')),
+                self::compactColumn(TextColumn::make('unit_prices')->label('GIÁ BÁN/THÙNG')
+                    ->state(fn (Order $record): string => $record->items->map(
                         fn ($item): string => number_format((int) $item->unit_price, 0, ',', '.').' ₫',
-                    )->all())->listWithLineBreaks(),
-                TextColumn::make('subtotal')->label('THÀNH TIỀN')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫')->sortable(),
-                TextColumn::make('shipping_fee')->label('CƯỚC XE')->numeric(decimalPlaces: 0, locale: 'vi')
-                    ->suffix(' ₫')->sortable(),
-                TextColumn::make('deposit')->label('TIỀN CỌC')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫'),
-                TextColumn::make('carrier')->label('NHÀ XE')
-                    ->state(fn (Order $record): ?string => $record->shippingCarrier?->name ?? $record->carrier),
-                TextColumn::make('customer_type')->label('NHÓM KH')
-                    ->formatStateUsing(fn (string $state): string => Order::CUSTOMER_TYPES[$state] ?? $state),
-                TextColumn::make('salesperson')->label('NHÂN VIÊN LÊN ĐƠN')->toggleable(isToggledHiddenByDefault: true)
-                    ->state(fn (Order $record): ?string => $record->staffMember?->name ?? $record->salesperson),
-                TextColumn::make('closed_date')->label('NGÀY CHỐT ĐƠN')->toggleable(isToggledHiddenByDefault: true)->date('d/m/Y')->sortable(),
-                TextColumn::make('channel')->label('NGUỒN')->toggleable(isToggledHiddenByDefault: true)
-                    ->formatStateUsing(fn (string $state): string => Order::CHANNELS[$state] ?? $state),
-                TextColumn::make('id')->label('Mã đơn')->prefix('#')->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    )->implode(' · '))->tooltip(fn (Order $record): string => $record->items->map(
+                        fn ($item): string => number_format((int) $item->unit_price, 0, ',', '.').' ₫',
+                    )->implode(' · ')), '12rem'),
+                self::compactColumn(TextColumn::make('subtotal')->label('THÀNH TIỀN')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫')->sortable()),
+                self::compactColumn(TextColumn::make('shipping_fee')->label('CƯỚC XE')->numeric(decimalPlaces: 0, locale: 'vi')
+                    ->suffix(' ₫')->sortable()),
+                self::compactColumn(TextColumn::make('deposit')->label('TIỀN CỌC')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫')),
+                self::compactColumn(TextColumn::make('carrier')->label('NHÀ XE')
+                    ->state(fn (Order $record): ?string => $record->shippingCarrier?->name ?? $record->carrier)),
+                self::compactColumn(TextColumn::make('salesperson')->label('NHÂN VIÊN LÊN ĐƠN')->toggleable(isToggledHiddenByDefault: true)
+                    ->state(fn (Order $record): ?string => $record->staffMember?->name ?? $record->salesperson)),
+                self::compactColumn(TextColumn::make('closed_date')->label('NGÀY CHỐT ĐƠN')->toggleable(isToggledHiddenByDefault: true)->date('d/m/Y')->sortable()),
+                self::compactColumn(TextColumn::make('channel')->label('NGUỒN')->toggleable(isToggledHiddenByDefault: true)
+                    ->formatStateUsing(fn (string $state): string => Order::CHANNELS[$state] ?? $state)),
+                self::compactColumn(TextColumn::make('id')->label('Mã đơn')->prefix('#')->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true)),
             ])
             ->filtersTriggerAction(fn (\Filament\Actions\Action $action) => $action->button()->label('Lọc'))
             ->filters([
@@ -106,6 +134,21 @@ class OrdersTable
                     ->deselectRecordsAfterCompletion(),
             ]);
     }
+
+    private static function compactColumn(TextColumn $column, ?string $maxWidth = null): TextColumn
+    {
+        $cellStyle = 'padding: .25rem .55rem; vertical-align: middle;';
+
+        if ($maxWidth !== null) {
+            $cellStyle .= " max-width: {$maxWidth}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;";
+        }
+
+        return $column
+            ->size(TextSize::ExtraSmall)
+            ->extraCellAttributes(['style' => $cellStyle])
+            ->extraHeaderAttributes(['style' => 'padding: .55rem; font-size: .6875rem; white-space: nowrap;']);
+    }
+
     private static function searchOrders(Builder $query, string $search): Builder
     {
         $search = trim($search);
