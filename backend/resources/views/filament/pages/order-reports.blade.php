@@ -81,6 +81,20 @@
         .dark .variety-summary-table thead th { background: #28382e; color: #d1e3d6; }
         .dark .variety-summary-table tbody tr { border-color: #3c4940; }
         .dark .variety-summary-table td.variety-cases { color: #c2edcf; }
+        .top-buyers-grid { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+        .top-buyers-card { min-width: 0; padding: 1rem; border: 1px solid #dce3de; border-radius: .875rem; background: #fff; color: #22332a; }
+        .top-buyers-card h3 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 700; }
+        .top-buyers-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+        .top-buyers-item { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .65rem; border-radius: .65rem; background: #f4f7f4; }
+        .top-buyers-rank { display: grid; width: 1.6rem; height: 1.6rem; place-items: center; border-radius: 999px; background: #e2f0e6; color: #18543a; font-size: .8rem; font-weight: 700; }
+        .top-buyers-name { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+        .top-buyers-meta { display: block; margin-top: .15rem; color: #506459; font-size: .75rem; }
+        .top-buyers-quantity { color: #18543a; font-size: .9rem; font-weight: 700; white-space: nowrap; }
+        .dark .top-buyers-card { border-color: #3c4940; background: #202722; color: #eef5ee; }
+        .dark .top-buyers-item { background: #28382e; }
+        .dark .top-buyers-rank { background: #294735; color: #d1f2db; }
+        .dark .top-buyers-meta { color: #bed5c5; }
+        .dark .top-buyers-quantity { color: #c2edcf; }
         .order-chart-grid {
             display: grid; gap: 1rem;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -168,6 +182,39 @@
                     </div>
                 @endforeach
             </dl>
+        </section>
+
+        <section aria-labelledby="top-buyers-heading">
+            <h2 id="top-buyers-heading" class="sales-summary-heading">Top 3 khách mua nhiều nhất theo tỉnh</h2>
+            <p class="sales-summary-scope">Xếp theo tổng số thùng trong các đơn đã giao của kỳ báo cáo. Bỏ qua đơn thiếu tỉnh hoặc số điện thoại.</p>
+            @if ($topBuyersByProvince)
+                <div class="top-buyers-grid">
+                    @foreach ($topBuyersByProvince as $province)
+                        <section class="top-buyers-card" aria-label="Top khách hàng tại {{ $province['province'] }}">
+                            <h3>{{ $province['province'] }}</h3>
+                            <ol class="top-buyers-list">
+                                @foreach ($province['buyers'] as $buyer)
+                                    @php
+                                        $quantity = rtrim(rtrim(number_format($buyer['quantity'], 2, ',', '.'), '0'), ',');
+                                    @endphp
+                                    <li class="top-buyers-item">
+                                        <span class="top-buyers-rank" aria-label="Hạng {{ $buyer['rank'] }}">{{ $buyer['rank'] }}</span>
+                                        <span class="top-buyers-name">
+                                            {{ $buyer['name'] }}
+                                            <small class="top-buyers-meta">{{ $buyer['phone'] }} · {{ number_format($buyer['order_count'], 0, ',', '.') }} đơn</small>
+                                        </span>
+                                        <span class="top-buyers-quantity">{{ $quantity }} thùng</span>
+                                    </li>
+                                @endforeach
+                            </ol>
+                        </section>
+                    @endforeach
+                </div>
+            @else
+                <x-filament::section>
+                    <p>Chưa có khách hàng đủ thông tin trong kỳ báo cáo này.</p>
+                </x-filament::section>
+            @endif
         </section>
 
         @livewire(\App\Filament\ReportWidgets\OrderSeriesChart::class, [

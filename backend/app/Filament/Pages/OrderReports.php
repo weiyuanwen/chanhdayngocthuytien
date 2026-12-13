@@ -2,13 +2,15 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Order;
 use App\Models\Carrier;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StaffMember;
-use App\Models\OrderItem;
 use App\Services\OrderAddresses;
+use App\Support\AdminPermission;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 
 class OrderReports extends Page
@@ -17,16 +19,16 @@ class OrderReports extends Page
 
     public static function canAccess(): bool
     {
-        return \App\Support\AdminPermission::allows(auth()->user(), 'orders');
+        return AdminPermission::allows(auth()->user(), 'orders');
     }
 
     protected static ?string $navigationLabel = 'Thống kê đơn hàng';
 
-    protected static string|\BackedEnum|null $navigationIcon = \Filament\Support\Icons\Heroicon::OutlinedChartPie;
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChartPie;
 
     protected static ?string $title = 'Thống kê đơn hàng';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Vận hành đơn hàng';
+    protected static string|\UnitEnum|null $navigationGroup = 'Vận hành đơn hàng';
 
     protected string $view = 'filament.pages.order-reports';
 
@@ -112,7 +114,7 @@ class OrderReports extends Page
         ]);
 
         if ($dates->fails() || Carbon::parse($this->from)->diffInYears(Carbon::parse($this->until)) > 10) {
-            return ['invalidPeriod' => true, 'metrics' => [], 'charts' => [], 'presets' => $this->periodPresets()];
+            return ['invalidPeriod' => true, 'metrics' => [], 'charts' => [], 'presets' => $this->periodPresets(), 'topBuyersByProvince' => []];
         }
 
         $delivered = Order::query()->whereBetween('delivery_date', [$this->from, $this->until])->delivered();
@@ -122,6 +124,36 @@ class OrderReports extends Page
             'Tổng thành tiền đã giao' => (clone $delivered)->sum('subtotal'),
             'Tiền cọc ghi nhận' => (clone $delivered)->sum('deposit'),
         ];
+
+        $provinceNames = OrderAddresses::options('province');
+        $topBuyersByProvince = (clone $delivered)
+            ->join('order_items', function ($join): void {
+                $join->on('order_items.order_id', '=', 'orders.id')->whereNull('order_items.deleted_at');
+            })
+            ->whereNotNull('orders.province_code')
+            ->whereRaw("TRIM(COALESCE(orders.phone, '')) <> ''")
+            ->select('orders.province_code', 'orders.phone')
+            ->selectRaw('MAX(orders.customer_name) as customer_name')
+            ->selectRaw('COUNT(DISTINCT orders.id) as order_count')
+            ->selectRaw('SUM(order_items.quantity) as total_quantity')
+            ->groupBy('orders.province_code', 'orders.phone')
+            ->orderByDesc('total_quantity')
+            ->orderByDesc('order_count')
+            ->orderBy('customer_name')
+            ->get()
+            ->groupBy('province_code')
+            ->map(fn ($buyers, string $provinceCode): array => [
+                'province' => $provinceNames[$provinceCode] ?? 'Chưa xác định tỉnh',
+                'buyers' => $buyers->take(3)->values()->map(fn ($buyer, int $index): array => [
+                    'rank' => $index + 1,
+                    'name' => filled($buyer->customer_name) ? $buyer->customer_name : 'Khách chưa có tên',
+                    'phone' => $buyer->phone,
+                    'order_count' => (int) $buyer->order_count,
+                    'quantity' => (float) $buyer->total_quantity,
+                ])->all(),
+            ])
+            ->values()
+            ->all();
 
         $chart = function ($query, string $field, string $aggregate, array $labels = [], array $colors = []): array {
             return (clone $query)->select($field)->selectRaw("{$aggregate} as amount")->groupBy($field)
@@ -191,6 +223,7 @@ class OrderReports extends Page
             'metrics' => $metrics,
             'charts' => $charts,
             'varieties' => $varieties,
+            'topBuyersByProvince' => $topBuyersByProvince,
             'line' => $line,
             'monthly' => $monthly,
         ];
