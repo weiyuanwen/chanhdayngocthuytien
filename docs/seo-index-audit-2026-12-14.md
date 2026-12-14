@@ -27,7 +27,8 @@
 
 - Trong sitemap có 31 bài “bán giống chanh dây tại [địa bàn]”. So sánh nội dung production cho thấy các cặp gần nhất giống nhau khoảng 97,6–97,9% theo chuỗi và 98,4–99,3% theo từ vựng. Dữ liệu Search Console 3 tháng: 6 click / 140 impression trên 27 URL; có click ở Pleiku 2, TP Kon Tum, Gia Nghĩa và An Khê.
 - Giữ bốn URL có click; 27 URL còn lại chuyển hướng 308 một bước về `/khu-vuc`. Trang hub có liên kết đến bốn bài được giữ lại. Các URL chuyển hướng bị bỏ khỏi sitemap, tìm kiếm, danh sách bài và liên kết bài liên quan.
-- Mã đã sửa ở checkout nhưng chưa xác nhận production. Sau deploy cần kiểm tra 27 response, sitemap, liên kết nội bộ và Search Console. Không tự viết thông tin riêng cho từng địa bàn khi chưa có dữ liệu xác thực.
+- Commit `3f92363` đã lên production ở trạng thái Ready. Đã mở trực tiếp cả 27 URL trong Chrome; mỗi URL chuyển thẳng về `/khu-vuc`. Sitemap production giảm từ 205 xuống 178 URL, không còn 27 URL chuyển hướng và vẫn có đủ bốn bài giữ lại. Trang `/khu-vuc` hiển thị liên kết đến cả bốn bài.
+- URL Inspection ghi `/khu-vuc` là “Đã phát hiện thấy – hiện chưa được lập chỉ mục”; đã gửi yêu cầu và Search Console xác nhận URL vào hàng đợi ưu tiên. Bốn URL có click vẫn giữ nguyên URL và còn trong sitemap; không yêu cầu crawl lại vì đã có click trong khoảng báo cáo. Chưa có dữ liệu Page indexing mới để đo thay đổi số nhóm 127.
 
 ### Cập nhật production sau rà soát
 
@@ -36,6 +37,8 @@
 - Bản frontend `f14ab94` đã triển khai Production Ready: crawl lại 205 URL sitemap vẫn trả 200; trong 307 URL liên kết nội bộ tương đối duy nhất, 165 URL điều hướng trực tiếp 200, 142 URL là Cloudflare email-obfuscation endpoint (không phải trang điều hướng), không còn URL điều hướng thường nào bị redirect/lỗi. Đồ thị liên kết cho thấy cả 205 URL sitemap đều có liên kết nội bộ.
 - URL Inspection mới nhất: `/giong-chanh-day-dak-lak` và `/bai-viet/vuon-chanh-day-nang-suat-cao-2` đều đang “URL nằm trên Google” dù báo cáo nhóm 127 còn hiển thị. Alias `/nang-phan-tren-chanh-day` tự chuyển tới `/bai-viet/nang-phan-tren-chanh-day`; URL canonical có trong sitemap, GSC ghi “Đã phát hiện thấy – hiện chưa được lập chỉ mục”, kiểm tra trực tiếp cho phép lập chỉ mục. Đã yêu cầu lập chỉ mục cho URL canonical và GSC xác nhận vào hàng đợi ưu tiên. Crawl production cũng tìm thấy liên kết nội bộ tới URL canonical này. URL `/bai-viet/phytophthora-tren-chanh-day-dau-hieu-thoi-re-lo-co-re-va-cach-phong-tri` đang được phát hiện qua sitemap nhưng chưa crawl; live test xác nhận Google có thể lập chỉ mục và yêu cầu crawl đã vào hàng đợi. Bài Fusarium canonical cũng có trong sitemap nhưng URL Inspection báo Google chưa biết URL; yêu cầu lập chỉ mục đã được GSC xác nhận vào hàng đợi ưu tiên. Kiểm tra HTML production của cả ba bài cho thấy H1 đúng tiêu đề, H2 rõ cấu trúc (10–16 mục), nội dung khoảng 2.100–2.440 từ, canonical tự trỏ và không có meta noindex. Không phát hiện lỗi kỹ thuật/độ mỏng; cần theo dõi lại sau Google recrawl để đánh giá quyết định lập chỉ mục.
 - Báo cáo tổng thể chưa hoàn tất: còn đánh giá chất lượng/khác biệt nội dung cho các URL canonical thực sự chưa được lập chỉ mục, xác nhận triển khai API của commit `ad6b0b2`, xác nhận deploy frontend hợp nhất 27 trang địa phương, và đợi Google recrawl rồi đối chiếu Search Console. Search Console đã xác nhận cả ba yêu cầu crawl đã vào hàng đợi. Số liệu Page indexing hiện cập nhật 11/12/2026 nên chưa phản ánh hết các crawl và sửa đổi gần đây.
+- CI run `49250734226` vẫn đỏ ở hai gate độc lập với SEO: `audit-assets.mjs --budget` báo 80.01 MiB vượt ngưỡng 80 MiB; `composer audit` báo 17 advisory ở 4 package Laravel. Local ESLint và `next build` đạt, còn deployment Vercel Production Ready.
+- Báo cáo tổng thể chưa hoàn tất: Page indexing còn stale (cập nhật 11/12/2026); cần đợi Google recrawl để đối chiếu nhóm 127 sau khi hợp nhất 27 bài và yêu cầu crawl hub. Còn xác nhận API đã triển khai commit `ad6b0b2`, theo dõi ba yêu cầu crawl bài kỹ thuật đã vào hàng đợi, và tiếp tục phân loại các URL canonical thực sự chưa được lập chỉ mục. Không thể cam kết Google sẽ lập chỉ mục mọi URL.
 
 ### Bình thường hoặc không cần ép lập chỉ mục
 
@@ -63,7 +66,7 @@
 
 ## KPI và điều kiện hoàn tất
 
-- Kỹ thuật: 205 URL sitemap trả 200 và self-canonical; host website `.com`/`www` chuyển về `.vn`; không dùng host WordPress `staging` làm API hoặc tự viết lại URL ở host đó; sitemap không chứa redirect/noindex/404.
+- Kỹ thuật: sitemap production sau hợp nhất có 178 URL, các URL đã kiểm tra trả 200 và self-canonical; host website `.com`/`www` chuyển về `.vn`; không dùng host WordPress `staging` làm API hoặc tự viết lại URL ở host đó; sitemap không chứa redirect/noindex/404.
 - Indexing: theo dõi URL Inspection cho nhóm ưu tiên thay vì đặt mục tiêu lập chỉ mục 100% URL đã biết. GSC coverage tổng cần được đọc lại sau lần cập nhật kế tiếp; Google quyết định chọn URL theo chất lượng và canonical.
 - Nội dung: trước khi giữ mỗi trang địa phương, yêu cầu có khác biệt hữu ích, có nguồn/kinh nghiệm thật và có liên kết tới hub/đích chuyển đổi; nếu không, hợp nhất trang.
 

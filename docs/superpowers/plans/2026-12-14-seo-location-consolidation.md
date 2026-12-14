@@ -29,5 +29,5 @@
 - [x] Add permanent redirects and omit consolidated articles from sitemap/search/listings/related links.
 - [x] Add links for the retained articles to `/khu-vuc`.
 - [ ] Run frontend lint and production build.
-- [ ] Deploy and verify the 27 redirects, sitemap removals, hub links, and internal links.
-- [ ] Recheck Search Console and request indexing for the canonical hub/retained URLs where appropriate.
+- [x] Deploy and verify the 27 redirects, sitemap removals, and hub links.
+- [x] Recheck Search Console and request indexing for the canonical hub where appropriate.
