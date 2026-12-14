@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
     { source: '/phong-tru-nhen-do-tren-chanh-day/feed', destination: '/bai-viet/phong-tru-nhen-do-tren-chanh-day', permanent: true },
     { source: '/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua/feed', destination: '/bai-viet/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua', permanent: true },
     { source: '/chay-re-chanh-day/feed', destination: '/bai-viet/chay-re-chanh-day', permanent: true },
+    { source: '/lam-sao-de-chanh-day-ra-hoa-dong-loat-2/feed', destination: '/bai-viet/lam-sao-de-chanh-day-ra-hoa-dong-loat', permanent: true },
     {source: '/category/:slug/page/:number', destination: '/danh-muc/:slug?page=:number', permanent: true},
     {source: '/category/:slug', destination: '/danh-muc/:slug', permanent: true},
     {source: '/landing-page-4-loai-giong', destination: '/cua-hang', permanent: true},
