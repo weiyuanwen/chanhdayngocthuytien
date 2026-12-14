@@ -42,8 +42,22 @@ export const consolidatedLocationArticleSlugs = [
 
 export const consolidatedLocationArticleSet = new Set<string>(consolidatedLocationArticleSlugs);
 
-export const consolidatedLocationArticleRedirects = consolidatedLocationArticleSlugs.map(slug => ({
-  source: `/bai-viet/${slug}`,
-  destination: "/khu-vuc",
-  permanent: true as const,
-}));
+export const consolidatedLocationArticleRedirects = consolidatedLocationArticleSlugs.flatMap(slug => [
+  { source: `/bai-viet/${slug}`, destination: "/khu-vuc", permanent: true as const },
+  { source: `/${slug}`, destination: "/khu-vuc", permanent: true as const },
+  { source: `/${slug}/feed`, destination: "/khu-vuc", permanent: true as const },
+  { source: `/bai-viet/${slug}/feed`, destination: "/khu-vuc", permanent: true as const },
+]);
+
+export const retainedLocationArticleRedirects = retainedLocationArticleSlugs.flatMap(slug => [
+  { source: `/${slug}`, destination: `/bai-viet/${slug}`, permanent: true as const },
+  { source: `/${slug}/feed`, destination: `/bai-viet/${slug}`, permanent: true as const },
+  { source: `/bai-viet/${slug}/feed`, destination: `/bai-viet/${slug}`, permanent: true as const },
+]);
+
+// The old Cư M'gar landing page is no longer published. Keep its legacy URL
+// useful by sending visitors to the live Đắk Lắk page, which covers Cư M'gar.
+export const legacyLocationRedirects = [
+  { source: "/ban-giong-chanh-day-tai-cu-mgar", destination: "/giong-chanh-day-dak-lak", permanent: true as const },
+  { source: "/ban-giong-chanh-day-tai-cu-mgar/feed", destination: "/giong-chanh-day-dak-lak", permanent: true as const },
+];

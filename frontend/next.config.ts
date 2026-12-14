@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 import assetAliases from "./asset-aliases.json";
 import { productPath, seedlingNavigation } from "./src/data/seedling-navigation";
 import content from "./src/data/migrated-content.json";
-import { consolidatedLocationArticleRedirects } from "./src/data/location-articles";
+import {
+  consolidatedLocationArticleRedirects,
+  legacyLocationRedirects,
+  retainedLocationArticleRedirects,
+} from "./src/data/location-articles";
 
 const nextConfig: NextConfig = {
   // Vercel expects Next.js output in `.next`; keep the separate local cache dir.
@@ -59,6 +63,8 @@ const nextConfig: NextConfig = {
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},
     ...consolidatedLocationArticleRedirects,
+    ...retainedLocationArticleRedirects,
+    ...legacyLocationRedirects,
     ...((content as {redirects?: Array<{source:string;destination:string}>}).redirects ?? []).map(({source,destination}) => ({source,destination,permanent:true})),
   ]; },
   // Preserve every previously published image URL when its bytes are identical

@@ -30,6 +30,17 @@
 - Commit `3f92363` đã lên production ở trạng thái Ready. Đã mở trực tiếp cả 27 URL trong Chrome; mỗi URL chuyển thẳng về `/khu-vuc`. Sitemap production giảm từ 205 xuống 178 URL, không còn 27 URL chuyển hướng và vẫn có đủ bốn bài giữ lại. Trang `/khu-vuc` hiển thị liên kết đến cả bốn bài.
 - URL Inspection ghi `/khu-vuc` là “Đã phát hiện thấy – hiện chưa được lập chỉ mục”; đã gửi yêu cầu và Search Console xác nhận URL vào hàng đợi ưu tiên. Bốn URL có click vẫn giữ nguyên URL và còn trong sitemap; không yêu cầu crawl lại vì đã có click trong khoảng báo cáo. Chưa có dữ liệu Page indexing mới để đo thay đổi số nhóm 127.
 
+### Theo dõi Search Console — 14/12/2026
+
+- Báo cáo Page indexing tổng thể vẫn ghi lần cập nhật gần nhất 11/12/2026 với 289 URL chuyển hướng, 13 URL 404 và 127 URL đã thu thập nhưng chưa lập chỉ mục. Chưa thể dùng các số này để kết luận các thay đổi production đã được phản ánh.
+- Sitemap production hiện có 178 URL sau khi gộp các trang địa phương. Đã gửi lại `/sitemap.xml` trong Search Console ngày 14/12 và nhận xác nhận gửi thành công; lần Google đọc cuối vẫn là 12/12 với 205 URL, nên chờ lượt đọc mới trước khi đánh giá.
+- Đã bắt đầu lại xác thực nhóm 127 trong Search Console vào 14/12/2026; Google đang chờ kiểm tra 127 URL. Trong hai URL từng không đạt, `/giong-chanh-day-dak-lak` hiện được URL Inspection xác nhận “URL nằm trên Google”, còn `/bai-viet/vuon-chanh-day-nang-suat-cao-2` hiện chuyển hướng về `/khu-vuc`. Hai URL này cho thấy báo cáo nhóm có dữ liệu cũ; chờ Google cập nhật kết quả xác thực.
+- Kiểm tra thêm `/nhen-do-hai-chanh-day/feed/` cho thấy chuyển hướng một lần tới bài canonical `/bai-viet/nhen-do-hai-chanh-day`. Các URL feed tương đương đang được chuyển về bài phù hợp; feed không có đích nội dung tương ứng vẫn giữ 404.
+- Tìm bài trong thư viện hiện hành cho URL 404 `/benh-virus-gay-cung-trai-chanh-day/` chỉ thấy các bài virus khác chủ đề; không có nội dung tương đương để chuyển hướng. Giữ URL đó 404. Các URL WordPress scanner, `/*`, `/uu` và đường dẫn ngẫu nhiên cũng tiếp tục trả 404/4xx thay vì chuyển sang trang không liên quan.
+- URL Inspection cho mẫu `/bai-viet/tia-canh-chanh-day-mua-mua-cat-canh-nao-giu-canh-nao-de-gian-thong-thoang` báo Google chưa biết URL và chưa ghi nhận sitemap/trang giới thiệu; tuy nhiên URL đang có trong sitemap production 178 URL và trang chuyên mục trả link bài. Live test ngày 14/12 xác nhận trang có thể lập chỉ mục; yêu cầu lập chỉ mục đã được chấp nhận vào hàng đợi ưu tiên.
+- Kiểm tra lại khoảng 10:05 UTC: Page indexing vẫn cập nhật đến 11/12 (532 chưa lập chỉ mục, 175 đã lập chỉ mục), lượt xác thực nhóm 127 bắt đầu 14/12 vẫn có 127 đang chờ và 0 thất bại. Chưa có thay đổi đủ mới để kết luận Google đã xử lý xong.
+- Không bắt đầu xác thực nhóm 404 vì nhóm còn các URL rác cần trả 404; 289 URL chuyển hướng phần lớn là alias cũ có đích hợp lệ, nên không cần làm cho URL nguồn được lập chỉ mục. Theo dõi trạng thái và loại trừ hợp lệ này riêng với việc sửa lỗi thật.
+
 ### Cập nhật production sau rà soát
 
 - URL bài chưa xuất bản `/bai-viet/ban-giong-chanh-day-tai-cu-mgar` từng trả HTTP 200 kèm trang not-found/noindex do Next.js bắt đầu stream trước khi API báo thiếu bài. Frontend proxy hiện kiểm tra API cho slug bài viết và trả HTTP 404 khi API xác nhận 404; commit `afc1eb5` đã push lên `main` và Vercel Production Ready.
@@ -59,7 +70,7 @@
 
 | Giai đoạn | Việc làm | Cách đo |
 |---|---|---|
-| 0–7 ngày: hợp nhất tín hiệu | Đã redirect `.com`/`www.com` sang `.vn`; giữ nguyên các đích WordPress cho tới khi xác minh mapping; xác nhận redirect cũ/feed 1–2 bước tối đa; giữ sitemap 205 URL canonical | Kiểm tra host variants, canonical, liên kết nội bộ; GSC URL Inspection cho URL ưu tiên |
+| 0–7 ngày: hợp nhất tín hiệu | Đã redirect `.com`/`www.com` sang `.vn`; giữ nguyên các đích WordPress cho tới khi xác minh mapping; xác nhận redirect cũ/feed 1–2 bước tối đa; giữ sitemap 178 URL canonical | Kiểm tra host variants, canonical, liên kết nội bộ; GSC URL Inspection cho URL ưu tiên |
 | 1–3 tuần: xử lý cụm chưa index | Tiếp tục review đủ 127 + 48 (đọc toàn bộ bảng GSC do export CSV bị Chrome chặn), sửa feed 404 có bài tương đương, phân loại theo article/product/location/duplicate; kiểm tra URL Inspection và referring links; sửa/gộp nội dung gần trùng; bổ sung liên kết hub → bài → sản phẩm | Tỷ lệ URL ưu tiên có internal link; GSC indexed/not indexed theo sitemap; số trang có canonical ngoài host chính = 0 |
 | 3–6 tuần: nội dung theo intent | Cụm mua giống (`NTT One/Gold/Summit/Đài Nông 1`); cụm kỹ thuật (bệnh, dinh dưỡng, giàn, tưới); cụm khu vực chỉ giữ trang có dữ liệu địa phương thật. Mỗi nội dung phải giải quyết intent riêng, dẫn sản phẩm/liên hệ phù hợp | Click/impression/query/page trong GSC; số landing có chuyển đổi tư vấn/đơn |
 | 6–12 tuần: tín nhiệm và GEO | Thêm tác giả/chuyên gia rà soát, minh chứng vườn ươm và quy trình, hình/video gốc có mô tả; cập nhật nội dung theo mùa vụ; duy trì quyền crawl cho bot citation và theo dõi GSC | GSC Search/AI reports nếu có; referring queries, branded impressions, organic leads |
@@ -69,6 +80,24 @@
 - Kỹ thuật: sitemap production sau hợp nhất có 178 URL, các URL đã kiểm tra trả 200 và self-canonical; host website `.com`/`www` chuyển về `.vn`; không dùng host WordPress `staging` làm API hoặc tự viết lại URL ở host đó; sitemap không chứa redirect/noindex/404.
 - Indexing: theo dõi URL Inspection cho nhóm ưu tiên thay vì đặt mục tiêu lập chỉ mục 100% URL đã biết. GSC coverage tổng cần được đọc lại sau lần cập nhật kế tiếp; Google quyết định chọn URL theo chất lượng và canonical.
 - Nội dung: trước khi giữ mỗi trang địa phương, yêu cầu có khác biệt hữu ích, có nguồn/kinh nghiệm thật và có liên kết tới hub/đích chuyển đổi; nếu không, hợp nhất trang.
+
+## Theo dõi Search Console — 14/12/2026
+
+- Google đã đọc lại `/sitemap.xml` ngày 14/12/2026 với trạng thái **Thành công** và phát hiện **178 URL**, đúng với sitemap production sau khi loại 27 trang địa phương trùng.
+- Page indexing vẫn dùng dữ liệu đến 11/12/2026: 532 chưa lập chỉ mục, 175 đã lập chỉ mục; nhóm redirect còn 289, 404 còn 13, crawled-not-indexed còn 127. Đây là độ trễ của báo cáo, chưa phải bằng chứng các sửa đổi production thất bại.
+- Xác thực nhóm 127 đã bắt đầu ngày 14/12: 127 đang chờ, 0 thất bại. URL tỉa cành mùa mưa đã được yêu cầu crawl và vào hàng đợi ưu tiên.
+- Redirect validation của 289 URL thất bại ngày 12/12. Nhiều URL ví dụ là alias/slash variant được giữ chuyển hướng có chủ đích; nguồn redirect không nên được lập chỉ mục. Giữ đích đúng, một bước và loại URL nguồn khỏi sitemap/liên kết nội bộ thay vì cố đưa số này về 0.
+- 404 validation thất bại ngày 12/12. Kiểm tra production các ví dụ alias thối rễ, thương hiệu, feed nhện đỏ, feed pH, sản phẩm NTT One và bài đốm nâu cho thấy chúng hiện kết thúc HTTP 200 ở URL đích đúng. `/benh-virus-gay-cung-trai-chanh-day` và `/uu` vẫn 404; không tìm thấy nội dung tương đương cho URL virus, còn đường dẫn WordPress là scan rác. Giữ 404 với URL không tồn tại để tránh soft-404; không chạy lại xác thực trộn các URL chủ ý 404.
+- Không sử dụng `staging.chanhdayngocthuytien.vn`: đó là WordPress. Canonical website vẫn là `.vn`.
+- Việc chờ Google cập nhật báo cáo và xác thực vẫn mở; không tuyên bố 127 URL đã được lập chỉ mục chỉ từ việc gửi yêu cầu crawl.
+
+## Sửa URL feed và alias địa phương — 14/12/2026
+
+- Mở toàn bộ 127 ví dụ trong báo cáo GSC; dữ liệu báo cáo vẫn cập nhật 11/12 và xác thực nhóm 127 đang chờ, 0 thất bại.
+- Kiểm tra live thấy nhiều URL `/slug/feed` cho bài đã xuất bản hiện 404 dù có bài đích tương đương. Frontend thêm route xử lý feed: bài còn tồn tại chuyển 308 một bước tới `/bai-viet/{slug}`; URL thuộc nhóm trang địa phương đã gộp chuyển thẳng `/khu-vuc`; feed không có bài tương đương trả 404; API lỗi tạm thời trả 503 để Google thử lại.
+- Bổ sung redirect trực tiếp cho root/feed alias của 27 bài địa phương đã hợp nhất và feed alias của bốn bài được giữ lại. URL Cư M’gar cũ cùng feed trước đây 404; hiện chuyển tới trang `/giong-chanh-day-dak-lak`, nơi có nội dung nói rõ khu vực Cư M’gar.
+- Build production frontend thành công, ESLint các file sửa đổi đạt. Chạy `next start` local với API Laravel production để kiểm tra phản hồi: bài/feed đã xuất bản trả 308 đúng canonical; trang địa phương gộp trả 308 `/khu-vuc`; alias Cư M’gar trả 308 trang Đắk Lắk; feed slug không có bài trả 404. Chưa xác minh production cho các redirect mới cho tới khi deploy.
+- Trang `/giong-chanh-day-dak-lak` giữ HTTP 200, title/description/H1 và canonical tự trỏ; nội dung liệt kê khu vực gồm Cư M’gar. Giữ trang này và chưa gộp vì có nội dung phục vụ Đắk Lắk riêng.
 
 ## Tham khảo
 
