@@ -80,6 +80,7 @@ class OrdersTable
                     ->tooltip(fn (Order $record): ?string => collect([$record->address, OrderAddresses::options('province')[$record->province_code] ?? $record->province_code])
                         ->filter(fn ($value): bool => filled($value))->implode(', '))
                     ->copyable(fn (?string $state): bool => filled($state))
+                    ->copyableState(fn (?string $state): ?string => $state)
                     ->copyMessage('Đã sao chép địa chỉ và tỉnh'), '18rem'),
                 self::compactColumn(TextColumn::make('phone')->label('SĐT')->searchable()
                     ->copyable(fn (?string $state): bool => filled($state))
