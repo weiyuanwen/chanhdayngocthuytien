@@ -23,6 +23,18 @@ const nextConfig: NextConfig = {
   // Bound prerender workers for the full migrated content catalog.
   experimental: { cpus: 2 },
   async redirects() { return [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "chanhdayngocthuytien.com" }],
+      destination: "https://chanhdayngocthuytien.vn/:path*",
+      permanent: true,
+    },
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www.chanhdayngocthuytien.com" }],
+      destination: "https://chanhdayngocthuytien.vn/:path*",
+      permanent: true,
+    },
     ...seedlingNavigation.map(({ slug }) => ({ source: `/giong-${slug}`, destination: productPath(slug), permanent: true })),
     { source: '/giong-chanh-day-ntt-one-sao-chep', destination: '/san-pham/chanh-day-ntt-one', permanent: true },
     { source: '/benh-thoi-re-o-cay-chanh-day', destination: '/bai-viet/benh-thoi-re-chanh-day', permanent: true },
