@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PremiumHeader } from "@/components/premium-header";
-import { fetchBlogPage } from "@/data/blog-api";
+import { fetchBlogList } from "@/data/blog-api";
 
 const ARTICLES_PER_PAGE = 12;
 type SearchParams = Promise<{ page?: string | string[] }>;
@@ -31,8 +31,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function BlogPage({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const page = requestedPage((await searchParams).page);
-  const result = await fetchBlogPage(page, ARTICLES_PER_PAGE);
-  if (page > result.lastPage) notFound();
+  const articles = await fetchBlogList();
+  const lastPage = Math.max(1, Math.ceil(articles.length / ARTICLES_PER_PAGE));
+  if (page > lastPage) notFound();
+  const pageArticles = articles.slice((page - 1) * ARTICLES_PER_PAGE, page * ARTICLES_PER_PAGE);
 
   return <>
     <PremiumHeader home={false} />
@@ -40,9 +42,9 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
       <div className="container">
         <Breadcrumb current="Kiến thức nhà vườn" />
         <div className="section-head"><h1>Bài viết</h1></div>
-        {!result.total ? <p>Chưa có bài viết được xuất bản.</p> : <>
+        {!articles.length ? <p>Chưa có bài viết được xuất bản.</p> : <>
           <div className="article-grid article-index-grid">
-            {result.articles.map(article => <Link href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}>
+            {pageArticles.map(article => <Link href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}>
               <div className="article-image">
                 <Image src={article.image} alt={article.image ? article.title : ""} width={900} height={500} unoptimized
                   sizes="(max-width: 640px) 100vw, (max-width: 1199px) 50vw, (max-width: 1344px) 25vw, 320px" />
@@ -53,10 +55,10 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
               <span className="article-link">Đọc bài viết</span>
             </Link>)}
           </div>
-          {result.lastPage > 1 && <nav className="article-pagination" aria-label="Phân trang bài viết">
+          {lastPage > 1 && <nav className="article-pagination" aria-label="Phân trang bài viết">
             {page > 1 && <Link href={pageHref(page - 1)} rel="prev">Trang trước</Link>}
-            <span>Trang {page} / {result.lastPage} · {result.total} bài</span>
-            {page < result.lastPage && <Link href={pageHref(page + 1)} rel="next">Trang sau</Link>}
+            <span>Trang {page} / {lastPage} · {articles.length} bài</span>
+            {page < lastPage && <Link href={pageHref(page + 1)} rel="next">Trang sau</Link>}
           </nav>}
         </>}
       </div>

@@ -1,6 +1,7 @@
 import "server-only";
 import { normalizeLegacySiteDomain, normalizeSiteUrl } from "@/lib/site-domain";
 import { backendOrigin } from "@/lib/backend-origin";
+import { consolidatedLocationArticleSet } from "@/data/location-articles";
 
 export type BlogCategory = { id: number; name: string; slug: string };
 export type BlogBlock = {
@@ -189,7 +190,8 @@ export async function fetchBlogList(): Promise<BlogArticle[]> {
   const remaining = await Promise.all(
     Array.from({ length: first.lastPage - 1 }, (_, index) => fetchBlogPage(index + 2, 100)),
   );
-  return first.articles.concat(remaining.flatMap(page => page.articles));
+  return first.articles.concat(remaining.flatMap(page => page.articles))
+    .filter(article => !consolidatedLocationArticleSet.has(article.slug));
 }
 
 export async function fetchBlogArticle(slug: string): Promise<BlogArticle | undefined> {

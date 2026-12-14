@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StorefrontShell, Breadcrumb } from "@/components/storefront-shell";
-import { articleBodyHtml, fetchBlogArticle, fetchBlogPage } from "@/data/blog-api";
+import { articleBodyHtml, fetchBlogArticle, fetchBlogList } from "@/data/blog-api";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -48,7 +48,7 @@ export default async function Page({ params }: Props) {
 
   const summary = description(article.summary, article.title);
   const publishedAt = article.publishedAt ?? article.updatedAt ?? "";
-  const related = (await fetchBlogPage(1, 12)).articles.filter(item => item.slug !== article.slug).slice(0, 3);
+  const related = (await fetchBlogList()).filter(item => item.slug !== article.slug).slice(0, 3);
 
   return <StorefrontShell>
     <JsonLd data={{
