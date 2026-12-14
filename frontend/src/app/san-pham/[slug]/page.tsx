@@ -180,7 +180,6 @@ async function PageContent({ params }: Props) {
         {gallery?.length ? <ProductGallery images={gallery} title={product.name} /> : image && <figure className="seedling-photo">
           <Image src={image} alt={product.image_alt || product.name} width={1024} height={1024}
             sizes="(max-width: 740px) calc(100vw - 32px), (max-width: 1240px) 48vw, 560px"
-            unoptimized={!image.startsWith("https://chanhdayngocthuytien.vn/wp-content/uploads/")}
             fetchPriority="high" />
         </figure>}
       </div>

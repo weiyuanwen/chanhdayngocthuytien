@@ -25,25 +25,25 @@ const products = [
 const seedMedia = [
   {
     "name": "Chanh dây NTT One",
-    "url": "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/giong-chanh-day-NTT-ONE-300x300.jpg",
+    "url": "/images/nursery/ntt-one.jpg",
     "description": "Giống chanh dây NTT One từ nhà vườn Ngọc Thủy Tiên.",
     "tag": "Được nhà vườn tin chọn"
   },
   {
     "name": "Chanh dây NTT Gold",
-    "url": "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-ntt-gold-ngoc-thuy-tien-300x300.jpg",
+    "url": "/images/nursery/ntt-gold.jpg",
     "description": "Giống chanh dây NTT Gold.",
     "tag": "Giống vàng"
   },
   {
     "name": "Chanh dây Đài Nông 1",
-    "url": "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-dai-nong-1-ngoc-thuy-tien-300x300.jpg",
+    "url": "/images/nursery/dai-nong.jpg",
     "description": "Giống chanh dây Đài Nông 1.",
     "tag": "Sinh trưởng khỏe"
   },
   {
     "name": "Chanh dây SUMMIT",
-    "url": "https://chanhdayngocthuytien.vn/wp-content/uploads/2026/06/cay-giong-chanh-day-summit-ngoc-thuy-tien-300x300.jpg",
+    "url": "/images/nursery/summit.jpg",
     "description": "Giống chanh dây SUMMIT.",
     "tag": "Chất lượng cao"
   }

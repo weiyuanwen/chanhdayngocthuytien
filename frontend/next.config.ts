@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
     // so repeat visits do not download and transform the same image again.
     minimumCacheTTL: 86400,
     remotePatterns: [
-      { protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "chanhdayngocthuytien.vn", pathname: "/images/nursery/**" },
       { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/san-pham/**" },
       // Existing image URLs are still accepted during the URL migration.
       { protocol: "https", hostname: "api.chanhdayngocthuytien.vn", pathname: "/api/products/**" },

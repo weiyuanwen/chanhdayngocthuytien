@@ -50,15 +50,19 @@ class ProductCatalogSeeder extends Seeder
                     $product->fill(['name' => $name, 'price' => $price, 'category' => 'seedlings', 'is_active' => true, 'sort_order' => $order]);
                 }
 
-                $asset = "/wp-content/uploads/2026/06/cay-giong-chanh-day-{$key}-ngoc-thuy-tien";
-                $image = $key === 'dai-nong-1' ? "{$asset}.jpg" : "{$asset}-1024x1024.jpg";
+                $image = match ($key) {
+                    'ntt-one' => '/images/nursery/ntt-one.jpg',
+                    'ntt-gold' => '/images/nursery/ntt-gold.jpg',
+                    'summit' => '/images/nursery/summit.jpg',
+                    'dai-nong-1' => '/images/nursery/dai-nong.jpg',
+                };
                 $product->fill([
                     'description' => $summary,
                     'details' => $details,
                     'growing_notes' => $notes,
                     'reference_price' => $reference,
                     'plants_per_box' => $product->plants_per_box ?? $perBox,
-                    'source_url' => "{$source}/{$path}/",
+                    'source_url' => null,
                     'tag' => $tag,
                 ]);
 
@@ -68,8 +72,8 @@ class ProductCatalogSeeder extends Seeder
 
                 $metadata = [
                     'brand_name' => 'Ngọc Thuỷ Tiên',
-                    'brand_url' => $source.'/thuong-hieu/ngoc-thuy-tien/',
-                    'category_url' => $source.'/san-pham/',
+                    'brand_url' => $source.'/gioi-thieu',
+                    'category_url' => $source.'/cua-hang',
                 ];
                 if ($key === 'ntt-one') {
                     $content = json_decode(file_get_contents(database_path('data/ntt-one-editorial.json')), true, flags: JSON_THROW_ON_ERROR);

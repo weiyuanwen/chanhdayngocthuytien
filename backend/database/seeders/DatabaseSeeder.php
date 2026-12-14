@@ -26,9 +26,9 @@ class DatabaseSeeder extends Seeder
         }
 
         foreach ([
-            ['title' => 'Vai trò của Canxi, Bo và Magie đối với cây chanh dây', 'slug' => 'vai-tro-canxi-bo-magie', 'category' => 'Dinh dưỡng', 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/vai-tro-cua-canxi-bo-va-magie.jpg-2-300x167.png', 'source_url' => 'https://chanhdayngocthuytien.vn/vai-tro-cua-canxi-bo-va-magie-2/', 'published_at' => '2026-11-23 08:00:00'],
-            ['title' => 'Kỹ thuật quản lý nước tưới trong sản xuất chanh dây hiệu quả', 'slug' => 'ky-thuat-quan-ly-nuoc-tuoi', 'category' => 'Kỹ thuật', 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/ky-thuat-quan-ly-nuoc-tuoi-chanh-day.jpg-3-300x167.png', 'source_url' => 'https://chanhdayngocthuytien.vn/ky-thuat-quan-ly-nuoc-tuoi/', 'published_at' => '2026-11-22 08:00:00'],
-            ['title' => '5 sai lầm khi nhổ cỏ gốc chanh dây khiến bộ rễ bị tổn thương', 'slug' => 'sai-lam-nho-co-goc-chanh-day', 'category' => 'Chăm sóc', 'image_url' => 'https://chanhdayngocthuytien.vn/wp-content/uploads/2026/11/nho-co-300x200.png', 'source_url' => 'https://chanhdayngocthuytien.vn/sai-lam-khi-nho-co-goc-chanh-day/', 'published_at' => '2026-11-21 08:00:00'],
+            ['title' => 'Vai trò của Canxi, Bo và Magie đối với cây chanh dây', 'slug' => 'vai-tro-canxi-bo-magie', 'category' => 'Dinh dưỡng', 'image_url' => '/images/articles/canxi-bo-magie.webp', 'source_url' => null, 'published_at' => '2026-11-23 08:00:00'],
+            ['title' => 'Kỹ thuật quản lý nước tưới trong sản xuất chanh dây hiệu quả', 'slug' => 'ky-thuat-quan-ly-nuoc-tuoi', 'category' => 'Kỹ thuật', 'image_url' => '/images/articles/quan-ly-nuoc-tuoi.webp', 'source_url' => null, 'published_at' => '2026-11-22 08:00:00'],
+            ['title' => '5 sai lầm khi nhổ cỏ gốc chanh dây khiến bộ rễ bị tổn thương', 'slug' => 'sai-lam-nho-co-goc-chanh-day', 'category' => 'Chăm sóc', 'image_url' => '/images/articles/cach-trong-chanh-day.webp', 'source_url' => null, 'published_at' => '2026-11-21 08:00:00'],
         ] as $article) {
             Article::firstOrCreate(['slug' => $article['slug']], [...$article, 'excerpt' => 'Bài viết tham khảo từ website chính thức Ngọc Thủy Tiên.', 'is_published' => true]);
         }

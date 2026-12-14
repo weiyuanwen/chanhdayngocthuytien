@@ -19,9 +19,26 @@ class Product extends Model
 
     public function publicImageUrl(bool $card = false): ?string
     {
-        return $this->cover_path
-            ? url('/api/san-pham/'.$this->slug.'/anh/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)))
-            : SiteDomain::normalize($this->image_url);
+        if ($this->cover_path) {
+            return url('/api/san-pham/'.$this->slug.'/anh/'.($card ? 'cover-card' : 'cover').'/'.rawurlencode(basename($this->cover_path)));
+        }
+
+        $path = parse_url($this->image_url ?? '', PHP_URL_PATH);
+        if (is_string($path) && str_starts_with($path, '/wp-content/uploads/')) {
+            $localImage = match ($this->slug) {
+                'chanh-day-ntt-one' => 'ntt-one',
+                'chanh-day-ntt-gold' => 'ntt-gold',
+                'chanh-day-dai-nong-1' => 'dai-nong',
+                'chanh-day-summit' => 'summit',
+                default => null,
+            };
+
+            return $localImage
+                ? 'https://chanhdayngocthuytien.vn/images/nursery/'.$localImage.'.jpg'
+                : null;
+        }
+
+        return SiteDomain::normalize($this->image_url);
     }
 
     protected function casts(): array
