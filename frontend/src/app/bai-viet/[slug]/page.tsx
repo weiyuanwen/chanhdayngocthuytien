@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await connection();
   const { slug } = await params;
   const article = await fetchBlogArticle(slug);
-  if (!article) return {};
+  if (!article) notFound();
   const summary = description(article.seoDescription || article.summary, article.title);
   return {
     ...pageMetadata({
