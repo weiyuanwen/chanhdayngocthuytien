@@ -11,7 +11,7 @@ final class SiteDomain
         }
 
         return preg_replace_callback(
-            '~(?<![\w.@-])(?:https?://)?(?:(?:www\.)?chanhdayngocthuytien\.com|staging\.chanhdayngocthuytien\.vn)(?![\w-]|\.[\w-])~i',
+            '~(?<![\w.@-])(?:https?://)?(?:www\.)?chanhdayngocthuytien\.com(?![\w-]|\.[\w-])~i',
             fn (array $match): string => (str_contains($match[0], '://') ? 'https://' : '').'chanhdayngocthuytien.vn',
             $value,
         );
