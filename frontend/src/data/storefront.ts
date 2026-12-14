@@ -1,8 +1,26 @@
 import "server-only";
 import { siteOrigin } from "@/lib/site-seo";
+import { productPath, seedlingNavigation } from "./seedling-navigation";
 import data from "./migrated-content.json";
 export type RecordItem={kind:string;id:number;slug:string;url:string;title:string;summary:string;html:string;date:string;modified:string;categories:number[];image:string;gallery:{url:string;alt:string}[];extraImages:string[];videos:{id:string;title:string}[];sku?:string;price?:number;regularPrice?:number;};
-export const records=data.records as RecordItem[];
+const legacyProductPaths=new Map<string,string>([
+  ...seedlingNavigation.map(({slug})=>[
+  `/giong-${slug}`,
+  productPath(`giong-${slug}`),
+  ] as const),
+  ["/category/kinh-nghiem-trong-chanh-day","/danh-muc/kinh-nghiem-trong-chanh-day"],
+  ["/category/ban-giong-chanh-day","/danh-muc/ban-giong-chanh-day"],
+]);
+function canonicalizeInternalLinks(html:string){
+  return html.replace(/\bhref\s*=\s*(["'])(\/[^"']*)\1/gi,(_match,quote:string,value:string)=>{
+    if(value.startsWith("//"))return `href=${quote}${value}${quote}`;
+    const suffix=value.match(/[?#].*$/)?.[0]??"";
+    const path=value.slice(0,value.length-suffix.length).replace(/\/+$/g,"")||"/";
+    const canonicalPath=legacyProductPaths.get(path)??path;
+    return `href=${quote}${canonicalPath}${suffix}${quote}`;
+  });
+}
+export const records=(data.records as RecordItem[]).map(record=>({...record,html:canonicalizeInternalLinks(record.html)}));
 export const pages=records.filter(r=>r.kind==="page");
 export const products=records.filter(r=>r.kind==="product");
 export const videos=data.videos;
