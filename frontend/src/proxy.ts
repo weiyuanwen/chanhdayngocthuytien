@@ -26,6 +26,22 @@ async function isMaintenanceEnabled() {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!(await isMaintenanceEnabled())) {
+    // Old WordPress preview URLs currently render the homepage because the
+    // frontend does not serve draft posts by numeric ID. Collapse those query
+    // variants to the homepage canonical instead of leaving duplicate 200s.
+    const previewPostId = request.nextUrl.searchParams.get("p");
+    if (
+      pathname === "/" &&
+      request.nextUrl.searchParams.get("preview") === "true" &&
+      previewPostId &&
+      /^\d+$/.test(previewPostId)
+    ) {
+      const destination = request.nextUrl.clone();
+      destination.searchParams.delete("p");
+      destination.searchParams.delete("preview");
+      return NextResponse.redirect(destination, 308);
+    }
+
     // The root loading boundary can start streaming before the article page
     // discovers a missing slug, which leaves Next.js with a 200 status. Check
     // article slugs at the routing layer so genuine missing pages return 404.
