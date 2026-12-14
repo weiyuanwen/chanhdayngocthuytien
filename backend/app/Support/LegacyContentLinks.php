@@ -15,13 +15,26 @@ class LegacyContentLinks
     public function rewrite(string $html): string
     {
         $html = SiteDomain::normalize($html);
-        if (! str_contains($html, 'href=')) {
+        if (! str_contains($html, 'href=') && ! str_contains($html, 'src=')) {
             return $html;
         }
 
         $document = new DOMDocument;
         $document->loadHTML('<meta charset="UTF-8"><body>'.$html.'</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-        foreach ((new DOMXPath($document))->query('//body//a[@href]') as $link) {
+        $xpath = new DOMXPath($document);
+        foreach ($xpath->query('//body//img[@src]') as $image) {
+            $parts = parse_url($image->getAttribute('src'));
+            $path = strtolower(rtrim($parts['path'] ?? '', '/'));
+            if ($path === '/wp-content/uploads/2026/06/giong-chanh-day-ntt-one-1-1-1024x1024.jpg') {
+                $image->setAttribute('src', 'https://chanhdayngocthuytien.vn/images/nursery/ntt-one.jpg');
+                $image->removeAttribute('srcset');
+                $image->setAttribute('width', '1024');
+                $image->setAttribute('height', '1024');
+                $image->removeAttribute('style');
+            }
+        }
+
+        foreach ($xpath->query('//body//a[@href]') as $link) {
             $href = $link->getAttribute('href');
             $parts = parse_url($href);
             if ($parts === false) {

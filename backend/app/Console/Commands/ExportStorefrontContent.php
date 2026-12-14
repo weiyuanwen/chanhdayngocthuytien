@@ -91,7 +91,11 @@ class ExportStorefrontContent extends Command
             return $url;
         };
         $safeBody = function ($html) use ($sanitizer, $localImage): string {
-            $html = SiteDomain::normalize((string) $html);
+            $html = (string) $html;
+            if (preg_match('~(?<![\w.-])(?:https?://)?staging\.chanhdayngocthuytien\.vn(?![\w.-])~i', $html)) {
+                throw new \RuntimeException('Content still contains WordPress references.');
+            }
+            $html = SiteDomain::normalize($html);
             if (preg_match('~https?://(?:www\.)?chanhdayngocthuytien\.vn/(?:wp-content|wp-includes|wp-admin|wp-json)(?:/|\b)~i', $html)) {
                 throw new \RuntimeException('Content still contains WordPress references.');
             }
