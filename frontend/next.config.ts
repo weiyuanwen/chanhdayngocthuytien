@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
   experimental: { cpus: 2 },
   async redirects() { return [
     ...seedlingNavigation.map(({ slug }) => ({ source: `/giong-${slug}`, destination: productPath(slug), permanent: true })),
+    { source: '/giong-chanh-day-ntt-one-sao-chep', destination: '/san-pham/chanh-day-ntt-one', permanent: true },
+    { source: '/benh-thoi-re-o-cay-chanh-day', destination: '/bai-viet/benh-thoi-re-chanh-day', permanent: true },
+    { source: '/dom-nau-tren-la-chanh-day-4', destination: '/bai-viet/benh-dom-nau-tren-chanh-day-nguyen-nhan-dau-hieu-va-cach-phong-tri-hieu-qua', permanent: true },
+    { source: '/thuong-hieu/ngoc-thuy-tien', destination: '/cua-hang', permanent: true },
+    { source: '/phong-tru-nhen-do-tren-chanh-day/feed', destination: '/bai-viet/phong-tru-nhen-do-tren-chanh-day', permanent: true },
+    { source: '/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua/feed', destination: '/bai-viet/ph-dat-trong-chanh-day-bao-nhieu-la-tot-cach-xu-ly-dat-chua', permanent: true },
     {source: '/category/:slug/page/:number', destination: '/danh-muc/:slug?page=:number', permanent: true},
     {source: '/category/:slug', destination: '/danh-muc/:slug', permanent: true},
     {source: '/landing-page-4-loai-giong', destination: '/cua-hang', permanent: true},
