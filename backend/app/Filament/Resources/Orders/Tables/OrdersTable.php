@@ -137,7 +137,8 @@ class OrdersTable
 
     private static function compactColumn(TextColumn $column, ?string $maxWidth = null): TextColumn
     {
-        $cellStyle = 'padding: .25rem .55rem; vertical-align: middle;';
+        // Disabled compact cell padding: 'padding: .25rem .55rem;'
+        $cellStyle = 'vertical-align: middle;';
 
         if ($maxWidth !== null) {
             $cellStyle .= " max-width: {$maxWidth}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;";
