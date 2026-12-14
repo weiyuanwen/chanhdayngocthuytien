@@ -99,6 +99,15 @@
 - Build production frontend thành công, ESLint các file sửa đổi đạt. Chạy `next start` local với API Laravel production để kiểm tra phản hồi: bài/feed đã xuất bản trả 308 đúng canonical; trang địa phương gộp trả 308 `/khu-vuc`; alias Cư M’gar trả 308 trang Đắk Lắk; feed slug không có bài trả 404. Chưa xác minh production cho các redirect mới cho tới khi deploy.
 - Trang `/giong-chanh-day-dak-lak` giữ HTTP 200, title/description/H1 và canonical tự trỏ; nội dung liệt kê khu vực gồm Cư M’gar. Giữ trang này và chưa gộp vì có nội dung phục vụ Đắk Lắk riêng.
 
+## Theo dõi sau deploy và đối chiếu mẫu 404 — 14/12/2026
+
+- Frontend fix feed/alias được commit `2a475d7` và Vercel báo deploy Production thành công. Các URL feed bài đã xuất bản chuyển tới URL bài viết `.vn`; feed không có bài đích vẫn trả 404. Feed của 27 bài địa phương đã gộp chuyển tới `/khu-vuc`; Cư M’gar cũ chuyển tới trang Đắk Lắk.
+- Đối chiếu trực tiếp 13 mẫu của nhóm 404 trên Search Console: các alias thối rễ, danh mục thương hiệu, feed nhện đỏ, feed pH đất, bản sao sản phẩm NTT ONE và bài đốm nâu hiện tới đúng trang thay thế và kết thúc HTTP 200. URL gốc có dấu `/` đôi khi qua thêm một redirect chuẩn hóa dấu `/`; redirect cuối vẫn đúng đích canonical.
+- Các mẫu `/benh-virus-gay-cung-trai-chanh-day/`, `/uu`, `/te-bao-goc-crx/` cùng các mẫu quét `wp-*` không có nội dung tương đương trong website hiện tại và tiếp tục 404. Không chuyển các URL này sang trang chủ hoặc trang không liên quan; nhóm 404 sẽ còn cho đến khi Google làm mới dữ liệu, và không nên xác thực nhóm 404 hỗn hợp khi những URL này còn được kỳ vọng 404.
+- Search Console vẫn hiển thị Page indexing cập nhật lần cuối 11/12/2026: 289 redirect, 13 404, 127 crawled-not-indexed. Đây là số liệu cũ sau deploy; xác thực nhóm 127 bắt đầu 14/12 vẫn đang chờ 127 URL, 0 thất bại. Các URL redirect nguồn là alias, không cần biến thành trang 200; đảm bảo đích chính xác và URL nguồn không xuất hiện trong sitemap/liên kết nội bộ.
+- URL Inspection trực tiếp hiện báo cả `/giong-chanh-day-dak-lak` và `/bai-viet/vuon-chanh-day-nang-suat-cao-2` là “URL nằm trên Google”; cả hai hiện trả HTTP 200. Điều này thay thế ghi chú cũ trong báo cáo rằng bài năng suất cao chuyển hướng `/khu-vuc`.
+- Đã xử lý các alias có đích phù hợp và phân loại các URL 404 không có trang thay thế. Với nhóm 127, feed cũ và các bài địa phương trùng đã được xử lý; chưa thể khẳng định mọi URL canonical còn lại đã đủ giá trị để lập chỉ mục. Chờ Google cập nhật báo cáo/xác thực, rồi kiểm tra riêng từng URL canonical còn chưa index và bổ sung nội dung/liên kết nội bộ khi có bằng chứng cần thiết.
+
 ## Tham khảo
 
 - [Báo cáo Page indexing của Search Console](https://support.google.com/webmasters/answer/7440203?hl=vi)
