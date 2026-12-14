@@ -89,6 +89,9 @@ class DashboardOverview extends Widget
             'customerUrl' => $customer && CustomerResource::canEdit($customer) ? CustomerResource::getUrl('edit', ['record' => $customer]) : null,
             'orders' => $orders,
             'summary' => $summary,
+            'websiteOrders' => $canSeeOrders
+                ? Order::query()->where('channel', 'website')->with('items')->latest('created_at')->latest('id')->limit(5)->get()
+                : collect(),
             'month' => $month->format('m/Y'),
             'consultations' => $canSeeConsultations ? ConsultationRequest::query()->latest('created_at')->latest('id')->limit(5)->get() : collect(),
         ];

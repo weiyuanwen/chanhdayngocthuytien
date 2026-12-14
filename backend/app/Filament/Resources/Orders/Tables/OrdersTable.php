@@ -54,7 +54,7 @@ class OrdersTable
                     ->formatStateUsing(fn (string $state): string => OrderWorkflow::DELIVERY_STATUSES[OrderWorkflow::deliveryStatus($state)])
                     ->color(fn (string $state): string => match ($state) {
                         'pending_confirmation' => 'warning',
-                        'cancelled', 'customer_cancelled' => 'gray',
+                        'cancelled', 'customer_cancelled' => 'danger',
                         'returned' => 'danger',
                         'completed' => 'success',
                         default => 'info',

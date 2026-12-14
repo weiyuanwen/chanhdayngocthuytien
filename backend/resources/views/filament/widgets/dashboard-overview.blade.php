@@ -70,6 +70,30 @@
                     <div class="ntt-overview-detail"><x-filament::link :href="\App\Filament\Pages\OrderReports::getUrl()">Xem thống kê đơn hàng</x-filament::link></div>
                 @endif
             </x-filament::section>
+
+            <x-filament::section heading="Đơn hàng mới từ website">
+                <ul class="ntt-overview-list">
+                    @forelse ($websiteOrders as $order)
+                        <li wire:key="dashboard-website-order-{{ $order->id }}">
+                            <div>
+                                <strong>Đơn #{{ $order->id }} · {{ $order->customer_name }}</strong>
+                                <small>{{ $order->phone }} · {{ $order->created_at?->format('d/m/Y H:i') }}</small>
+                                <small>{{ $order->items->map(fn ($item) => $item->product_name . ' × ' . rtrim(rtrim(number_format((float) $item->quantity, 2, ',', ''), '0'), ','))->implode(' · ') }}</small>
+                            </div>
+                            <div>
+                                <x-filament::badge>{{ \App\Support\OrderStatuses::label($order->status) }}</x-filament::badge>
+                                <strong>{{ number_format($order->subtotal, 0, ',', '.') }} ₫</strong>
+                            </div>
+                            @if (\App\Filament\Resources\Orders\OrderResource::canEdit($order))
+                                <x-filament::link :href="\App\Filament\Resources\Orders\OrderResource::getUrl('edit', ['record' => $order])">Mở đơn</x-filament::link>
+                            @endif
+                        </li>
+                    @empty
+                        <li>Chưa có đơn hàng nào được gửi từ website.</li>
+                    @endforelse
+                </ul>
+                <x-filament::link :href="\App\Filament\Resources\Orders\OrderResource::getUrl()">Xem tất cả đơn hàng</x-filament::link>
+            </x-filament::section>
         @endif
 
         @if ($canSeeConsultations)
