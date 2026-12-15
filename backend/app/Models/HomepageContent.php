@@ -22,7 +22,6 @@ class HomepageContent extends Model
         'contact_title' => 'Vườn mình đang cần',
         'contact_subtitle' => 'giống nào nhỉ?',
         'contact_phone' => '0987358181',
-        'technical_phone' => '0966926778',
         'contact_address' => 'Thôn Hăngring, Xã Chư Sê, Tỉnh Gia Lai',
         'contact_email' => 'ngocthuytiengialai@gmail.com',
         'zalo_url' => 'https://zalo.me/0987358181',
@@ -73,6 +72,8 @@ class HomepageContent extends Model
     public static function publicContent(): array
     {
         $content = array_replace(self::DEFAULTS, config('navigation'), static::find(1)?->published ?? []);
+        $content['contact_phone'] = '0987358181';
+        unset($content['technical_phone']);
         $groups = static::videoGroups($content);
         $content['static_pages'] = array_map(
             fn (array $page): array => ['slug' => $page['slug'], 'title' => $page['title']],

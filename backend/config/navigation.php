@@ -49,7 +49,7 @@ return [
                 ['label' => 'Bài viết', 'href' => '/bai-viet', 'visible' => true],
             ],
             'extra' => [
-                ['label' => 'Hỗ trợ kỹ thuật', 'href' => 'tel:0966926778', 'visible' => true],
+                ['label' => 'Chăm sóc khách hàng', 'href' => 'tel:0987358181', 'visible' => true],
             ],
         ],
         [

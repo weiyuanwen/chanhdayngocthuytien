@@ -24,7 +24,7 @@ export function PremiumHero() {
       <div><strong>5.000+ m²</strong><span>Diện tích vườn ươm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
       <div><strong>~1 triệu cây</strong><span>Cung ứng mỗi năm</span><Link prefetch={false} href="/gioi-thieu">Thông tin công ty</Link></div>
       <div><strong>Gửi bù cây hư hại</strong><span>Thông báo trong 24 giờ</span><Link prefetch={false} href="/chinh-sach-doi-tra-hang">Xem điều kiện</Link></div>
-      <div><strong>Hỗ trợ kỹ thuật</strong><span>Trước và sau khi trồng</span><a href="tel:0966926778">0966 92 6778</a></div>
+      <div><strong>Chăm sóc khách hàng</strong><span>Trước và sau khi trồng</span><a href="tel:0987358181">0987 35 81 81</a></div>
     </div></section>
   </>;
 }
@@ -37,7 +37,7 @@ export function NurseryJourney() {
           <p className="premium-kicker">TỪ GIỐNG ĐẾN MÙA VỤ</p>
           <h2>Từ vườn ươm.</h2>
           <p>Tham khảo nguồn giống và điều kiện canh tác trước khi đặt cây.</p>
-          <a className="premium-link" href="tel:0966926778">Trao đổi với kỹ thuật viên</a>
+          <a className="premium-link" href="tel:0987358181">Liên hệ chăm sóc khách hàng</a>
         </div>
         <div className="premium-journey-media">
           <picture className="premium-journey-picture">

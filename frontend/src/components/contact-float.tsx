@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, Headphones, MessageCircle, MoreHorizontal, Phone, Wrench, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Headphones, MessageCircle, MoreHorizontal, Phone, X } from "lucide-react";
 
 const phone = "tel:0987358181";
 const zalo = "https://zalo.me/0987358181";
@@ -62,7 +62,6 @@ export function ContactFloat() {
         <a className="contact-hub-desktop-link" href={phone} onClick={dismiss}><span className="contact-hub-channel"><Phone size={20}/></span><span><b>Gọi tư vấn</b><small>0987 35 81 81</small></span><ChevronRight size={17}/></a>
         <a className="contact-hub-desktop-link" href={zalo} target="_blank" rel="noopener noreferrer" onClick={dismiss}><span className="contact-hub-channel"><MessageCircle size={20}/></span><span><b>Chat Zalo</b><small>Trao đổi về cây giống</small></span><ArrowUpRight size={17}/></a>
         <a href="https://m.me/chanhdayngocthuytien" target="_blank" rel="noopener noreferrer" onClick={dismiss}><span className="contact-hub-channel"><MessengerIcon/></span><span><b>Messenger</b><small>Nhắn tin qua Facebook</small></span><ArrowUpRight size={17}/></a>
-        <a href="tel:0966926778" onClick={dismiss}><span className="contact-hub-channel"><Wrench size={20}/></span><span><b>Hỗ trợ kỹ thuật</b><small>0966 92 6778</small></span><ChevronRight size={17}/></a>
         <a href="https://www.tiktok.com/@mr_ngocchanhday" target="_blank" rel="noopener noreferrer" onClick={dismiss}><span className="contact-hub-channel"><TikTokIcon/></span><span><b>TikTok</b><small>Video từ nhà vườn</small></span><ArrowUpRight size={17}/></a>
       </div>
     </div>

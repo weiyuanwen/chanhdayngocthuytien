@@ -168,7 +168,6 @@ class ManageHomepage extends Page
                     TextInput::make('contact_title')->label('Tiêu đề dòng 1')->required()->maxLength(80),
                     TextInput::make('contact_subtitle')->label('Tiêu đề dòng 2')->required()->maxLength(80),
                     TextInput::make('contact_phone')->label('Số điện thoại tư vấn')->tel()->regex('/^\+?\d{9,15}$/D')->required(),
-                    TextInput::make('technical_phone')->label('Số điện thoại kỹ thuật')->tel()->regex('/^\+?\d{9,15}$/D')->required(),
                     TextInput::make('contact_address')->label('Địa chỉ')->required()->maxLength(255),
                     TextInput::make('contact_email')->label('Thư điện tử')->email()->required()->maxLength(255),
                     self::websiteUrl('zalo_url', 'Đường dẫn Zalo'),

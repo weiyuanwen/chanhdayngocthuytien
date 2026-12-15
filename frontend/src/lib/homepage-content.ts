@@ -9,7 +9,6 @@ export type HomepageContent = {
   contact_title: string;
   contact_subtitle: string;
   contact_phone: string;
-  technical_phone: string;
   contact_address: string;
   contact_email: string;
   zalo_url: string;

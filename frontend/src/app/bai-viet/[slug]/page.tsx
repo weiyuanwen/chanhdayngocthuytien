@@ -78,8 +78,8 @@ export default async function Page({ params }: Props) {
         <div className="store-prose" dangerouslySetInnerHTML={{ __html: articleBodyHtml(article) }} />
         <aside className="store-callout">
           <h2>Cần tư vấn cho vườn của bạn?</h2>
-          <p>Trao đổi với đội ngũ kỹ thuật Ngọc Thủy Tiên về điều kiện canh tác thực tế.</p>
-          <a href="tel:0966926778" className="premium-primary">Gọi hỗ trợ kỹ thuật</a>
+          <p>Liên hệ chăm sóc khách hàng để được hướng dẫn về điều kiện canh tác thực tế.</p>
+          <a href="tel:0987358181" className="premium-primary">Gọi chăm sóc khách hàng</a>
         </aside>
       </article>
       <section className="store-related">

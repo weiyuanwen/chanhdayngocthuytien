@@ -44,7 +44,6 @@ export function SiteFooter() {
           <h3>LIÊN HỆ NGỌC THỦY TIÊN</h3>
           <div className="footer-contact-item"><strong>ĐỊA CHỈ</strong><span>{content?.contact_address ?? "Thôn Hăngring, Xã Chư Sê, Tỉnh Gia Lai"}</span></div>
           <div className="footer-contact-item"><strong>CHĂM SÓC KHÁCH HÀNG</strong><a href={`tel:${content?.contact_phone ?? "0987358181"}`}>{content?.contact_phone ?? "0987 35 81 81"}</a></div>
-          <div className="footer-contact-item"><strong>HỖ TRỢ KỸ THUẬT</strong><a href={`tel:${content?.technical_phone ?? "0966926778"}`}>{content?.technical_phone ?? "0966 92 6778"}</a></div>
           <div className="footer-contact-item"><strong>EMAIL</strong><a href={`mailto:${content?.contact_email ?? "ngocthuytiengialai@gmail.com"}`}>{content?.contact_email ?? "ngocthuytiengialai@gmail.com"}</a></div>
           <div className="footer-socials">
             <a href={content?.facebook_url ?? "https://www.facebook.com/chanhdayngocthuytien/"} target="_blank" rel="noreferrer">Facebook</a>
