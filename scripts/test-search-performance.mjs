@@ -7,7 +7,7 @@ import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
 import {startContentApi} from "./test-support/content-api.mjs";
-import {dismissNewsletter} from "./test-support/newsletter.mjs";
+import {seedNewsletterDismissal} from "./test-support/newsletter.mjs";
 const require=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit,devices}=require("playwright");
 const base="http://127.0.0.1:19889",baseline=process.argv.includes("--baseline");
@@ -29,6 +29,7 @@ try {
     const browser=await engine.launch({headless:true,...(engine===chromium&&!process.env.CI?{channel:"chrome"}:{})});
     try{
       const page=await browser.newPage(options);
+      await seedNewsletterDismissal(page);
       page.setDefaultTimeout(15000);
       let requests=0,completed=0;
       await page.route("**/api/chi-muc-tim-kiem",async route=>{
@@ -39,7 +40,6 @@ try {
       });
       await page.goto(base,{waitUntil:"domcontentloaded"});
       await page.locator('.premium-header[data-header-ready="true"]').waitFor();
-      await dismissNewsletter(page);
       if(baseline)await delay(2600);
       else {
         for(let i=0;completed===0&&i<120;i++)await delay(100);
@@ -76,6 +76,7 @@ try {
       await page.close();
       if(!baseline&&name==="android-chromium"){
         const cold=await browser.newPage(options);
+        await seedNewsletterDismissal(cold);
         cold.setDefaultTimeout(15000);
         await cold.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
         let attempts=0,allowSuccess=false;
@@ -87,7 +88,6 @@ try {
         });
         await cold.goto(base,{waitUntil:"domcontentloaded"});
         await cold.locator('.premium-header[data-header-ready="true"]').waitFor();
-        await dismissNewsletter(cold);
         await delay(3200);
         assert.equal(attempts,0,"Save-Data must suppress speculative index downloads");
         await cold.getByRole("button",{name:"Mở tìm kiếm",exact:true}).click();

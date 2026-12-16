@@ -6,7 +6,7 @@ import {mkdir} from "node:fs/promises";
 import path from "node:path";
 import {createRequire} from "node:module";
 import {startContentApi} from "./test-support/content-api.mjs";
-import {dismissNewsletter} from "./test-support/newsletter.mjs";
+import {seedNewsletterDismissal} from "./test-support/newsletter.mjs";
 const requirePlaywright=createRequire(new URL(process.env.CI?"../frontend/package.json":"../.qa/package.json",import.meta.url));
 const {chromium,webkit}=requirePlaywright("playwright");
 const base="http://127.0.0.1:19883";
@@ -24,12 +24,12 @@ try{
     try{
       for(const [width,height] of [[1280,720],[1440,900],[1920,1080]]){
         const page=await browser.newPage({viewport:{width,height}});
+        await seedNewsletterDismissal(page);
         const errors=[];
         page.on("pageerror",e=>errors.push(e.message));
         page.setDefaultTimeout(15000);
         console.log(JSON.stringify({name,width,height,phase:"desktop-start"}));
         await page.goto(base,{waitUntil:"domcontentloaded",timeout:15000});
-        await dismissNewsletter(page);
         // Analytics, images and media need not finish to test a hydrated header.
         await page.locator('.premium-header[data-header-ready="true"]').waitFor({state:"visible"});
         const menu=page.locator("#premium-mega");

@@ -6,7 +6,7 @@ import path from "node:path";
 import {mkdir} from "node:fs/promises";
 import {createRequire} from "node:module";
 import {startContentApi} from "./test-support/content-api.mjs";
-import {dismissNewsletter} from "./test-support/newsletter.mjs";
+import {seedNewsletterDismissal} from "./test-support/newsletter.mjs";
 const requirePlaywright=createRequire(new URL(process.env.CI ? "../frontend/package.json" : "../.qa/package.json",import.meta.url));
 const {chromium}=requirePlaywright("playwright");
 
@@ -34,11 +34,11 @@ try {
   for(const width of [320,390,1440]) {
     for(const pathname of paths) {
       const page=await browser.newPage({viewport:{width,height:820}});
+      await seedNewsletterDismissal(page);
       await page.goto(base+pathname,{waitUntil:"domcontentloaded"});
       // Next streams part of its page tree. Wait until the layout stabilizes
       // before measuring scroll; test Search, not a late image/content shift.
       await page.locator("main:not(.page-skeleton-main)").first().waitFor();
-      await dismissNewsletter(page);
       await page.evaluate(async()=>{await document.fonts.ready;});
       await page.evaluate(()=>window.scrollTo(0, Math.min(900,document.body.scrollHeight-innerHeight)));
       await page.waitForTimeout(150);
