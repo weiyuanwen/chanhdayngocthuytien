@@ -25,7 +25,9 @@ class ProductController extends Controller
 
         $products = Product::query()->where('is_active', true)
             ->orderBy('sort_order')->orderBy('id')->paginate($perPage)
-            ->through(fn (Product $product) => $this->serialize($product));
+            ->through(fn (Product $product) => $this->serialize($product) + [
+                'gallery_cover_url' => ProductGallery::serialize($product)[0]['url'] ?? null,
+            ]);
 
         return response()->json([
             'data' => $products->items(),

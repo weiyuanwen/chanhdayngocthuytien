@@ -153,15 +153,11 @@ export function TechnicalVideos({ videos, nested = false }: { videos: readonly {
               )}
             </div>
             <VideoHeading>{v.title}</VideoHeading>
-            {playing === v.id && (
-              <p className="technical-playback-note">
-                Video tự phát không tiếng. Bật âm thanh trong trình phát.{" "}
-                <a href={"https://www.youtube.com/watch?v=" + v.id} target="_blank" rel="noreferrer">
-                  Mở YouTube nếu không phát được
-                </a>
-                .
-              </p>
-            )}
+            <p className="technical-playback-note">
+              <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`} target="_blank" rel="noopener noreferrer">
+                Xem trên YouTube
+              </a>
+            </p>
           </article>
         ))}
       </div>

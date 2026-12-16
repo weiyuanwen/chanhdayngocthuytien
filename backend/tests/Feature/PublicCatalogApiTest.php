@@ -31,7 +31,7 @@ class PublicCatalogApiTest extends TestCase
         $this->assertSame('visible', $data[0]['slug']);
         $this->assertSame(2250000, $data[0]['price']);
         $this->assertSame(
-            ['id', 'name', 'slug', 'category', 'description', 'price', 'compare_price', 'image_url', 'tag', 'sku', 'brand_name', 'brand_url', 'category_url', 'social_image_url', 'image_alt'],
+            ['id', 'name', 'slug', 'category', 'description', 'price', 'compare_price', 'image_url', 'tag', 'sku', 'brand_name', 'brand_url', 'category_url', 'social_image_url', 'image_alt', 'gallery_cover_url'],
             array_keys($data[0])
         );
     }

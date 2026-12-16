@@ -254,11 +254,13 @@
 }
 .premium-mega-content[data-services] > div:first-child p {
   grid-column: 1 / -1;
+  text-align: center;
 }
 .premium-mega-content[data-services] > div:first-child a {
   font-size: 16px;
   line-height: 1.45;
   padding-block: 8px;
+  text-align: center;
   letter-spacing: normal;
 }
 .premium-mega-content[data-services] aside p {
@@ -504,6 +506,7 @@
   transform: none;
 }
 .premium-home .product-photo {
+  display: block;
   position: relative;
   height: auto;
   aspect-ratio: 1.15;

@@ -1410,3 +1410,12 @@
 .store-article-intro {
   text-align: center;
 }
+
+.store-product-editorial > h2,
+.store-product-editorial + .store-related > h2 {
+  text-align: center;
+}
+
+.store-product-editorial {
+  scroll-margin-top: 110px;
+}

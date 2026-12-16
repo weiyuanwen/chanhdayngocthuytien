@@ -128,7 +128,7 @@ export function ProductOrderLauncher({ product }: { product: ProductOrder }) {
           <h2 id="product-order-title" className="order-form-title">Nhập thông tin đặt hàng</h2>
           <div className="selected-product">
             <div className="selected-thumb" style={product.image ? { backgroundImage: `url("${product.image}")` } : undefined} />
-            <div><small>SẢN PHẨM BẠN CHỌN</small><strong>{product.name}</strong><span>{money(product.price)} / thùng</span></div>
+            <div><small>SẢN PHẨM BẠN CHỌN</small><strong>{product.name}</strong><span>{product.price > 0 ? `${money(product.price)} / thùng` : "Liên hệ để biết giá"}</span></div>
           </div>
           <form onSubmit={submitOrder}>
             <label>Họ và tên<input name="customer_name" maxLength={160} required placeholder="Tên của bạn" autoComplete="name" /></label>
@@ -138,7 +138,7 @@ export function ProductOrderLauncher({ product }: { product: ProductOrder }) {
             </div>
             <OrderAddress provinceOnly invalid={!!error} />
             {error && <p id="order-error" className="form-error" role="alert">{error}</p>}
-            <div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{Number(quantity) >= 1 && Number(quantity) <= 999 && Number.isInteger(Number(quantity)) ? money(product.price * Number(quantity)) : "—"}</strong></div>
+            <div className="premium-order-total"><span>Tạm tính tiền giống</span><strong>{product.price > 0 && Number(quantity) >= 1 && Number(quantity) <= 999 && Number.isInteger(Number(quantity)) ? money(product.price * Number(quantity)) : "—"}</strong></div>
             <button className="button button-primary submit-button" disabled={busy} aria-busy={busy}>{busy ? "Đang gửi yêu cầu…" : "Gửi yêu cầu"}</button>
           </form>
         </>}

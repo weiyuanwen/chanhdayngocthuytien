@@ -124,6 +124,8 @@ async function PageContent({ params }: Props) {
     const images = live && gallery !== undefined ? gallery : published.gallery;
     return <PublishedProductDetail showCart={false} product={{
       ...published,
+      price: typeof live?.price === "number" && Number.isSafeInteger(live.price) && live.price >= 0
+        ? live.price : published.price,
       image: images[0]?.url ?? (live && gallery !== undefined ? "" : published.image),
       ...(slug === 'chanh-day-ntt-one' ? {
         summary: live?.editorial_intro?.trim() || published.summary,

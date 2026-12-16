@@ -143,6 +143,8 @@ class AdminProductEditorTest extends TestCase
             ->assertJsonPath('gallery.1.url', $defaults[1]['url'])->json();
         $path = $product->fresh()->gallery_images[0]['path'];
         Storage::disk('public')->assertExists($path);
+        $this->getJson('/api/san-pham')->assertOk()
+            ->assertJsonPath('data.0.gallery_cover_url', $payload['gallery'][0]['url']);
         $this->get($payload['gallery'][0]['url'])->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get(route('admin.products.image', [$product, 'gallery', basename($path)]))->assertOk();
     }

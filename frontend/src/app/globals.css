@@ -2240,6 +2240,7 @@ body {
 }
 .footer-legal {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 10px 23px;
   padding: 16px 0;

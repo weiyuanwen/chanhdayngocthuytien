@@ -15,10 +15,10 @@ import { StoreSearchField } from "./store-search-field";
 type HomeArticle={slug:string;title:string;summary:string;image:string;date:string;category:string};
 
 const products = [
-  { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/migrated/9955e2bee89f0b221a11.webp", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
-  { slug:"chanh-day-ntt-gold", name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/migrated/9ced8c2a0ddafc91f833.webp", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
-  { slug:"chanh-day-dai-nong-1", name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/migrated/776071009a4cff513c58.webp", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
-  { slug:"chanh-day-summit", name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/migrated/a4769999f3c6a2895aa9.webp", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
+  { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/migrated/9e115c4deccbdb308919.webp", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
+  { slug:"chanh-day-ntt-gold", name: "Chanh dây NTT Gold", category: "seedlings", tag: "DÒNG GIỐNG NTT GOLD", price: 2600000, old: 3000000, image: "/images/migrated/f4e29eb15348086e6c5c.webp", note: "Tìm hiểu đặc tính dịch quả vàng và định hướng canh tác." },
+  { slug:"chanh-day-dai-nong-1", name: "Chanh dây Đài Nông 1", category: "seedlings", tag: "DÒNG GIỐNG ĐÀI LOAN", price: 2000000, old: 2300000, image: "/images/migrated/f31a4694242cc34c35ed.webp", note: "Dòng giống Đài Loan; cần đối chiếu điều kiện vùng trồng." },
+  { slug:"chanh-day-summit", name: "Chanh dây SUMMIT", category: "seedlings", tag: "TƯ VẤN CHỌN GIỐNG", price: 2200000, old: 2400000, image: "/images/migrated/fc0ab612360d35895582.webp", note: "Trao đổi với kỹ thuật viên để chọn giống theo khí hậu vườn." },
 ];
 
 // Only substitute the original catalog's small thumbnails. Admin changes remain authoritative.
@@ -56,7 +56,7 @@ const gardeningVideos = [
   { id: "7qzlY5lnhho", title: "90% người mới trồng chanh dây đều mắc sai lầm này" },
 ] as const;
 
-type ApiProduct = { slug: string; name: string; category: string; description: string | null; price: number; compare_price: number | null; image_url: string | null; tag: string | null };
+type ApiProduct = { slug: string; name: string; category: string; description: string | null; price: number; compare_price: number | null; image_url: string | null; gallery_cover_url?: string | null; tag: string | null };
 
 const formatMoney = new Intl.NumberFormat("vi-VN");
 const money = (value: number) => formatMoney.format(value) + " ₫";
@@ -108,7 +108,29 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
       if(!Array.isArray(data))throw Error("Invalid catalog");
       const rows=data as ApiProduct[];
       if(disposed)return;
-      const nextProducts=rows.map((row) => { const known=products.find(p=>fold(p.name)===fold(row.name)); const seed=seedMedia.find(p=>p.name===row.name); return { slug:row.slug??known?.slug??fold(row.name).replace(/[^a-z0-9]+/g,"-"), name: row.name, category: row.category, tag: row.tag===seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống", price: Number(row.price), old: Number(row.compare_price ?? row.price), image: row.image_url===seed?.url || /^https?:\/\/(?:www\.)?chanhdayngocthuytien\.vn\//i.test(row.image_url??"") ? known?.image ?? "/images/logo-ngoc-thuy-tien.png" : row.image_url ?? "/images/logo-ngoc-thuy-tien.png", note: row.description===seed?.description ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm" : row.description ?? "Liên hệ để được tư vấn thêm" }; });
+      const nextProducts = rows.flatMap(row => {
+        if (!row || typeof row.name !== "string" || typeof row.slug !== "string" ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) ||
+          !Number.isSafeInteger(row.price) || row.price < 0) return [];
+        const known = products.find(product => product.slug === row.slug);
+        const seed = seedMedia.find(product => product.name === row.name);
+        const image = [row.gallery_cover_url, row.image_url].find(url => typeof url === "string" &&
+          (/^\/images\/migrated\/[a-f0-9]+\.webp$/.test(url) ||
+            /^https:\/\/api\.chanhdayngocthuytien\.vn\/api\/(?:san-pham|products)\//.test(url)));
+        return [{
+          slug: row.slug,
+          name: row.name,
+          category: row.category,
+          tag: row.tag === seed?.tag ? known?.tag ?? row.tag ?? "Cây giống" : row.tag ?? "Cây giống",
+          price: row.price,
+          old: Number.isSafeInteger(row.compare_price) ? row.compare_price! : row.price,
+          image: image ?? known?.image ?? "/images/logo-ngoc-thuy-tien.png",
+          note: row.description === seed?.description
+            ? known?.note ?? row.description ?? "Liên hệ để được tư vấn thêm"
+            : row.description ?? "Liên hệ để được tư vấn thêm",
+        }];
+      });
+      if (rows.length && !nextProducts.length) return;
       startTransition(()=>{
         setVisibleProducts(current=>JSON.stringify(current)===JSON.stringify(nextProducts)?current:nextProducts);
       });
@@ -195,7 +217,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
         <p className="section-description">Bốn dòng cây giống, bốn định hướng canh tác. Tìm hiểu sự khác biệt trước khi đặt cây.</p>
         <div className="premium-product-tools"><StoreSearchField label="Tìm tên giống" placeholder="Tìm tên giống" value={query} onChange={setQuery}/></div>
         <div className="product-grid">{shownProducts.map(product=><article className="product-card" id={"san-pham-"+fold(product.name).replace(/^chanh day /,"").replace(/[^a-z0-9]+/g,"-")} key={product.name}>
-          <div className="product-photo"><Image src={product.image} alt={product.name} fill quality={75} sizes={productImageSizes}/>{product.old>product.price && <span className="product-sale-tag">GIẢM GIÁ</span>}</div>
+          <Link className="product-photo" href={productPath(product.slug)} prefetch={false} aria-label={`Xem chi tiết ${product.name}`}><Image src={product.image} alt={product.name} fill quality={75} sizes={productImageSizes}/>{product.old>product.price && <span className="product-sale-tag">GIẢM GIÁ</span>}</Link>
           <div className="product-info"><p className="premium-product-tag">{product.tag}</p><h3><Link prefetch={false} href={productPath(product.slug)}>{product.name}</Link></h3><p>{product.note}</p><div className="price-row"><div>{product.old>product.price&&<span className="old-price">{money(product.old)}</span>}<strong>{money(product.price)}</strong><small> / thùng</small></div></div><button type="button" className="buy-button" onClick={e=>openOrder(product,e.currentTarget)}>Đặt hàng</button></div>
         </article>)}</div>
         {shownProducts.length===0&&<p className="premium-empty" role="status">Không tìm thấy giống phù hợp. Hãy thử tên khác.</p>}
