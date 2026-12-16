@@ -23,6 +23,7 @@ try{
      // otherwise report a canceled same-origin prefetch as a pageerror.
      // Default-network search warmup and normal video playback have dedicated regression suites.
      await page.addInitScript(()=>Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:true,effectiveType:"4g"}}));
+     await page.route("**/api/the-meta", route => route.fulfill({json: {pixelId: null}}));
      await page.route(/^https:\/\//,r=>r.abort());
      await page.route("**/api/san-pham",r=>r.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{slug:"chanh-day-ntt-one",name:"Chanh dây NTT One",category:"seedlings",price:2250000,compare_price:null}])}));
      const goto=async(p)=>{await page.goto(base+p,{waitUntil:"domcontentloaded"});await page.locator('.premium-header[data-header-ready="true"]').waitFor();await page.locator('main:not(.page-skeleton-main)').first().waitFor();await dismissNewsletter(page);await page.waitForLoadState("networkidle");};

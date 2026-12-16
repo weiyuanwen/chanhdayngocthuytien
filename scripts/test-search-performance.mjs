@@ -22,7 +22,7 @@ try {
   const payload=await (await fetch(base+"/api/chi-muc-tim-kiem")).text();
   const records=JSON.parse(payload);
   console.log(JSON.stringify({records:records.length,bytes:Buffer.byteLength(payload),gzipBytes:gzipSync(payload).length}));
-  assert(records.length>=180);
+  assert.deepEqual(records.filter(item => item.kind === "article").map(item => item.href).sort(), [...api.searchableArticlePaths].sort());
   assert(gzipSync(payload).length<40*1024,"Search index exceeds 40KiB compressed budget");
   for(const [name,engine,options] of [["iphone-webkit",webkit,devices["iPhone 13"]],["android-chromium",chromium,devices["Pixel 7"]],["desktop-chromium",chromium,{viewport:{width:1440,height:900}}]]){
     if(baseline&&name!=="iphone-webkit")continue;

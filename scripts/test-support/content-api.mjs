@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { consolidatedLocationArticleSet } from "../../frontend/src/data/location-articles.ts";
 
 const sourcePath = path.resolve(import.meta.dirname, "../../backend/database/data/legacy-articles.json");
 
@@ -86,6 +87,8 @@ export async function startContentApi({ legacyStaticPage = false } = {}) {
   const address = server.address();
   return {
     origin: `http://127.0.0.1:${address.port}`,
+    searchableArticlePaths: articles.filter(article => !consolidatedLocationArticleSet.has(article.slug))
+      .map(article => `/bai-viet/${article.slug}`),
     close: () => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   };
 }

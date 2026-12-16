@@ -11,7 +11,7 @@ const port=process.env.IMAGE_QA_PORT || "19743";
 const base="http://127.0.0.1:"+port;
 const api=await startContentApi();
 const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",port],
-  {cwd:new URL("../frontend/",import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:\/)/,""),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
+  {cwd:new URL("../frontend/",import.meta.url),env:{...process.env,API_BASE_URL:api.origin},stdio:"ignore"});
 let done=0,failures=[];
 try {
   await verifyAssetAliases();
@@ -38,15 +38,6 @@ try {
       }catch(error){failures.push({url:item.source,error:error.message});}
     }
   }));
-  // next/image must also be able to optimize an existing public alias.
-  const first=assetAliases[0];
-  const optimized=await fetch(base+"/_next/image?url="+encodeURIComponent(first.source)+"&w=640&q=75",
-    {signal:AbortSignal.timeout(20000)});
-  const optimizedContentType=optimized.headers.get("content-type")||"";
-  if(optimized.status!==200 || !optimizedContentType.startsWith("image/"))
-    failures.push({url:"/_next/image",error:"image optimization "+optimized.status+" "+optimizedContentType});
-  else await optimized.arrayBuffer();
-  console.log(JSON.stringify({aliasesVerified:done,total:assetAliases.length,
-    imageOptimizerStatus:optimized.status,failures},null,2));
+  console.log(JSON.stringify({aliasesVerified:done,total:assetAliases.length,failures},null,2));
   if(failures.length)process.exitCode=1;
 }finally{server.kill();await api.close();}

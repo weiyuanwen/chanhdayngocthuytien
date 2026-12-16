@@ -76,7 +76,7 @@ try{
         }
         await page.waitForFunction(()=>document.querySelectorAll(".premium-nav-links button")[3]?.getAttribute("aria-expanded")==="true");
         await page.waitForTimeout(410);
-        assert.equal(await menu.locator('[data-mega-current="true"] p').first().innerText(),"Khám phá hỗ trợ");
+        assert.equal(await menu.locator('[data-mega-current="true"] p').first().innerText(),"Khám phá kỹ thuật");
         assert.equal(await menu.locator(".premium-mega-layer:not([inert])").count(),1);
         const beforeClose=await menu.evaluate(el=>el.getBoundingClientRect().height);
         await page.mouse.move(5,height-5);
