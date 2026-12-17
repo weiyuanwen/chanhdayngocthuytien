@@ -114,4 +114,18 @@ class NotificationBridgeTest extends TestCase
         Livewire::test(ZaloNotifications::class)->call('testPusher')
             ->assertNotified('Pusher đã nhận sự kiện thử');
     }
+    public function test_newsletter_creates_one_notification_for_a_new_phone_and_exposes_it_to_mac(): void
+    {
+        Queue::fake();
+        $this->configureBridge();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '+84 900 000 001'])->assertOk();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '0900 000 001'])->assertOk();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '123'])->assertUnprocessable();
+        $this->assertDatabaseCount('website_notifications', 1);
+        $notification = WebsiteNotification::where('event', 'website.newsletter.created')->firstOrFail();
+        $this->withToken(str_repeat('a', 48))->getJson("/api/thong-bao-zalo/{$notification->id}")
+            ->assertOk()->assertJsonPath('event', 'website.newsletter.created')
+            ->assertJsonPath('record.phone', '0900000001')->assertJsonPath('record.topic', 'newsletter');
+    }
+
 }

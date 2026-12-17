@@ -52,7 +52,7 @@ class ZaloNotifications extends Page
     {
         return $schema->statePath('data')->components([
             Toggle::make('enabled')->label('Bật thông báo từ website')
-                ->helperText('Báo đơn hàng và yêu cầu tư vấn mới qua Pusher.'),
+                ->helperText('Báo đơn hàng, yêu cầu tư vấn và đăng ký nhận tin mới qua Pusher.'),
             TextInput::make('app_id')->label('Pusher App ID')->maxLength(100),
             TextInput::make('app_key')->label('Pusher App Key')->maxLength(100),
             TextInput::make('cluster')->label('Pusher Cluster')->placeholder('ap1')

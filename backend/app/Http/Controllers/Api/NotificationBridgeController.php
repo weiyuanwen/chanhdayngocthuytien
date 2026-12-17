@@ -50,7 +50,7 @@ class NotificationBridgeController extends Controller
         $notification = WebsiteNotification::findOrFail($id);
         $record = match ($notification->event) {
             'website.order.created' => Order::with('items')->find($notification->record_id),
-            'website.consultation.created' => ConsultationRequest::find($notification->record_id),
+            'website.consultation.created', 'website.newsletter.created' => ConsultationRequest::find($notification->record_id),
             default => null,
         };
         abort_if(! $record, 404);

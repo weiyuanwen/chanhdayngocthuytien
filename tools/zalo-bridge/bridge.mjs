@@ -1,3 +1,4 @@
+import { messageFor } from './message-format.mjs';
 import Pusher from 'pusher-js';
 import { spawn } from 'node:child_process';
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
@@ -27,14 +28,6 @@ async function api(path, method = 'GET', body) {
   });
   if (!response.ok) throw new Error('HTTP ' + response.status);
   return response.json();
-}
-
-function messageFor({ event, record: r }) {
-  if (event === 'website.order.created') {
-    const items = (r.items || []).map(i => `- ${i.product_name}: ${i.quantity}`).join('\n');
-    return `ĐƠN HÀNG MỚI TỪ WEBSITE\nKhách: ${r.customer_name}\nSĐT: ${r.phone}\nĐịa chỉ: ${r.address}\n${items}\nTổng: ${Number(r.subtotal).toLocaleString('vi-VN')} đ\nMã đơn: ${r.id}`;
-  }
-  return `YÊU CẦU TƯ VẤN MỚI TỪ WEBSITE\nKhách: ${r.customer_name}\nSĐT: ${r.phone}\nKhu vực: ${r.province || 'Chưa cung cấp'}\nNội dung: ${r.message || r.topic}\nMã yêu cầu: ${r.id}`;
 }
 
 // The adapter reads one JSON object from stdin and exits 0 only after Zalo confirms sending.
@@ -98,6 +91,7 @@ channel.bind('pusher:subscription_succeeded', () => { console.log('Đã kết n�
 channel.bind('bridge-test', () => console.log('Đã nhận sự kiện thử từ backend.'));
 channel.bind('website.order.created', () => void drain());
 channel.bind('website.consultation.created', () => void drain());
+channel.bind('website.newsletter.created', () => void drain());
 channel.bind('pusher:subscription_error', () => console.error('Không đăng ký được kênh Pusher.'));
 setInterval(() => void drain(), 60000);
 void drain();
