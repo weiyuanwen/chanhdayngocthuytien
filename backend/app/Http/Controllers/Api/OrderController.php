@@ -113,6 +113,8 @@ class OrderController extends Controller
                 ]);
                 $order->items()->createMany($lines);
 
+                \App\Support\WebsiteNotificationPublisher::record('website.order.created', $order->id);
+
                 return $order;
             }, 5);
         } catch (UniqueConstraintViolationException $error) {

@@ -62,11 +62,14 @@ class ConsultationController extends Controller
                     'channel' => 'website',
                 ], forceWebsiteSource: true);
 
-                return ConsultationRequest::create([
+                $item = ConsultationRequest::create([
                     ...$payload,
                     'request_id' => $key,
                     'request_hash' => $key ? $hash : null,
                 ]);
+                \App\Support\WebsiteNotificationPublisher::record('website.consultation.created', $item->id);
+
+                return $item;
             }, 3);
         } catch (UniqueConstraintViolationException $error) {
             if ($key && ($existing = ConsultationRequest::where('request_id', $key)->first())) {

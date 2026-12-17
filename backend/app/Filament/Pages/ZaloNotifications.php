@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\NotificationBridgeSetting;
+use App\Models\WebsiteNotification;
+use App\Support\AdminPermission;
+use App\Support\NotificationPusher;
+use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class ZaloNotifications extends Page
+{
+    protected static ?string $slug = 'thong-bao-zalo';
+
+    protected static ?string $navigationLabel = 'Thông báo Zalo';
+
+    protected static ?string $title = 'Thông báo Zalo';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Cài đặt chung';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
+
+    protected static ?int $navigationSort = 5;
+
+    protected string $view = 'filament.pages.zalo-notifications';
+
+    public ?array $data = [];
+
+    public static function canAccess(): bool
+    {
+        return AdminPermission::allows(auth()->user(), 'website-settings');
+    }
+
+    public function mount(): void
+    {
+        $setting = NotificationBridgeSetting::current();
+        $this->form->fill($setting->only(['enabled', 'app_id', 'app_key', 'cluster']));
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->components([
+            Toggle::make('enabled')->label('Bật thông báo từ website')
+                ->helperText('Báo đơn hàng và yêu cầu tư vấn mới qua Pusher.'),
+            TextInput::make('app_id')->label('Pusher App ID')->maxLength(100),
+            TextInput::make('app_key')->label('Pusher App Key')->maxLength(100),
+            TextInput::make('cluster')->label('Pusher Cluster')->placeholder('ap1')
+                ->regex('/^[a-z0-9-]+$/D')->maxLength(32),
+            TextInput::make('pusher_secret')->label('Pusher App Secret')->password()->autocomplete('new-password')
+                ->maxLength(255)->helperText(fn () => $this->secretStatus('pusher_secret')),
+            TextInput::make('mac_token')->label('Khóa kết nối máy Mac')->password()->autocomplete('new-password')
+                ->minLength(32)->maxLength(255)->helperText(fn () => $this->secretStatus('mac_token').' Sao chép khóa mới trước khi lưu.')
+                ->revealable(),
+            Actions::make([
+                Action::make('generateMacToken')->label('Tạo khóa cho Mac')->action(function (): void {
+                    $this->data['mac_token'] = Str::random(48);
+                    Notification::make()->title('Đã tạo khóa. Lưu và giữ một bản an toàn để cấu hình Mac.')->success()->send();
+                }),
+                Action::make('testPusher')->label('Gửi thử qua Pusher đã lưu')->action(fn () => $this->testPusher()),
+            ]),
+        ]);
+    }
+
+    private function secretStatus(string $key): string
+    {
+        return filled(NotificationBridgeSetting::current()->secrets[$key] ?? null)
+            ? 'Đã lưu. Để trống để giữ khóa hiện tại.'
+            : 'Chưa lưu khóa.';
+    }
+
+    public function save(): void
+    {
+        $data = $this->form->getState();
+        $setting = NotificationBridgeSetting::current();
+        $secrets = $setting->secrets ?? [];
+        foreach (['pusher_secret', 'mac_token'] as $key) {
+            if (filled($data[$key] ?? null)) {
+                $secrets[$key] = $data[$key];
+            }
+            unset($data[$key]);
+        }
+        if (! empty($data['enabled']) && (blank($data['app_id'] ?? null) || blank($data['app_key'] ?? null)
+            || blank($data['cluster'] ?? null) || blank($secrets['pusher_secret'] ?? null)
+            || blank($secrets['mac_token'] ?? null))) {
+            throw ValidationException::withMessages([
+                'data.enabled' => 'Cần đủ thông tin Pusher và khóa kết nối Mac để bật thông báo.',
+            ]);
+        }
+        $setting->fill($data);
+        $setting->secrets = $secrets;
+        $setting->save();
+        $this->form->fill($setting->only(['enabled', 'app_id', 'app_key', 'cluster']));
+        Notification::make()->title('Đã lưu cấu hình thông báo')->success()->send();
+    }
+
+    public function testPusher(): void
+    {
+        try {
+            app(NotificationPusher::class)->client()->trigger(NotificationPusher::CHANNEL, 'bridge-test', [
+                'message' => 'Kiểm tra kết nối từ backend', 'time' => now()->toIso8601String(),
+            ]);
+        } catch (\Throwable) {
+            Notification::make()->title('Không gửi được sự kiện thử')
+                ->body('Lưu đủ App ID, Key, Secret, Cluster và kiểm tra kết nối mạng máy chủ.')->danger()->send();
+
+            return;
+        }
+        Notification::make()->title('Pusher đã nhận sự kiện thử')
+            ->body('Kiểm tra Debug Console của Pusher. Kết quả này chưa xác nhận Mac hoặc Zalo đã nhận.')->success()->send();
+    }
+
+    public function getPendingCountProperty(): int
+    {
+        return WebsiteNotification::whereNull('delivered_at')->count();
+    }
+}

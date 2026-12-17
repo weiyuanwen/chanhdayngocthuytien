@@ -100,3 +100,10 @@ Route::post('/consultations', $consultations)->middleware('throttle:consultation
 Route::post('/dang-ky-nhan-tin', [NewsletterSubscriptionController::class, 'store'])
     ->middleware('throttle:consultations')
     ->name('api.dang-ky-nhan-tin');
+
+Route::prefix('thong-bao-zalo')->middleware('throttle:120,1')->group(function () {
+    Route::post('/xac-thuc-kenh', [\App\Http\Controllers\Api\NotificationBridgeController::class, 'authorizeChannel']);
+    Route::get('/cho-gui', [\App\Http\Controllers\Api\NotificationBridgeController::class, 'pending']);
+    Route::get('/{id}', [\App\Http\Controllers\Api\NotificationBridgeController::class, 'show'])->whereNumber('id');
+    Route::post('/{id}/da-gui', [\App\Http\Controllers\Api\NotificationBridgeController::class, 'acknowledge'])->whereNumber('id');
+});
