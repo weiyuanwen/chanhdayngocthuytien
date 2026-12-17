@@ -16,6 +16,7 @@ import { pageMetadata } from "@/lib/site-seo";
 import { productPath } from "@/data/seedling-navigation";
 import { Phone } from "lucide-react";
 import { getStaticPage, staticPageMetadata, StaticContentPage } from "@/components/static-content-page";
+import { NurseryAboutPage } from "@/components/nursery-about-page";
 type Props={params:Promise<{slug:string}>};
 export const ensureStatic = "navigation";
 const aliases:Record<string,string>={"trang-chu":"/","trang-chu-ntt-v4":"/","ntt-one":"/san-pham/chanh-day-ntt-one","ntt-one-2":"/san-pham/chanh-day-ntt-one","landing-page-4-loai-giong":"/cua-hang","cach-thu-phan-chanh-day-bang-tay":"/bai-viet/cach-thu-phan-chanh-day-bang-tay-thoi-diem-va-cach-lam-dung","nhen-trang-hai-chanh-day":"/bai-viet/nhen-trang-hai-chanh-day-trieu-chung-va-cach-phong-tri","giong-chanh-day-ntt-one-giai-phap-nang-cao-hieu-qua-canh-tac-cho-nha-vuon":"/san-pham/chanh-day-ntt-one","video-kinh-nghiem-trong-chanh-day":"/video-ky-thuat"};
@@ -62,6 +63,16 @@ const pageCopy: Record<string, { title?: string; description: string }> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "gioi-thieu") return pageMetadata({
+    path: "/gioi-thieu", title: "Giới thiệu nhà vườn Ngọc Thủy Tiên",
+    description: "Tìm hiểu Công ty Ngọc Thủy Tiên, vườn ươm cây giống tại Chư Sê, Gia Lai và cách nhà vườn hỗ trợ bà con khi chọn cây.",
+    image: "/images/nursery/support.jpg",
+  });
+  if (slug === "giong-chanh-day-ngoc-thuy-tien") return pageMetadata({
+    path: "/giong-chanh-day-ngoc-thuy-tien", title: "Danh mục giống chanh dây Ngọc Thủy Tiên",
+    description: "Xem và so sánh NTT ONE, NTT GOLD, Đài Nông 1 và SUMMIT. Tra cứu thông tin từng giống trước khi gửi yêu cầu đặt cây.",
+    image: "/images/nursery/nursery-800.webp",
+  });
   const record = getProduct(slug) || getPage(slug);
   const adminPage = await managedPage(slug);
   if (adminPage && (slug === "gioi-thieu" || !record)) return staticPageMetadata(adminPage);
@@ -92,6 +103,7 @@ async function hasLegacyArticle(slug: string): Promise<boolean> {
 
 function ProductGrid(){return <ShopCatalog products={products.map(p=>({slug:p.slug,title:p.title,image:p.image,sku:p.sku||"",summary:short(p.summary,115),price:p.price||0}))}/>;}
 export default async function Page({params}:Props){const {slug}=await params;if(Object.hasOwn(aliases,slug))permanentRedirect(aliases[slug]);const product=getProduct(slug),sourcePage=getPage(slug),adminPage=await managedPage(slug),r=sourcePage&&adminPage?{...sourcePage,title:adminPage.title,summary:adminPage.summary??sourcePage.summary,html:adminPage.body}:sourcePage;
+ if(slug==="gioi-thieu") return <NurseryAboutPage/>;
  if(product)permanentRedirect(productPath(product.slug));
  if(adminPage && (slug==="gioi-thieu" || !r))return <StaticContentPage page={adminPage}/>;
  if(slug==="gioi-thieu" && r)return <StaticContentPage page={{slug,title:r.title,summary:r.summary,body:r.html,source_url:r.url}}/>;
@@ -106,8 +118,8 @@ export default async function Page({params}:Props){const {slug}=await params;if(
      <Breadcrumb title={r.title} />
      <header className={overview.intro}>
       <div className="store-intro">
-       <h1>{r.title}</h1>
-       <p>{r.summary?.trim() || "Khám phá các giống chanh dây và chọn giống phù hợp với vườn của bạn."}</p>
+       <h1>Danh mục giống chanh dây</h1>
+       <p>Đối chiếu các dòng NTT ONE, NTT GOLD, Đài Nông 1 và SUMMIT. Chọn từng giống để xem thông tin trước khi gửi yêu cầu đặt cây.</p>
        <div className={overview.actions}>
         <Link href="/#tinh-so-luong-cay" className="store-secondary">Tính số cây cần trồng</Link>
         <Link href="/gio-hang" className="premium-link">Giỏ hàng</Link>
@@ -119,12 +131,11 @@ export default async function Page({params}:Props){const {slug}=await params;if(
       <h2 id="seedling-options" className={overview.sectionTitle}>Các giống chanh dây</h2>
       <ProductGrid />
      </section>
-     {r.html.trim() && (
-      <section className={overview.details} aria-labelledby="nursery-contact-title">
-       <h2 id="nursery-contact-title">Thông tin nhà vườn và kênh liên hệ</h2>
-       <div className="store-prose" dangerouslySetInnerHTML={{ __html: r.html }} />
-      </section>
-     )}
+     <section className={overview.details} aria-labelledby="choose-seedling-title">
+      <h2 id="choose-seedling-title">Chọn giống cho vườn của bạn</h2>
+      <div className="store-prose"><p>Khi chọn giống, hãy cân nhắc điều kiện đất, khí hậu, nguồn nước và mục tiêu tiêu thụ. Mở từng trang giống để xem thông tin chi tiết, hoặc dùng chức năng so sánh trong danh mục.</p>
+      <p>Nếu cần trao đổi về số lượng cây và lịch giao dự kiến, <Link href="/lien-he">liên hệ chăm sóc khách hàng</Link>.</p></div>
+     </section>
     </div>
    </StorefrontShell>
   );

@@ -94,6 +94,39 @@
   margin: clamp(2.5rem, 6vw, 5rem) auto 0;
 }
 
+.story h2 {
+  margin: 2rem 0 0.75rem;
+  color: var(--forest);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.story p {
+  line-height: 1.75;
+}
+
+.story a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.facts {
+  margin: 1.5rem 0 0;
+  border-top: 1px solid #cbd5c7;
+}
+
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #cbd5c7;
+}
+
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; }
+
 .story .body {
   margin: 0;
   overflow-wrap: anywhere;
