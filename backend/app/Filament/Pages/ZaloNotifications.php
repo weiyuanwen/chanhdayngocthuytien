@@ -6,6 +6,7 @@ use App\Models\NotificationBridgeSetting;
 use App\Models\WebsiteNotification;
 use App\Support\AdminPermission;
 use App\Support\NotificationPusher;
+use App\Support\PusherFailure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -14,6 +15,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -95,6 +97,12 @@ class ZaloNotifications extends Page
                 'data.enabled' => 'Cần đủ thông tin Pusher và khóa kết nối Mac để bật thông báo.',
             ]);
         }
+        foreach (['app_id', 'app_key', 'cluster'] as $key) {
+            if (isset($data[$key])) {
+                $data[$key] = trim($data[$key]);
+            }
+        }
+        $secrets['pusher_secret'] = isset($secrets['pusher_secret']) ? trim($secrets['pusher_secret']) : null;
         $setting->fill($data);
         $setting->secrets = $secrets;
         $setting->save();
@@ -108,9 +116,10 @@ class ZaloNotifications extends Page
             app(NotificationPusher::class)->client()->trigger(NotificationPusher::CHANNEL, 'bridge-test', [
                 'message' => 'Kiểm tra kết nối từ backend', 'time' => now()->toIso8601String(),
             ]);
-        } catch (\Throwable) {
+        } catch (\Throwable $error) {
+            Log::warning('Pusher connection test failed', PusherFailure::safeContext($error));
             Notification::make()->title('Không gửi được sự kiện thử')
-                ->body('Lưu đủ App ID, Key, Secret, Cluster và kiểm tra kết nối mạng máy chủ.')->danger()->send();
+                ->body(PusherFailure::description($error))->danger()->send();
 
             return;
         }
