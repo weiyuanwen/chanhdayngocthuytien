@@ -140,4 +140,14 @@ class NotificationBridgeTest extends TestCase
         $this->assertDatabaseHas('website_notifications', ['event' => 'website.newsletter.created']);
     }
 
+    public function test_mac_receives_a_vietnamese_order_status_label(): void
+    {
+        $this->configureBridge();
+        $order = \App\Models\Order::create(['customer_name' => 'Test', 'phone' => '0900000001',
+            'address' => 'Gia Lai', 'subtotal' => 1000, 'status' => 'pending_confirmation']);
+        $notification = WebsiteNotification::create(['event' => 'website.order.created', 'record_id' => $order->id]);
+        $this->withToken(str_repeat('a', 48))->getJson("/api/thong-bao-zalo/{$notification->id}")
+            ->assertOk()->assertJsonPath('record.status_label', 'Chờ xác nhận');
+    }
+
 }
