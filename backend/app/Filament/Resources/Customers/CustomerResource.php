@@ -6,6 +6,10 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
 use App\Support\AdminPermission;
+use App\Support\CustomerDeletion;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Illuminate\Database\Eloquent\Collection;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\DateTimePicker;
@@ -40,8 +44,8 @@ class CustomerResource extends Resource
     public static function canCreate(): bool { return self::canViewAny(); }
     public static function canView($record): bool { return self::canViewAny(); }
     public static function canEdit($record): bool { return self::canViewAny(); }
-    public static function canDelete($record): bool { return self::canViewAny(); }
-    public static function canDeleteAny(): bool { return false; }
+    public static function canDelete($record): bool { return self::canViewAny() && CustomerDeletion::allowed(); }
+    public static function canDeleteAny(): bool { return self::canViewAny() && CustomerDeletion::allowed(); }
 
     public static function getEloquentQuery(): Builder
     {
@@ -112,7 +116,25 @@ class CustomerResource extends Resource
             SelectFilter::make('acquisition_channel')->label('Nguồn khách')->options(Order::CHANNELS),
         ])->recordActions([
             EditAction::make(),
-        ]);
+            Action::make('hide')->label('Ẩn khách hàng')->icon('heroicon-o-trash')->color('danger')
+                ->visible(fn () => self::canDeleteAny())->requiresConfirmation()
+                ->modalDescription('Hồ sơ sẽ được ẩn khỏi danh sách.')
+                ->action(function (Customer $record): void {
+                    abort_unless(self::canDelete($record), 403);
+                    $record->delete();
+                })->successNotificationTitle('Đã ẩn khách hàng'),
+        ])->toolbarActions([
+            BulkAction::make('hideSelected')->label('Ẩn các khách đã chọn')->icon('heroicon-o-trash')->color('danger')
+                ->visible(fn () => self::canDeleteAny())->requiresConfirmation()
+                ->modalDescription('Các hồ sơ đã chọn sẽ được ẩn khỏi danh sách.')
+                ->action(function (Collection $records): void {
+                    abort_unless(self::canDeleteAny(), 403);
+                    foreach ($records as $record) {
+                        abort_unless(self::canDelete($record), 403);
+                        $record->delete();
+                    }
+                })->deselectRecordsAfterCompletion()->successNotificationTitle('Đã ẩn các khách hàng đã chọn'),
+        ])->selectable(fn () => self::canDeleteAny());
     }
 
     public static function getPages(): array
