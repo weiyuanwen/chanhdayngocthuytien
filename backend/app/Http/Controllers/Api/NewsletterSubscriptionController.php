@@ -30,7 +30,7 @@ class NewsletterSubscriptionController extends Controller
         // Reuse the consultation request's unique key for concurrent newsletter submissions.
         $key = Uuid::uuid5(Uuid::NAMESPACE_URL, 'newsletter:'.hash_hmac('sha256', $phone, config('app.key')))->toString();
         DB::transaction(function () use ($key, $phone): void {
-            $subscription = ConsultationRequest::firstOrCreate([
+            $subscription = ConsultationRequest::withTrashed()->firstOrCreate([
                 'request_id' => $key,
             ], [
                 'customer_name' => 'Khách đăng ký nhận tin',
@@ -39,7 +39,7 @@ class NewsletterSubscriptionController extends Controller
                 'message' => 'Đăng ký nhận tin từ website.',
             ]);
 
-            if ($subscription->wasRecentlyCreated) {
+            if (! $subscription->trashed()) {
                 WebsiteNotificationPublisher::record('website.newsletter.created', $subscription->id);
             }
         }, 3);

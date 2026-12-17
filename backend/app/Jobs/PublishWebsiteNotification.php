@@ -20,7 +20,7 @@ class PublishWebsiteNotification implements ShouldQueue
     {
         $notification = WebsiteNotification::find($this->notificationId);
         $setting = NotificationBridgeSetting::current();
-        if (! $notification || $notification->delivered_at || ! $setting->enabled) {
+        if (! $notification || $notification->delivered_at || $notification->cancelled_at || ! $setting->enabled) {
             return;
         }
 

@@ -39,7 +39,7 @@ class NotificationBridgeController extends Controller
             return response()->json(['notifications' => []])->header('Cache-Control', 'no-store');
         }
 
-        return response()->json(['notifications' => WebsiteNotification::whereNull('delivered_at')
+        return response()->json(['notifications' => WebsiteNotification::whereNull('delivered_at')->whereNull('cancelled_at')
             ->orderBy('id')->limit(100)->get(['id', 'event', 'record_id', 'created_at'])])
             ->header('Cache-Control', 'no-store');
     }
@@ -48,6 +48,7 @@ class NotificationBridgeController extends Controller
     {
         $this->authorizeMac($request);
         $notification = WebsiteNotification::findOrFail($id);
+        abort_if($notification->cancelled_at !== null, 410);
         $record = match ($notification->event) {
             'website.order.created' => Order::with('items')->find($notification->record_id),
             'website.consultation.created', 'website.newsletter.created' => ConsultationRequest::find($notification->record_id),

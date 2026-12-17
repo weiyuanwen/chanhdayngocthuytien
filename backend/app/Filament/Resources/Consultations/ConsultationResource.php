@@ -11,6 +11,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Select;
 use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use App\Support\ConsultationDeletion;
+use Illuminate\Database\Eloquent\Collection;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
@@ -30,8 +34,8 @@ class ConsultationResource extends Resource {
     public static function canViewAny(): bool { return \App\Support\AdminPermission::allows(auth()->user(), 'consultations'); }
     public static function canView($record): bool { return self::canViewAny(); }
     public static function canEdit($record): bool { return self::canViewAny(); }
-    public static function canDelete($record): bool { return false; }
-    public static function canDeleteAny(): bool { return false; }
+    public static function canDelete($record): bool { return self::canViewAny() && ConsultationDeletion::allowed(); }
+    public static function canDeleteAny(): bool { return self::canViewAny() && ConsultationDeletion::allowed(); }
     public static function form(Schema $schema): Schema {
         return $schema->components([
             TextInput::make('id')->label('Mã yêu cầu')->prefix('#')->disabled(),
@@ -61,7 +65,27 @@ class ConsultationResource extends Resource {
             ->filters([
                 SelectFilter::make('status')->label('Trạng thái')->options(self::STATUSES),
                 SelectFilter::make('topic')->label('Nhu cầu')->options(self::TOPICS),
-            ])->recordActions([EditAction::make()]);
+            ])->recordActions([
+                EditAction::make(),
+                Action::make('hide')->label('Xóa tạm')->icon('heroicon-o-trash')->color('danger')
+                    ->visible(fn () => self::canDeleteAny())->requiresConfirmation()
+                    ->modalDescription('Yêu cầu sẽ được ẩn khỏi danh sách.')
+                    ->action(function (ConsultationRequest $record): void {
+                        abort_unless(self::canDelete($record), 403);
+                        $record->delete();
+                    })->successNotificationTitle('Đã ẩn yêu cầu'),
+            ])->toolbarActions([
+                BulkAction::make('hideSelected')->label('Xóa các dòng đã chọn')->icon('heroicon-o-trash')->color('danger')
+                    ->visible(fn () => self::canDeleteAny())->requiresConfirmation()
+                    ->modalDescription('Các yêu cầu đã chọn sẽ được ẩn khỏi danh sách.')
+                    ->action(function (Collection $records): void {
+                        abort_unless(self::canDeleteAny(), 403);
+                        foreach ($records as $record) {
+                            abort_unless(self::canDelete($record), 403);
+                            $record->delete();
+                        }
+                    })->deselectRecordsAfterCompletion()->successNotificationTitle('Đã ẩn các yêu cầu đã chọn'),
+            ])->selectable(fn () => self::canDeleteAny());
     }
     public static function getPages(): array { return ['index'=>ListConsultations::route('/'),'edit'=>EditConsultation::route('/{record}/edit')]; }
 }

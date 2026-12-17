@@ -49,7 +49,7 @@ class ConsultationController extends Controller
             'box_quantity' => $data['box_quantity'] ?? null,
         ];
         $hash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
-        if ($key && ($existing = ConsultationRequest::where('request_id', $key)->first())) {
+        if ($key && ($existing = ConsultationRequest::withTrashed()->where('request_id', $key)->first())) {
             return $this->replay($existing, $hash);
         }
 
@@ -72,7 +72,7 @@ class ConsultationController extends Controller
                 return $item;
             }, 3);
         } catch (UniqueConstraintViolationException $error) {
-            if ($key && ($existing = ConsultationRequest::where('request_id', $key)->first())) {
+            if ($key && ($existing = ConsultationRequest::withTrashed()->where('request_id', $key)->first())) {
                 return $this->replay($existing, $hash);
             }
             throw $error;

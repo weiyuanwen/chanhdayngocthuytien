@@ -129,6 +129,22 @@ class ZaloNotifications extends Page
 
     public function getPendingCountProperty(): int
     {
-        return WebsiteNotification::whereNull('delivered_at')->count();
+        return WebsiteNotification::whereNull('delivered_at')->whereNull('cancelled_at')->count();
     }
+    public function getNewsletterStatusProperty(): array
+    {
+        $query = WebsiteNotification::where('event', 'website.newsletter.created');
+        $latest = (clone $query)->latest('id')->first();
+
+        return [
+            'total' => (clone $query)->count(),
+            'pending' => (clone $query)->whereNull('delivered_at')->whereNull('cancelled_at')->count(),
+            'latest' => $latest ? [
+                'id' => $latest->id,
+                'created_at' => $latest->created_at?->format('d/m/Y H:i'),
+                'status' => $latest->cancelled_at ? 'Đã hủy' : ($latest->delivered_at ? 'Mac đã xác nhận gửi' : ($latest->published_at ? 'Pusher đã nhận' : 'Chờ gửi Pusher')),
+            ] : null,
+        ];
+    }
+
 }

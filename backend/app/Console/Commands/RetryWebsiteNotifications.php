@@ -19,7 +19,7 @@ class RetryWebsiteNotifications extends Command
             return self::SUCCESS;
         }
 
-        WebsiteNotification::whereNull('delivered_at')
+        WebsiteNotification::whereNull('delivered_at')->whereNull('cancelled_at')
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<', now()->subMinutes(5)))
             ->orderBy('id')->limit(100)->pluck('id')
             ->each(fn ($id) => PublishWebsiteNotification::dispatch($id));

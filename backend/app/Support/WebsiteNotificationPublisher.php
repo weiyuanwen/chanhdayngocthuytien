@@ -19,6 +19,10 @@ class WebsiteNotificationPublisher
         }
 
         $notification = WebsiteNotification::firstOrCreate(['event' => $event, 'record_id' => $recordId]);
+        if (! $notification->wasRecentlyCreated) {
+            return;
+        }
+
         DB::afterCommit(function () use ($notification): void {
             try {
                 PublishWebsiteNotification::dispatch($notification->id);

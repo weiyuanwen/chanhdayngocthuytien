@@ -128,4 +128,16 @@ class NotificationBridgeTest extends TestCase
             ->assertJsonPath('record.phone', '0900000001')->assertJsonPath('record.topic', 'newsletter');
     }
 
+    public function test_existing_newsletter_without_notification_can_be_sent_once_after_enabling_bridge(): void
+    {
+        Queue::fake();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '0900000002'])->assertOk();
+        $this->assertDatabaseCount('website_notifications', 0);
+        $this->configureBridge();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '+84 900 000 002'])->assertOk();
+        $this->postJson('/api/dang-ky-nhan-tin', ['phone' => '0900000002'])->assertOk();
+        $this->assertDatabaseCount('website_notifications', 1);
+        $this->assertDatabaseHas('website_notifications', ['event' => 'website.newsletter.created']);
+    }
+
 }
