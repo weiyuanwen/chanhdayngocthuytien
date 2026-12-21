@@ -1,19 +1,18 @@
 import { backendOrigin } from "@/lib/backend-origin";
-import { NextResponse } from "next/server";
+import { fetchCachedPublicJson } from "@/lib/public-redis-cache";
+import { connection, NextResponse } from "next/server";
 
 export async function GET() {
+  await connection();
   const origin = backendOrigin();
   if (!origin) {
     return NextResponse.json({ pixelId: null }, { headers: { "Cache-Control": "no-store" } });
   }
 
   try {
-    const response = await fetch(new URL("/api/cai-dat-website", origin), {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(2000),
-    });
+    // Only this public tracking endpoint uses the cache. Maintenance checks
+    // continue to read the backend directly so changes take effect immediately.
+    const response = await fetchCachedPublicJson(new URL("/api/cai-dat-website", origin), 60, 2000);
     if (!response.ok) throw new Error("Website settings unavailable");
 
     const settings: unknown = await response.json();

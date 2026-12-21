@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { unstable_cache } from "next/cache";
 import { backendOrigin } from "@/lib/backend-origin";
+import { fetchCachedPublicJson } from "@/lib/public-redis-cache";
 
 // Only proxy public catalog and order endpoints. The origin is deployment
 // configuration, never supplied by a browser. No credentials or cookies forwarded.
@@ -11,15 +11,8 @@ function unavailable() {
 // Catalog prices need freshness, but not a database hit on every browser visit.
 // Cache only successful JSON responses for a short window. Orders always POST
 // through the uncached path and validate prices against the authoritative DB.
-// Next's cache is per deployment unless a shared cache handler is configured.
-const readCatalog = unstable_cache(
-  async (origin: string) => {
-    const upstream = await fetch(new URL("/api/san-pham", origin), {
-      headers: {Accept: "application/json"},
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-    });
+async function readCatalog(origin: string) {
+    const upstream = await fetchCachedPublicJson(new URL("/api/san-pham", origin), 20, 8000);
     if (!upstream.ok || !upstream.headers.get("content-type")?.includes("application/json")) {
       throw Error("Catalog unavailable");
     }
@@ -34,10 +27,7 @@ const readCatalog = unstable_cache(
         : null;
     if (!data) throw Error("Catalog invalid");
     return data;
-  },
-  ["public-product-catalog-v1"],
-  {revalidate: 20}
-);
+}
 
 async function proxy(request: Request, context: Context, method: "GET" | "POST") {
   const { resource } = await context.params;

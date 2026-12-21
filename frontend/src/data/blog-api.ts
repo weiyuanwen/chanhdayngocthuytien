@@ -1,6 +1,7 @@
 import "server-only";
 import { normalizeLegacySiteDomain, normalizeSiteUrl } from "@/lib/site-domain";
 import { backendOrigin } from "@/lib/backend-origin";
+import { fetchCachedPublicJson } from "@/lib/public-redis-cache";
 import { consolidatedLocationArticleSet } from "@/data/location-articles";
 
 export type BlogCategory = { id: number; name: string; slug: string };
@@ -167,11 +168,7 @@ export function articleBodyHtml(article: BlogArticle): string {
 }
 
 async function request(path: string): Promise<Response> {
-  return fetch(`${blogApiOrigin()}${path}`, {
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(8000),
-  });
+  return fetchCachedPublicJson(new URL(path, blogApiOrigin()), 300, 8000);
 }
 
 export async function fetchBlogPage(page = 1, perPage = 12) {
