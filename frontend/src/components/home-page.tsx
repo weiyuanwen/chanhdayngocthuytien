@@ -1,4 +1,6 @@
 "use client";
+
+import { FeaturedNavigation } from "@/components/featured-navigation";
 import { productPath } from "@/data/seedling-navigation";
 
 import { orderAttempt, sendOrder, completeOrderAttempt, type OrderAttempt } from "@/lib/order-request";
@@ -233,6 +235,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
     <section className="journal section-pad" id="journal"><div className="container"><div className="section-head"><div><div className="section-kicker">03 / GÓC KIẾN THỨC NHÀ VƯỜN</div><h2>Chia sẻ từ <em>đồng đất.</em></h2></div><Link prefetch={false} href="/kien-thuc" className="arrow-link">Xem thêm bài viết</Link></div><div className="article-grid">{articles.map((article, i) => <Link prefetch={false} href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}><div className="article-image"><Image src={article.image||"/images/nursery/nursery-800.webp"} alt="" fill unoptimized sizes="(max-width: 640px) calc(100vw - 38px), (max-width: 900px) calc(50vw - 48px), 448px"/><span>0{i + 1}</span></div><div className="article-meta"><span>{article.category}</span><span>{article.date.slice(0,10).split("-").reverse().join("/")}</span></div><h3>{article.title}</h3><p className="article-summary">{article.summary}</p><span className="article-link">Đọc bài viết</span></Link>)}</div></div></section>
 
 
+    <FeaturedNavigation/>
     </main>
 
     <StableContact />

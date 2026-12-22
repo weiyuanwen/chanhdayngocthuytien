@@ -1,3 +1,4 @@
+import { featuredNavigation } from "@/data/featured-navigation";
 import { productPath } from "@/data/seedling-navigation";
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
@@ -8,10 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const excluded = new Set(["trang-chu", "trang-chu-ntt-v4", "video-kinh-nghiem-trong-chanh-day", "landing-page-4-loai-giong", "ntt-one-2", "tai-khoan", "gio-hang", "thanh-toan"]);
   const articles = await fetchBlogList();
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: canonicalOrigin + "/" },
-    { url: canonicalOrigin + "/kien-thuc" },
-    { url: canonicalOrigin + "/khu-vuc" },
+    ...featuredNavigation.map(({ href }) => ({ url: canonicalOrigin + href })),
     ...records.filter(record => !excluded.has(record.slug)).map(record => ({
       url: canonicalOrigin + (record.kind === "product" ? productPath(record.slug) : "/" + record.slug),
       ...(record.modified ? { lastModified: new Date(record.modified) } : {}),
@@ -23,4 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Array.from(new Map(articles.flatMap(article => article.categories).map(category => [category.slug, category])).values())
       .map(category => ({ url: canonicalOrigin + "/danh-muc/" + category.slug })),
   ];
+  // Keep the first canonical entry when a featured page also exists in the content catalog.
+  return Array.from(new Map(entries.slice().reverse().map(entry => [entry.url, entry])).values()).reverse();
 }

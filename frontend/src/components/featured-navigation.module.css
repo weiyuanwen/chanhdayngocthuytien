@@ -1,0 +1,41 @@
+.navigation {
+  width: min(100% - 2rem, 1200px);
+  margin: 2rem auto 3rem;
+  color: #26312b;
+}
+.navigation h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.navigation ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: .75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.navigation a {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid #d7dfd2;
+  border-radius: .75rem;
+  background: #f5f3e9;
+  color: #24583e;
+  text-decoration: none;
+}
+.navigation a:hover strong,
+.navigation a:focus-visible strong {
+  text-decoration: underline;
+}
+.navigation a:focus-visible {
+  outline: 2px solid #24583e;
+  outline-offset: 3px;
+}
+.navigation span {
+  color: #47554b;
+  font-size: .9rem;
+}
