@@ -34,7 +34,13 @@ final class ApplyEditorialReview extends Command
                         continue;
                     }
                     if (! hash_equals($entry['before'], $hash)) {
-                        $conflicts[] = $entry['slug'].' (changed)';
+                        $fields = [];
+                        foreach (Fingerprint::fieldHashes((array) $row) as $field => $fieldHash) {
+                            if (isset($entry['before_fields'][$field]) && ! hash_equals($entry['before_fields'][$field], $fieldHash)) {
+                                $fields[] = $field;
+                            }
+                        }
+                        $conflicts[] = $entry['slug'].' (changed'.($fields ? ': '.implode(', ', $fields) : '').')';
                         continue;
                     }
                     if (array_diff(array_keys($entry['changes']), Fingerprint::WRITABLE)

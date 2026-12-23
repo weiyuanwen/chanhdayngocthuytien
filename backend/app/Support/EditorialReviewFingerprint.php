@@ -30,6 +30,16 @@ final class EditorialReviewFingerprint
         return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION));
     }
 
+    public static function fieldHashes(array $row): array
+    {
+        $hashes = [];
+        foreach (self::FIELDS as $field) {
+            $hashes[$field] = self::hash([$field => $row[$field] ?? null]);
+        }
+
+        return $hashes;
+    }
+
     private static function sortObjects(mixed $value): mixed
     {
         if (is_object($value)) {

@@ -15,6 +15,15 @@ final class EditorialReviewFingerprintTest extends TestCase
         self::assertSame(EditorialReviewFingerprint::hash($first), EditorialReviewFingerprint::hash($second));
     }
 
+    public function test_field_hashes_identify_only_changed_fields(): void
+    {
+        $first = EditorialReviewFingerprint::fieldHashes(['title' => 'Original', 'content_blocks' => '[]']);
+        $second = EditorialReviewFingerprint::fieldHashes(['title' => 'Edited', 'content_blocks' => '[]']);
+
+        self::assertNotSame($first['title'], $second['title']);
+        self::assertSame($first['content_blocks'], $second['content_blocks']);
+    }
+
     public function test_editorial_changes_change_the_hash(): void
     {
         $first = ['title' => 'Original', 'content_blocks' => '[]'];
