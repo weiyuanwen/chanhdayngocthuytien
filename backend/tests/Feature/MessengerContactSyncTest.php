@@ -1,0 +1,73 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\MessengerContact;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MessengerContactSyncTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const URL = '/api/messenger/contacts/sync';
+
+    private function row(string $id, string $name): array
+    {
+        return ['conversation_id' => $id, 'contact_name' => $name, 'conversation_url' => 'https://www.facebook.com/messages/t/'.$id];
+    }
+
+    private function sync(array $contacts, string $token = 'secret-token')
+    {
+        return $this->withToken($token)->postJson(self::URL, ['facebook_account_name' => 'Chanh Dây', 'contacts' => $contacts]);
+    }
+
+    public function test_requires_configured_token(): void
+    {
+        config(['services.messenger.sync_token' => null]);
+        $this->sync([$this->row('1', 'A')])->assertStatus(503);
+
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('1', 'A')], 'wrong')->assertStatus(401);
+        $this->assertSame(0, MessengerContact::count());
+    }
+
+    public function test_creates_then_updates_without_touching_phone(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('100000261441286', 'Dao Quan'), $this->row('61595066275091', 'Nguyễn Văn Sơn')])
+            ->assertOk()->assertExactJson(['created' => 2, 'updated' => 0]);
+
+        $contact = MessengerContact::where('conversation_id', '100000261441286')->first();
+        $contact->assignPhone('0912345678');
+        $firstSeen = $contact->fresh()->first_seen_at;
+        $this->travel(1)->hours();
+
+        $this->sync([$this->row('100000261441286', 'Đào Quân'), $this->row('61595066275091', 'Nguyễn Văn Sơn')])
+            ->assertOk()->assertExactJson(['created' => 0, 'updated' => 2]);
+
+        $contact = $contact->fresh();
+        $this->assertSame('Đào Quân', $contact->contact_name);
+        $this->assertSame('0912345678', $contact->phone);
+        $this->assertNotNull($contact->customer_id);
+        $this->assertTrue($contact->first_seen_at->equalTo($firstSeen));
+        $this->assertTrue($contact->last_seen_at->greaterThan($firstSeen));
+    }
+
+    public function test_duplicate_ids_in_batch_count_once(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('42', 'Old'), $this->row('42', 'New')])
+            ->assertOk()->assertExactJson(['created' => 1, 'updated' => 0]);
+        $this->assertSame('New', MessengerContact::sole()->contact_name);
+    }
+
+    public function test_rejects_foreign_url_and_oversized_batch(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([['conversation_id' => '1', 'contact_name' => 'A', 'conversation_url' => 'https://evil.test/messages/t/1']])->assertStatus(422);
+        $this->sync([['conversation_id' => '1', 'contact_name' => 'A', 'conversation_url' => 'https://www.facebook.com/messages/t/2']])->assertStatus(422);
+        $this->sync(array_map(fn ($i) => $this->row((string) $i, 'K'.$i), range(1, 501)))->assertStatus(422);
+        $this->assertSame(0, MessengerContact::count());
+    }
+}

@@ -2,6 +2,7 @@
 
 return [
     'tinhthanhpho' => ['token' => env('TTP_API_KEY')],
+    'messenger' => ['sync_token' => env('MESSENGER_SYNC_TOKEN')],
 
 
     /*
