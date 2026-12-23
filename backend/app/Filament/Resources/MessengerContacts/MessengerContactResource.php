@@ -55,6 +55,7 @@ class MessengerContactResource extends Resource
             TextColumn::make('customer.name')->label('Khách hàng')
                 ->url(fn (MessengerContact $record) => $record->customer ? CustomerResource::getUrl('edit', ['record' => $record->customer]) : null),
             TextColumn::make('facebook_account_name')->label('Profile Facebook')->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('last_message_at')->label('Tin nhắn cuối (ước tính)')->date('d/m/Y')->description(fn (MessengerContact $record) => $record->last_message_label)->sortable(),
             TextColumn::make('last_seen_at')->label('Thấy gần nhất')->dateTime('d/m/Y H:i')->sortable(),
         ])->filters([
             TernaryFilter::make('phone')->label('Số điện thoại')->nullable()

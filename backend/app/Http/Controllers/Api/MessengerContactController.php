@@ -36,6 +36,8 @@ class MessengerContactController extends Controller
                 'phone' => $contact->phone,
                 'customer_name' => $contact->customer?->name,
                 'last_seen_at' => $contact->last_seen_at?->toIso8601String(),
+                'last_message_at' => $contact->last_message_at?->toIso8601String(),
+                'last_message_label' => $contact->last_message_label,
             ]);
 
         return response()->json($page);
@@ -56,6 +58,8 @@ class MessengerContactController extends Controller
                     $fail('Link hội thoại không khớp Messenger ID.');
                 }
             }],
+            'contacts.*.last_message_at' => ['nullable', 'date'],
+            'contacts.*.last_message_label' => ['nullable', 'string', 'max:50'],
         ]);
 
         // Last occurrence of a conversation in the batch wins.
@@ -70,6 +74,11 @@ class MessengerContactController extends Controller
 
             foreach ($rows as $id => $row) {
                 $fields = ['contact_name' => $row['contact_name'], 'conversation_url' => $row['conversation_url'], 'last_seen_at' => $now];
+                // Older extension builds send no time; keep what is stored instead of wiping it.
+                if (! empty($row['last_message_at'])) {
+                    $fields['last_message_at'] = \Illuminate\Support\Carbon::parse($row['last_message_at'])->setTimezone(config('app.timezone'));
+                    $fields['last_message_label'] = $row['last_message_label'] ?? null;
+                }
                 if ($contact = $existing->get((string) $id)) {
                     $contact->fill($fields)->save();
                     continue;

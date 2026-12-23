@@ -10,9 +10,9 @@ class MessengerContact extends Model
     use SoftDeletes;
 
     // phone and customer_id are deliberately not fillable: only assignPhone() may change them.
-    protected $fillable = ['facebook_account_name', 'conversation_id', 'contact_name', 'conversation_url', 'first_seen_at', 'last_seen_at'];
+    protected $fillable = ['facebook_account_name', 'conversation_id', 'contact_name', 'conversation_url', 'first_seen_at', 'last_seen_at', 'last_message_at', 'last_message_label'];
 
-    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime'];
+    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_message_at' => 'datetime'];
 
     public function customer()
     {

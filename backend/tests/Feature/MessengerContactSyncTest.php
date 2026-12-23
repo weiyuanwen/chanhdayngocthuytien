@@ -73,11 +73,34 @@ class MessengerContactSyncTest extends TestCase
 
         $first = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20')
             ->assertOk()->assertJsonPath('total', 25)->assertJsonPath('last_page', 2)->assertJsonCount(20, 'data');
-        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at'], array_keys($first->json('data.0')));
+        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at', 'last_message_at', 'last_message_label'], array_keys($first->json('data.0')));
         $this->assertSame('0901234567', collect($first->json('data'))->firstWhere('conversation_id', '1')['phone']);
 
         $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20&page=2')
             ->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('current_page', 2);
+    }
+
+    public function test_stores_last_message_time_and_lists_it(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $row = $this->row('7', 'A') + ['last_message_at' => '2026-11-19T08:00:00+07:00', 'last_message_label' => '5 tuần trước'];
+        $this->sync([$row, $this->row('8', 'B')])->assertOk();
+
+        $contact = MessengerContact::where('conversation_id', '7')->first();
+        $this->assertTrue($contact->last_message_at->equalTo('2026-11-19T01:00:00Z'));
+        $this->assertSame('5 tuần trước', $contact->last_message_label);
+        $this->assertNull(MessengerContact::where('conversation_id', '8')->first()->last_message_at);
+
+        // A later scan without a time keeps the stored one.
+        $this->sync([$this->row('7', 'A')])->assertOk();
+        $this->assertSame('5 tuần trước', $contact->fresh()->last_message_label);
+
+        $item = collect($this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y')->json('data'))
+            ->firstWhere('conversation_id', '7');
+        $this->assertSame('5 tuần trước', $item['last_message_label']);
+        $this->assertNotNull($item['last_message_at']);
+
+        $this->sync([$this->row('9', 'C') + ['last_message_at' => 'không phải ngày']])->assertStatus(422);
     }
 
     public function test_rejects_foreign_url_and_oversized_batch(): void
