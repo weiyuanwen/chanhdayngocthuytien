@@ -32,7 +32,7 @@ class EditCustomer extends EditRecord
 
     protected function getFooterWidgets(): array
     {
-        return [CustomerOrders::class];
+        return [CustomerOrders::class, CustomerMessengerContacts::class];
     }
 
     public function getFooterWidgetsColumns(): int

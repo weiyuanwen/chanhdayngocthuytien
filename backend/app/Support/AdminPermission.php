@@ -20,6 +20,7 @@ final class AdminPermission
         'orders' => ['admin', 'sales'],
         'consultations' => ['admin', 'support'],
         'customers' => ['admin', 'sales', 'support'],
+        'messenger-contacts' => ['admin', 'sales', 'support'],
         'carriers' => ['admin', 'sales'],
         'staff-members' => ['admin'],
         'google-reports' => ['admin', 'editor'],
