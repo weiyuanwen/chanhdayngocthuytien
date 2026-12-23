@@ -1,0 +1,42 @@
+[
+  {
+    "source": "/bai-viet/cac-buoc-trong-chanh-day-dung-ky-thuat",
+    "destination": "/bai-viet/cach-trong-chanh-day-dung-ky-thuat",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/lam-sao-de-chanh-day-ra-hoa-dong-loat-2",
+    "destination": "/bai-viet/lam-sao-de-chanh-day-ra-hoa-dong-loat",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/khoang-cach-trong-chanh-day-2",
+    "destination": "/bai-viet/khoang-cach-trong-chanh-day",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/bo-tri-hai-chanh-day",
+    "destination": "/bai-viet/bo-tri-tren-cay-chanh-day",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/ban-giong-chanh-day-tai-pleiku",
+    "destination": "/bai-viet/ban-giong-chanh-day-tai-pleiku-2",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/khoang-cach-trong-chanh-day-4",
+    "destination": "/bai-viet/khoang-cach-trong-chanh-day",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/7-benh-chanh-day-thuong-gap-dau-hieu",
+    "destination": "/bai-viet/10-benh-thuong-gap-tren-cay-chanh-day",
+    "permanent": true
+  },
+  {
+    "source": "/bai-viet/giong-chanh-leo-chat-luong-cao",
+    "destination": "/bai-viet/giong-chanh-day-chat-luong-cao-cay-giong-khoe-nang-suat-cao-tai-tay-nguyen",
+    "permanent": true
+  }
+]

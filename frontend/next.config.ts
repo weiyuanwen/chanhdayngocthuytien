@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import assetAliases from "./asset-aliases.json";
 import { productPath, seedlingNavigation } from "./src/data/seedling-navigation";
 import content from "./src/data/migrated-content.json";
+import editorialRedirects from "./src/data/editorial-redirects.json";
 import {
   consolidatedLocationArticleRedirects,
   legacyLocationRedirects,
@@ -70,6 +71,7 @@ const nextConfig: NextConfig = {
     {source: '/danh-muc-san-pham/san-pham', destination: '/cua-hang', permanent: true},
     {source: '/blocks/header', destination: '/', permanent: true},
     {source: '/blocks/footer', destination: '/lien-he', permanent: true},
+    ...editorialRedirects,
     ...consolidatedLocationArticleRedirects,
     ...retainedLocationArticleRedirects,
     ...legacyLocationRedirects,

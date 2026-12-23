@@ -138,9 +138,7 @@ function youtubeEmbedUrl(value?: string): string | undefined {
 }
 
 export function articleBodyHtml(article: BlogArticle): string {
-  if (article.body?.trim()) return article.body;
-
-  return (article.blocks ?? []).map(block => {
+  const blocks = (article.blocks ?? []).map(block => {
     const data = block.data ?? {};
     if (block.type === "text" || block.type === "rich_text") return normalizeLegacySiteDomain(data.html ?? "");
     if (block.type === "image") {
@@ -165,6 +163,8 @@ export function articleBodyHtml(article: BlogArticle): string {
     }
     return "";
   }).join("\n");
+
+  return blocks.trim() ? blocks : (article.body ?? "");
 }
 
 async function request(path: string): Promise<Response> {
