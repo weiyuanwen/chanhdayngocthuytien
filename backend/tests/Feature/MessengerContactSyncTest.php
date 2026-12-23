@@ -62,6 +62,24 @@ class MessengerContactSyncTest extends TestCase
         $this->assertSame('New', MessengerContact::sole()->contact_name);
     }
 
+    public function test_lists_contacts_paginated_with_phone_and_total(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y')->assertStatus(401);
+
+        $this->sync(array_map(fn ($i) => $this->row((string) $i, 'K'.$i), range(1, 25)))->assertOk();
+        $this->withToken('secret-token')->postJson(self::URL, ['facebook_account_name' => 'Khác', 'contacts' => [$this->row('999', 'Other')]])->assertOk();
+        MessengerContact::where('conversation_id', '1')->first()->assignPhone('0901234567');
+
+        $first = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20')
+            ->assertOk()->assertJsonPath('total', 25)->assertJsonPath('last_page', 2)->assertJsonCount(20, 'data');
+        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at'], array_keys($first->json('data.0')));
+        $this->assertSame('0901234567', collect($first->json('data'))->firstWhere('conversation_id', '1')['phone']);
+
+        $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20&page=2')
+            ->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('current_page', 2);
+    }
+
     public function test_rejects_foreign_url_and_oversized_batch(): void
     {
         config(['services.messenger.sync_token' => 'secret-token']);

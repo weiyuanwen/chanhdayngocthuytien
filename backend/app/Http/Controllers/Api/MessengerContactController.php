@@ -8,13 +8,42 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class MessengerContactSyncController extends Controller
+class MessengerContactController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    private function authorizeExtension(Request $request): void
     {
         $token = config('services.messenger.sync_token');
         abort_unless(is_string($token) && $token !== '', 503);
         abort_unless(hash_equals($token, $request->bearerToken() ?? ''), 401);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorizeExtension($request);
+        $data = $request->validate([
+            'facebook_account_name' => ['required', 'string', 'max:255'],
+            'per_page' => ['integer', 'between:1,100'],
+        ]);
+
+        $page = MessengerContact::with('customer:id,name')
+            ->where('facebook_account_name', $data['facebook_account_name'])
+            ->orderByDesc('last_seen_at')->orderBy('id')
+            ->paginate($data['per_page'] ?? 20)
+            ->through(fn (MessengerContact $contact) => [
+                'conversation_id' => $contact->conversation_id,
+                'contact_name' => $contact->contact_name,
+                'conversation_url' => $contact->conversation_url,
+                'phone' => $contact->phone,
+                'customer_name' => $contact->customer?->name,
+                'last_seen_at' => $contact->last_seen_at?->toIso8601String(),
+            ]);
+
+        return response()->json($page);
+    }
+
+    public function sync(Request $request): JsonResponse
+    {
+        $this->authorizeExtension($request);
 
         $data = $request->validate([
             'facebook_account_name' => ['required', 'string', 'max:255'],

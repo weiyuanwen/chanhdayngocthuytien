@@ -108,4 +108,7 @@ Route::prefix('thong-bao-zalo')->middleware('throttle:120,1')->group(function ()
     Route::post('/{id}/da-gui', [\App\Http\Controllers\Api\NotificationBridgeController::class, 'acknowledge'])->whereNumber('id');
 });
 
-Route::post('/messenger/contacts/sync', \App\Http\Controllers\Api\MessengerContactSyncController::class)->middleware('throttle:120,1');
+Route::prefix('messenger/contacts')->middleware('throttle:120,1')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Api\MessengerContactController::class, 'index']);
+    Route::post('/sync', [\App\Http\Controllers\Api\MessengerContactController::class, 'sync']);
+});
