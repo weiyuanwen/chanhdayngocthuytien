@@ -42,4 +42,9 @@ class Customer extends Model
     {
         return $this->hasMany(CustomerCall::class);
     }
+
+    public function messengerContacts()
+    {
+        return $this->hasMany(MessengerContact::class);
+    }
 }
