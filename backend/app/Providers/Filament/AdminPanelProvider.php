@@ -5,7 +5,8 @@ namespace App\Providers\Filament;
 use App\Filament\Resources\MediaAssets\Pages\EditMediaAsset;
 use App\Filament\Resources\MediaAssets\Pages\ListMediaAssets;
 use App\Filament\Resources\Orders\Pages\ListOrders;
-use Filament\Http\Middleware\Authenticate;
+use App\Http\Middleware\AdminLinkPreview;
+use Filament\Auth\Pages\Login;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -42,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.form-action-spacing'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.orders.compact-spacing'), scopes: ListOrders::class)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.link-preview-meta', AdminLinkPreview::meta(request())), scopes: Login::class)
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))
             ->renderHook(PanelsRenderHook::PAGE_START, fn () => view('filament.admin-quick-actions'), scopes: Dashboard::class)
             ->colors([
@@ -72,7 +74,8 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                // Filament Authenticate plus Open Graph pages for link-preview crawlers.
+                AdminLinkPreview::class,
             ]);
     }
 }
