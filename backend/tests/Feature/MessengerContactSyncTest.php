@@ -95,6 +95,15 @@ class MessengerContactSyncTest extends TestCase
         $this->sync([$this->row('7', 'A')])->assertOk();
         $this->assertSame('5 tuần trước', $contact->fresh()->last_message_label);
 
+        // The time is captured once: a later scan with a newer label does not overwrite it...
+        $this->sync([$this->row('7', 'A') + ['last_message_at' => '2026-12-24T08:00:00+07:00', 'last_message_label' => '2 giờ trước']])->assertOk();
+        $this->assertSame('5 tuần trước', $contact->fresh()->last_message_label);
+        $this->assertTrue($contact->fresh()->last_message_at->equalTo('2026-11-19T01:00:00Z'));
+
+        // ...but a contact saved before the feature existed (no time yet) gets it on the next scan.
+        $this->sync([$this->row('8', 'B') + ['last_message_at' => '2026-12-20T08:00:00+07:00', 'last_message_label' => '4 ngày trước']])->assertOk();
+        $this->assertSame('4 ngày trước', MessengerContact::where('conversation_id', '8')->first()->last_message_label);
+
         $item = collect($this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y')->json('data'))
             ->firstWhere('conversation_id', '7');
         $this->assertSame('5 tuần trước', $item['last_message_label']);

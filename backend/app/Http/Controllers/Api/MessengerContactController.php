@@ -74,12 +74,14 @@ class MessengerContactController extends Controller
 
             foreach ($rows as $id => $row) {
                 $fields = ['contact_name' => $row['contact_name'], 'conversation_url' => $row['conversation_url'], 'last_seen_at' => $now];
-                // Older extension builds send no time; keep what is stored instead of wiping it.
-                if (! empty($row['last_message_at'])) {
+                $contact = $existing->get((string) $id);
+                // The last-message time is captured once, on the first scan that sees it (new contacts, and contacts
+                // saved before this field existed); later scans never overwrite it.
+                if (! empty($row['last_message_at']) && ! $contact?->last_message_at) {
                     $fields['last_message_at'] = \Illuminate\Support\Carbon::parse($row['last_message_at'])->setTimezone(config('app.timezone'));
                     $fields['last_message_label'] = $row['last_message_label'] ?? null;
                 }
-                if ($contact = $existing->get((string) $id)) {
+                if ($contact) {
                     $contact->fill($fields)->save();
                     continue;
                 }
