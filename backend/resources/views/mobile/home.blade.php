@@ -12,7 +12,7 @@
     @endphp
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
-    <link rel="canonical" href="{{ $shareUrl }}">
+    <link rel="canonical" href="https://chanhdayngocthuytien.vn">
     <link rel="icon" href="{{ asset('images/favicon-ntt.ico') }}" sizes="32x32">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-n.png') }}" sizes="64x64">
     <meta property="og:type" content="website">

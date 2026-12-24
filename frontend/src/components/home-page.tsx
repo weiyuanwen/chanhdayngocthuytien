@@ -14,7 +14,6 @@ import { PlantCalculator } from "@/components/premium-home";
 import { PremiumHeader } from "@/components/premium-header";
 import { ContactFloat } from "@/components/contact-float";
 import { StoreSearchField } from "./store-search-field";
-type HomeArticle={slug:string;title:string;summary:string;image:string;date:string;category:string};
 
 const products = [
   { slug:"chanh-day-ntt-one", name: "Chanh dây NTT One", category: "seedlings", tag: "ĐỊNH HƯỚNG SỨC CÂY", price: 2250000, old: 2700000, image: "/images/migrated/9e115c4deccbdb308919.webp", note: "Dòng cải tiến từ Đài Nông 1; trao đổi thêm về sức cây và bộ rễ." },
@@ -84,7 +83,7 @@ function DeferredTechnicalVideos({videos}:{videos:readonly {id:string;title:stri
 const productImageSizes = "(max-width: 520px) calc(100vw - 38px), (max-width: 1200px) 46vw, 24vw";
 const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g,"d");
 
-export default function Home({articles,hero,journey}:{articles:HomeArticle[];hero:React.ReactNode;journey:React.ReactNode}) {
+export default function Home({articles,hero,journey}:{articles:React.ReactNode;hero:React.ReactNode;journey:React.ReactNode}) {
   const [visibleProducts, setVisibleProducts] = useState(products);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<(typeof products)[number] | null>(null);
@@ -232,7 +231,7 @@ export default function Home({articles,hero,journey}:{articles:HomeArticle[];her
     <StableCalculator onConsult={callConsultant}/>
     <section className="premium-assurance container"><div><p className="premium-kicker">AN TÂM ĐẦU TƯ</p><h2>Đồng hành cả sau khi xuống giống.</h2></div><div><h3>Chăm sóc khách hàng</h3><p>Liên hệ để được hỗ trợ về điều kiện đất, nguồn nước và cách chăm sóc.</p><a className="premium-link" href="tel:0987358181">0987 35 81 81</a></div><div><h3>Chính sách giao nhận</h3><p>Kiểm tra cây khi nhận và thông báo hư hại trong vòng 24 giờ theo điều kiện công bố.</p><Link prefetch={false} className="premium-link" href="/chinh-sach-doi-tra-hang">Xem điều kiện đổi trả</Link></div></section>
 
-    <section className="journal section-pad" id="journal"><div className="container"><div className="section-head"><div><div className="section-kicker">03 / GÓC KIẾN THỨC NHÀ VƯỜN</div><h2>Chia sẻ từ <em>đồng đất.</em></h2></div><Link prefetch={false} href="/kien-thuc" className="arrow-link">Xem thêm bài viết</Link></div><div className="article-grid">{articles.map((article, i) => <Link prefetch={false} href={`/bai-viet/${article.slug}`} className="article-card" key={article.slug}><div className="article-image"><Image src={article.image||"/images/nursery/nursery-800.webp"} alt="" fill unoptimized sizes="(max-width: 640px) calc(100vw - 38px), (max-width: 900px) calc(50vw - 48px), 448px"/><span>0{i + 1}</span></div><div className="article-meta"><span>{article.category}</span><span>{article.date.slice(0,10).split("-").reverse().join("/")}</span></div><h3>{article.title}</h3><p className="article-summary">{article.summary}</p><span className="article-link">Đọc bài viết</span></Link>)}</div></div></section>
+    <section className="journal section-pad" id="journal"><div className="container"><div className="section-head"><div><div className="section-kicker">03 / GÓC KIẾN THỨC NHÀ VƯỜN</div><h2>Chia sẻ từ <em>đồng đất.</em></h2></div><Link prefetch={false} href="/kien-thuc" className="arrow-link">Xem thêm bài viết</Link></div><div className="article-grid">{articles}</div></div></section>
 
 
     <FeaturedNavigation/>

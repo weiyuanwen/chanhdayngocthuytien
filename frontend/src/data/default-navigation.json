@@ -204,22 +204,22 @@
       "links": [
         {
           "label": "Kỹ Thuật Trồng Chanh Dây",
-          "href": "/bai-viet",
+          "href": "/bai-viet/cach-trong-chanh-day-dung-ky-thuat",
           "visible": true
         },
         {
           "label": "Chăm Sóc Chanh Dây",
-          "href": "/bai-viet",
+          "href": "/bai-viet/cham-soc-chanh-day-mua-nang",
           "visible": true
         },
         {
           "label": "Bệnh Hại Chanh Dây",
-          "href": "/bai-viet",
+          "href": "/bai-viet/benh-chanh-day-thuong-gap",
           "visible": true
         },
         {
           "label": "Dinh Dưỡng Chanh Dây",
-          "href": "/bai-viet",
+          "href": "/bai-viet/bon-phan-chanh-day",
           "visible": true
         },
         {

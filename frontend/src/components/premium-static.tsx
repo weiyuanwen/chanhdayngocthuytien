@@ -1,7 +1,13 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 
+const heroAvifSrcSet = "/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w";
+const heroSizes = "(max-width: 640px) 100vw, 51vw";
+
 export function PremiumHero() {
+  // Start the LCP image from <head> instead of waiting for the streamed markup.
+  preload("/images/nursery/nursery-800.avif", { as: "image", type: "image/avif", imageSrcSet: heroAvifSrcSet, imageSizes: heroSizes, fetchPriority: "high" });
   return <>
     <section className="premium-hero" id="trang-chu" tabIndex={-1}>
       <div className="premium-hero-copy">
@@ -12,7 +18,7 @@ export function PremiumHero() {
         <p className="premium-hero-note">Hỗ trợ kỹ thuật sau trồng · <Link prefetch={false} href="/chinh-sach-doi-tra-hang">Chính sách đổi trả</Link></p>
       </div>
       <div className="premium-hero-photo">{/* Pre-generated AVIF and WebP eliminate runtime image transformation for LCP. */}
-        <picture><source type="image/avif" srcSet="/images/nursery/nursery-480.avif 480w, /images/nursery/nursery-800.avif 800w, /images/nursery/nursery-1200.avif 1200w, /images/nursery/nursery-1600.avif 1600w" sizes="(max-width: 640px) 100vw, 51vw"/>
+        <picture><source type="image/avif" srcSet={heroAvifSrcSet} sizes={heroSizes}/>
         <img src="/images/nursery/nursery-800.webp" srcSet="/images/nursery/nursery-480.webp 480w, /images/nursery/nursery-800.webp 800w, /images/nursery/nursery-1200.webp 1200w, /images/nursery/nursery-1600.webp 1600w" sizes="(max-width: 640px) 100vw, 51vw" alt="Vườn ươm cây giống chanh dây Ngọc Thủy Tiên tại Gia Lai" width={800} height={600} fetchPriority="high" decoding="async"/></picture>
         <HeroBackgroundVideo
           src="/videos/vuon-uom-hero.mp4"
