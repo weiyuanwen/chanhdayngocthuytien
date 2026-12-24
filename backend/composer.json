@@ -85,6 +85,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "Fixed only in openspout 5.16.1+, but filament/actions and rap2hpoutre/fast-excel still require ^4. Exposure is limited to the authenticated admin order import (5 MB cap). Remove once both allow openspout 5."
+            }
         }
     },
     "minimum-stability": "stable",
