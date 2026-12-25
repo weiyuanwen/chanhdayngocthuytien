@@ -57,6 +57,8 @@ class MessengerContactResource extends Resource
             TextColumn::make('facebook_account_name')->label('Profile Facebook')->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('last_message_at')->label('Tin nhắn cuối (ước tính)')->date('d/m/Y')->description(fn (MessengerContact $record) => $record->last_message_label)->sortable(),
             TextColumn::make('last_seen_at')->label('Thấy gần nhất')->dateTime('d/m/Y H:i')->sortable(),
+            TextColumn::make('sent_count')->label('Đã gửi (số lần)')->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('last_sent_at')->label('Gửi gần nhất')->dateTime('d/m/Y H:i')->toggleable(isToggledHiddenByDefault: true)->placeholder('Chưa gửi'),
         ])->filters([
             TernaryFilter::make('phone')->label('Số điện thoại')->nullable()
                 ->trueLabel('Đã có số')->falseLabel('Chưa có số'),

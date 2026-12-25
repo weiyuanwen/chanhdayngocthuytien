@@ -112,6 +112,27 @@ class MessengerContactSyncTest extends TestCase
         $this->sync([$this->row('9', 'C') + ['last_message_at' => 'không phải ngày']])->assertStatus(422);
     }
 
+    public function test_unsent_only_excludes_sent_and_orders_by_first_seen_at(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('1', 'A'), $this->row('2', 'B')])->assertOk();
+        $this->travel(1)->hours();
+        $this->sync([$this->row('3', 'C')])->assertOk();
+        MessengerContact::where('conversation_id', '2')->first()->markSent('a1');
+
+        $result = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&unsent_only=1')->assertOk();
+        $this->assertSame(['1', '3'], collect($result->json('data'))->pluck('conversation_id')->all());
+    }
+
+    public function test_last_message_date_range_filters(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('1', 'A') + ['last_message_at' => '2026-12-01T00:00:00Z'], $this->row('2', 'B') + ['last_message_at' => '2026-12-20T00:00:00Z']])->assertOk();
+
+        $result = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&last_message_from=2026-12-10')->assertOk();
+        $this->assertSame(['2'], collect($result->json('data'))->pluck('conversation_id')->all());
+    }
+
     public function test_rejects_foreign_url_and_oversized_batch(): void
     {
         config(['services.messenger.sync_token' => 'secret-token']);

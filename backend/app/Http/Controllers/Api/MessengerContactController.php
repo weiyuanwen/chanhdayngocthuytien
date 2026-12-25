@@ -23,12 +23,22 @@ class MessengerContactController extends Controller
         $data = $request->validate([
             'facebook_account_name' => ['required', 'string', 'max:255'],
             'per_page' => ['integer', 'between:1,100'],
+            'unsent_only' => ['sometimes', 'boolean'],
+            'last_message_from' => ['sometimes', 'date'],
+            'last_message_to' => ['sometimes', 'date'],
         ]);
 
-        $page = MessengerContact::with('customer:id,name')
-            ->where('facebook_account_name', $data['facebook_account_name'])
-            ->orderByDesc('last_seen_at')->orderBy('id')
-            ->paginate($data['per_page'] ?? 20)
+        $query = MessengerContact::with('customer:id,name')
+            ->where('facebook_account_name', $data['facebook_account_name']);
+        if (! empty($data['unsent_only'])) {
+            $query->whereNull('last_sent_at')->orderBy('first_seen_at');
+        } else {
+            $query->orderByDesc('last_seen_at')->orderBy('id');
+        }
+        $query->when(! empty($data['last_message_from']), fn ($q) => $q->where('last_message_at', '>=', $data['last_message_from']))
+            ->when(! empty($data['last_message_to']), fn ($q) => $q->where('last_message_at', '<=', $data['last_message_to']));
+
+        $page = $query->paginate($data['per_page'] ?? 20)
             ->through(fn (MessengerContact $contact) => [
                 'conversation_id' => $contact->conversation_id,
                 'contact_name' => $contact->contact_name,
