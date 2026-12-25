@@ -1,5 +1,5 @@
 import { JsonLd } from "@/components/json-ld";
-import { organizationId, pageMetadata, siteUrl } from "@/lib/site-seo";
+import { organizationId, pageMetadata, siteUrl, toVietnamIso } from "@/lib/site-seo";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Image from "next/image";
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: article.shareImage || article.image,
       ...(article.publishedAt || article.updatedAt ? {
         article: {
-          publishedTime: article.publishedAt ?? article.updatedAt!,
-          modifiedTime: article.updatedAt ?? article.publishedAt!,
+          publishedTime: toVietnamIso(article.publishedAt ?? article.updatedAt!),
+          modifiedTime: toVietnamIso(article.updatedAt ?? article.publishedAt!),
         },
       } : {}),
     }),
@@ -57,10 +57,14 @@ export default async function Page({ params }: Props) {
       headline: article.title,
       description: summary,
       mainEntityOfPage: siteUrl("/bai-viet/" + slug),
-      ...(publishedAt ? { datePublished: publishedAt } : {}),
-      ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
+      ...(publishedAt ? { datePublished: toVietnamIso(publishedAt) } : {}),
+      ...(article.updatedAt ? { dateModified: toVietnamIso(article.updatedAt) } : {}),
       ...(article.image ? { image: article.image.startsWith("http") ? article.image : siteUrl(article.image) } : {}),
-      publisher: { "@type": "Organization", "@id": organizationId, name: "Ngọc Thủy Tiên" },
+      author: { "@type": "Organization", "@id": organizationId, name: "Ngọc Thủy Tiên" },
+      publisher: {
+        "@type": "Organization", "@id": organizationId, name: "Ngọc Thủy Tiên",
+        logo: { "@type": "ImageObject", url: siteUrl("/images/logo-ngoc-thuy-tien.png") },
+      },
       inLanguage: "vi",
     }} />
     <div className="store-wrap">
@@ -70,7 +74,7 @@ export default async function Page({ params }: Props) {
           <p className="store-kicker">{article.category || "Kiến thức nhà vườn"}</p>
           <h1>{article.title}</h1>
           {article.summary && <p>{article.summary}</p>}
-          {publishedAt && <small>Ngọc Thủy Tiên · <time dateTime={publishedAt}>{new Date(publishedAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></small>}
+          {publishedAt && <small>Ngọc Thủy Tiên · <time dateTime={toVietnamIso(publishedAt)}>{new Date(publishedAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></small>}
         </header>
         {article.image && <div className="store-editorial-photo">
           <Image src={article.image} alt={article.title} fill unoptimized sizes="(max-width:900px) 92vw, 920px" priority />

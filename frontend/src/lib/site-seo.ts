@@ -9,6 +9,15 @@ export function siteUrl(path: string) {
 
 export const organizationId = siteUrl("/#nha-vuon");
 
+// Vietnam has a single fixed UTC+7 offset (no DST), so dates can be shifted
+// and reformatted without an Intl/timezone-database lookup.
+export function toVietnamIso(isoUtc: string): string {
+  const d = new Date(new Date(isoUtc).getTime() + 7 * 60 * 60 * 1000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}` +
+    `T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}+07:00`;
+}
+
 export function pageMetadata({
   path,
   title,

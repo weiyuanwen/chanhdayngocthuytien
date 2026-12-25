@@ -41,6 +41,9 @@ export function PublishedProductDetail({ product, showCart = true }: { product: 
    ...(["giong-chanh-day-ntt-one", "giong-chanh-day-ntt-gold"].includes(slug)
      ? { brand: { "@type": "Brand", name: "Ngọc Thủy Tiên" } }
      : {}),
+   ...(product.price && product.price > 0
+     ? { offers: { "@type": "Offer", url: siteUrl(productPath(slug)), price: product.price, priceCurrency: "VND" } }
+     : {}),
  }}/><div className="store-wrap"><Breadcrumb section="Cây giống" href="/cua-hang" title={product.title}/><div className="store-product-detail"><header className="store-product-heading"><p className="store-kicker">CÂY GIỐNG · {product.sku}</p><h1>{product.title}</h1></header>{product.gallery.length > 0 && <ProductGallery images={product.gallery} title={product.title}/>}<div className="store-product-buy">{showCart ? <ProductPurchase product={cardProducts.find(p=>p.slug===slug)!}/> : <>
   <p className="seedling-price">{product.price && product.price > 0
     ? <><strong>{money.format(product.price)} ₫</strong> / thùng</>
