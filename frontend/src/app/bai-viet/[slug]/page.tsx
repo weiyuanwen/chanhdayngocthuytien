@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StorefrontShell, Breadcrumb } from "@/components/storefront-shell";
 import { articleBodyHtml, fetchBlogArticle, fetchBlogList } from "@/data/blog-api";
+import { topicSiblings } from "@/data/topic-clusters";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -49,6 +50,8 @@ export default async function Page({ params }: Props) {
   const summary = description(article.summary, article.title);
   const publishedAt = article.publishedAt ?? article.updatedAt ?? "";
   const related = (await fetchBlogList()).filter(item => item.slug !== article.slug).slice(0, 3);
+  const siblings = (await Promise.all(topicSiblings(article.slug).map(slug => fetchBlogArticle(slug))))
+    .filter((item): item is NonNullable<typeof item> => item !== undefined);
 
   return <StorefrontShell>
     <JsonLd data={{
@@ -80,6 +83,10 @@ export default async function Page({ params }: Props) {
           <Image src={article.image} alt={article.title} fill unoptimized sizes="(max-width:900px) 92vw, 920px" priority />
         </div>}
         <div className="store-prose" dangerouslySetInnerHTML={{ __html: articleBodyHtml(article) }} />
+        {siblings.length > 0 && <aside className="store-related">
+          <h2>Xem thêm về chủ đề này</h2>
+          {siblings.map(item => <Link prefetch={false} key={item.slug} href={`/bai-viet/${item.slug}`}>{item.title}</Link>)}
+        </aside>}
         <aside className="store-callout">
           <h2>Cần tư vấn cho vườn của bạn?</h2>
           <p>Liên hệ chăm sóc khách hàng để được hướng dẫn về điều kiện canh tác thực tế.</p>
