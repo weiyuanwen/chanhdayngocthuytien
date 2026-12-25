@@ -3,6 +3,7 @@ import { normalizeLegacySiteDomain, normalizeSiteUrl } from "@/lib/site-domain";
 import { backendOrigin } from "@/lib/backend-origin";
 import { fetchCachedPublicJson } from "@/lib/public-redis-cache";
 import { consolidatedLocationArticleSet } from "@/data/location-articles";
+import { editorialRedirectArticleSlugSet } from "@/data/editorial-redirect-slugs";
 
 export type BlogCategory = { id: number; name: string; slug: string };
 export type BlogBlock = {
@@ -188,7 +189,7 @@ export async function fetchBlogList(): Promise<BlogArticle[]> {
     Array.from({ length: first.lastPage - 1 }, (_, index) => fetchBlogPage(index + 2, 100)),
   );
   return first.articles.concat(remaining.flatMap(page => page.articles))
-    .filter(article => !consolidatedLocationArticleSet.has(article.slug));
+    .filter(article => !consolidatedLocationArticleSet.has(article.slug) && !editorialRedirectArticleSlugSet.has(article.slug));
 }
 
 export async function fetchBlogArticle(slug: string): Promise<BlogArticle | undefined> {
