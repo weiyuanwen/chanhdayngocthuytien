@@ -8,6 +8,10 @@ import { journalPageSize } from "@/lib/journal-pagination";
 import { pageMetadata } from "@/lib/site-seo";
 
 const journalDescription = "Đọc hướng dẫn chọn giống, trồng và chăm sóc chanh dây từ Ngọc Thủy Tiên. Tìm bài viết về làm giàn, dinh dưỡng và quản lý nước tưới.";
+// This category holds nearly every published article, so its paginated
+// listing duplicates /kien-thuc almost page-for-page; keep it as a filter
+// but out of the index until articles are split into narrower categories.
+export const noindexCategorySlugs = new Set(["kinh-nghiem-trong-chanh-day"]);
 export type JournalSearch = Promise<{ tim?: string | string[]; page?: string | string[] }>;
 type JournalItem = { slug: string; title: string; summary: string; image: string; date: string; category: string };
 
@@ -43,7 +47,8 @@ export async function journalMetadata(searchParams: JournalSearch, categorySlug?
       title: numbered ? `${title} – Trang ${pageNumber}` : title,
       description: journalDescription,
     }),
-    ...((hasQuery || !validPage || count === 0) ? { robots: { index: false, follow: true } } : {}),
+    ...((hasQuery || !validPage || count === 0 || (category && noindexCategorySlugs.has(category.slug)))
+      ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

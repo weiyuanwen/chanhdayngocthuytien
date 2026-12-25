@@ -4,6 +4,7 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { records, canonicalOrigin } from "@/data/storefront";
 import { fetchBlogList } from "@/data/blog-api";
+import { noindexCategorySlugs } from "@/components/journal-page";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(article.updatedAt ? { lastModified: new Date(article.updatedAt) } : {}),
     })),
     ...Array.from(new Map(articles.flatMap(article => article.categories).map(category => [category.slug, category])).values())
+      .filter(category => !noindexCategorySlugs.has(category.slug))
       .map(category => ({ url: canonicalOrigin + "/danh-muc/" + category.slug })),
   ];
   // Keep the first canonical entry when a featured page also exists in the content catalog.
