@@ -43,6 +43,20 @@ class MessengerContactController extends Controller
         return response()->json($page);
     }
 
+    public function markSent(Request $request, string $conversationId): JsonResponse
+    {
+        $this->authorizeExtension($request);
+        $data = $request->validate([
+            'facebook_account_name' => ['required', 'string', 'max:255'],
+            'attempt_id' => ['required', 'string', 'max:64'],
+        ]);
+        $contact = MessengerContact::where('facebook_account_name', $data['facebook_account_name'])
+            ->where('conversation_id', $conversationId)->firstOrFail();
+        $contact->markSent($data['attempt_id']);
+
+        return response()->json(['sent_count' => $contact->sent_count, 'last_sent_at' => $contact->last_sent_at?->toIso8601String()]);
+    }
+
     public function sync(Request $request): JsonResponse
     {
         $this->authorizeExtension($request);

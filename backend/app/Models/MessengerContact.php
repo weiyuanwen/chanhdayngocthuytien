@@ -12,11 +12,20 @@ class MessengerContact extends Model
     // phone and customer_id are deliberately not fillable: only assignPhone() may change them.
     protected $fillable = ['facebook_account_name', 'conversation_id', 'contact_name', 'conversation_url', 'first_seen_at', 'last_seen_at', 'last_message_at', 'last_message_label'];
 
-    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_message_at' => 'datetime'];
+    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_message_at' => 'datetime', 'last_sent_at' => 'datetime'];
 
     public function customer()
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    // last_sent_attempt_id lets a retried mark-sent call (same attempt) land twice without double-counting.
+    public function markSent(string $attemptId): void
+    {
+        if ($this->last_sent_attempt_id === $attemptId) {
+            return;
+        }
+        $this->forceFill(['sent_count' => $this->sent_count + 1, 'last_sent_at' => now(), 'last_sent_attempt_id' => $attemptId])->save();
     }
 
     public function assignPhone(?string $phone): void

@@ -111,4 +111,5 @@ Route::prefix('thong-bao-zalo')->middleware('throttle:120,1')->group(function ()
 Route::prefix('messenger/contacts')->middleware('throttle:120,1')->group(function () {
     Route::get('/', [\App\Http\Controllers\Api\MessengerContactController::class, 'index']);
     Route::post('/sync', [\App\Http\Controllers\Api\MessengerContactController::class, 'sync']);
+    Route::post('/{conversation}/mark-sent', [\App\Http\Controllers\Api\MessengerContactController::class, 'markSent']);
 });
