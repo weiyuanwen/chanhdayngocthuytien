@@ -31,12 +31,14 @@ class MessengerContactController extends Controller
         $query = MessengerContact::with('customer:id,name')
             ->where('facebook_account_name', $data['facebook_account_name']);
         if (! empty($data['unsent_only'])) {
-            $query->whereNull('last_sent_at')->orderBy('first_seen_at');
+            // first_seen_at ties (a whole sync batch shares one timestamp) need a tiebreaker, or paging can repeat
+            // or skip a row — id is stable and already the table's natural insertion order.
+            $query->whereNull('last_sent_at')->orderBy('first_seen_at')->orderBy('id');
         } else {
             $query->orderByDesc('last_seen_at')->orderBy('id');
         }
-        $query->when(! empty($data['last_message_from']), fn ($q) => $q->where('last_message_at', '>=', $data['last_message_from']))
-            ->when(! empty($data['last_message_to']), fn ($q) => $q->where('last_message_at', '<=', $data['last_message_to']));
+        $query->when(! empty($data['last_message_from']), fn ($q) => $q->where('last_message_at', '>=', $this->filterDate($data['last_message_from'])))
+            ->when(! empty($data['last_message_to']), fn ($q) => $q->where('last_message_at', '<=', $this->filterDate($data['last_message_to'], endOfDay: true)));
 
         $page = $query->paginate($data['per_page'] ?? 20)
             ->through(fn (MessengerContact $contact) => [
@@ -51,6 +53,18 @@ class MessengerContactController extends Controller
             ]);
 
         return response()->json($page);
+    }
+
+    // Dates sync() stores are converted to app timezone; filters must match in the same timezone, and a
+    // bare "YYYY-MM-DD" (no time) must cover the whole local day, not just its first instant.
+    private function filterDate(string $value, bool $endOfDay = false): \Illuminate\Support\Carbon
+    {
+        $date = \Illuminate\Support\Carbon::parse($value)->setTimezone(config('app.timezone'));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return $endOfDay ? $date->endOfDay() : $date->startOfDay();
+        }
+
+        return $date;
     }
 
     public function markSent(Request $request, string $conversationId): JsonResponse

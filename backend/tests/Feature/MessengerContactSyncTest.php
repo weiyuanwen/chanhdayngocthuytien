@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\MessengerContact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class MessengerContactSyncTest extends TestCase
@@ -130,6 +131,53 @@ class MessengerContactSyncTest extends TestCase
         $this->sync([$this->row('1', 'A') + ['last_message_at' => '2026-12-01T00:00:00Z'], $this->row('2', 'B') + ['last_message_at' => '2026-12-20T00:00:00Z']])->assertOk();
 
         $result = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&last_message_from=2026-12-10')->assertOk();
+        $this->assertSame(['2'], collect($result->json('data'))->pluck('conversation_id')->all());
+    }
+
+    public function test_unsent_only_orders_by_first_seen_at_then_id_for_stable_paging(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([$this->row('1', 'A'), $this->row('2', 'B')])->assertOk();
+
+        DB::enableQueryLog();
+        $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&unsent_only=1')->assertOk();
+        $log = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $select = null;
+        foreach ($log as $entry) {
+            if (str_contains($entry['query'], 'order by')) {
+                $select = $entry;
+            }
+        }
+        $this->assertNotNull($select, 'expected the contacts select query to be logged');
+        $this->assertMatchesRegularExpression('/order by .*?first_seen_at.*? asc, .*?id.*? asc/i', $select['query']);
+    }
+
+    public function test_last_message_to_date_includes_whole_day_in_app_timezone(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([
+            $this->row('1', 'A') + ['last_message_at' => '2026-12-10T22:00:00+07:00'],
+            $this->row('2', 'B') + ['last_message_at' => '2026-12-11T01:00:00+07:00'],
+        ])->assertOk();
+
+        $result = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&last_message_to=2026-12-10')->assertOk();
+        $this->assertSame(['1'], collect($result->json('data'))->pluck('conversation_id')->all());
+    }
+
+    public function test_last_message_from_converts_utc_offset_to_app_timezone(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->sync([
+            $this->row('1', 'A') + ['last_message_at' => '2026-12-09T18:00:00+07:00'],
+            $this->row('2', 'B') + ['last_message_at' => '2026-12-10T08:00:00+07:00'],
+        ])->assertOk();
+
+        // 2026-12-10T00:30:00Z == 2026-12-10T07:30:00+07:00
+        $result = $this->withToken('secret-token')
+            ->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&last_message_from='.urlencode('2026-12-10T00:30:00Z'))
+            ->assertOk();
         $this->assertSame(['2'], collect($result->json('data'))->pluck('conversation_id')->all());
     }
 
