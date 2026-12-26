@@ -56,10 +56,15 @@ class MessengerContactResource extends Resource
                 ->url(fn (MessengerContact $record) => $record->customer ? CustomerResource::getUrl('edit', ['record' => $record->customer]) : null),
             TextColumn::make('facebook_account_name')->label('Profile Facebook')->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('last_message_at')->label('Tin nhắn cuối (ước tính)')->date('d/m/Y')->description(fn (MessengerContact $record) => $record->last_message_label)->sortable(),
-            TextColumn::make('last_seen_at')->label('Thấy gần nhất')->dateTime('d/m/Y H:i')->sortable(),
+            TextColumn::make('last_seen_at')->label('Thấy gần nhất')->dateTime('d/m/Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('sent_count')->label('Đã gửi (số lần)')->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('last_sent_at')->label('Gửi gần nhất')->dateTime('d/m/Y H:i')->toggleable(isToggledHiddenByDefault: true)->placeholder('Chưa gửi'),
+            TextColumn::make('last_sent_at')->label('Gửi gần nhất')->dateTime('d/m/Y H:i')->sortable()->placeholder('Chưa gửi'),
+            TextColumn::make('last_sent_message')->label('Nội dung đã gửi')->searchable()->wrap()->limit(120)->extraAttributes(['style' => 'min-width: 14rem'])
+                ->tooltip(fn (MessengerContact $record) => $record->last_sent_message)
+                ->placeholder(fn (MessengerContact $record) => $record->last_sent_at ? 'Không lưu nội dung' : '—'),
         ])->filters([
+            TernaryFilter::make('last_sent_at')->label('Trạng thái gửi tin')->nullable()
+                ->placeholder('Tất cả')->trueLabel('Đã gửi tin nhắn')->falseLabel('Chưa gửi tin nhắn'),
             TernaryFilter::make('phone')->label('Số điện thoại')->nullable()
                 ->trueLabel('Đã có số')->falseLabel('Chưa có số'),
         ])->recordActions([EditAction::make()->label('Nhập SĐT')]);

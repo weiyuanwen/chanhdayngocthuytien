@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Customers\CustomerMessengerContacts;
 use App\Filament\Resources\MessengerContacts\EditMessengerContact;
+use App\Filament\Resources\MessengerContacts\ListMessengerContacts;
 use App\Models\Customer;
 use App\Models\MessengerContact;
 use App\Models\User;
@@ -40,6 +41,19 @@ class AdminMessengerContactsTest extends TestCase
 
         $this->assertSame('0901234567', $contact->fresh()->phone);
         $this->assertSame(Customer::sole()->id, $contact->fresh()->customer_id);
+    }
+
+    public function test_filters_by_sent_status_and_shows_message(): void
+    {
+        $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support'.uniqid().'@chanhdayngocthuytien.vn']));
+        $sent = $this->contact();
+        $sent->markSent('a1', 'Chào anh chị');
+        $unsent = MessengerContact::create(['conversation_id' => '42', 'contact_name' => 'Chưa Gửi'] + $sent->only('facebook_account_name', 'conversation_url'));
+
+        Livewire::test(ListMessengerContacts::class)
+            ->assertCanSeeTableRecords([$sent, $unsent])->assertSee('Chào anh chị')
+            ->filterTable('last_sent_at', true)->assertCanSeeTableRecords([$sent])->assertCanNotSeeTableRecords([$unsent])
+            ->filterTable('last_sent_at', false)->assertCanSeeTableRecords([$unsent])->assertCanNotSeeTableRecords([$sent]);
     }
 
     public function test_invalid_phone_rejected(): void

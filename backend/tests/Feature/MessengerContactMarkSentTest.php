@@ -48,6 +48,17 @@ class MessengerContactMarkSentTest extends TestCase
         $this->assertSame(1, $contact->fresh()->sent_count);
     }
 
+    public function test_stores_message_and_truncates_instead_of_rejecting(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $contact = $this->contact();
+        $url = "/api/messenger/contacts/{$contact->conversation_id}/mark-sent";
+        $this->withToken('secret-token')->postJson($url, ['facebook_account_name' => 'Chanh Dây', 'attempt_id' => 'a1', 'message' => 'Chào anh chị'])->assertOk();
+        $this->assertSame('Chào anh chị', $contact->fresh()->last_sent_message);
+        $this->withToken('secret-token')->postJson($url, ['facebook_account_name' => 'Chanh Dây', 'attempt_id' => 'a2', 'message' => str_repeat('ạ', 20001)])->assertOk();
+        $this->assertSame(20000, mb_strlen($contact->fresh()->last_sent_message));
+    }
+
     public function test_different_attempt_id_increments_again(): void
     {
         config(['services.messenger.sync_token' => 'secret-token']);
