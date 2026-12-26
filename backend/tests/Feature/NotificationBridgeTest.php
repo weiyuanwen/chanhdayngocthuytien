@@ -70,12 +70,24 @@ class NotificationBridgeTest extends TestCase
         Livewire::test(ZaloNotifications::class)->fillForm([
             'enabled' => true, 'app_id' => '12345', 'app_key' => 'testkey', 'cluster' => 'ap1',
             'pusher_secret' => 'secret-test', 'mac_token' => str_repeat('a', 48),
+            'zalo_bot_token' => '12345:abc-xyz', 'zalo_chat_id' => 'group.1',
         ])->call('save')->assertHasNoFormErrors();
         $setting = NotificationBridgeSetting::current();
         $this->assertSame('secret-test', $setting->secrets['pusher_secret']);
+        $this->assertSame('group.1', $setting->secrets['zalo_chat_id']);
         $this->assertStringNotContainsString('secret-test', $setting->getRawOriginal('secrets'));
         Livewire::test(ZaloNotifications::class)->assertSet('data.pusher_secret', null)
-            ->assertSet('data.mac_token', null);
+            ->assertSet('data.mac_token', null)->assertSet('data.zalo_bot_token', null)
+            ->assertSet('data.zalo_chat_id', null);
+    }
+
+    public function test_enabling_without_bot_token_is_rejected(): void
+    {
+        $user = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
+        $user->forceFill(['is_admin' => true])->save();
+        $this->actingAs($user);
+        Livewire::test(ZaloNotifications::class)->fillForm(['enabled' => true])
+            ->call('save')->assertHasFormErrors(['enabled']);
     }
 
     public function test_mac_can_authorize_only_the_notification_channel(): void

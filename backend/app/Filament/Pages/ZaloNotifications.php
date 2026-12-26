@@ -62,12 +62,17 @@ class ZaloNotifications extends Page
             TextInput::make('mac_token')->label('Khóa kết nối máy Mac')->password()->autocomplete('new-password')
                 ->minLength(32)->maxLength(255)->helperText(fn () => $this->secretStatus('mac_token').' Sao chép khóa mới trước khi lưu.')
                 ->revealable(),
+            TextInput::make('zalo_bot_token')->label('Bot Token Zalo')->password()->autocomplete('new-password')
+                ->maxLength(255)->revealable()->helperText(fn () => $this->secretStatus('zalo_bot_token')),
+            TextInput::make('zalo_chat_id')->label('Chat ID nhóm Zalo')->maxLength(255)
+                ->helperText(fn () => $this->secretStatus('zalo_chat_id').' Lấy bằng getUpdates sau khi có người nhắc @bot trong nhóm.'),
             Actions::make([
                 Action::make('generateMacToken')->label('Tạo khóa cho Mac')->action(function (): void {
                     $this->data['mac_token'] = Str::random(48);
                     Notification::make()->title('Đã tạo khóa. Lưu và giữ một bản an toàn để cấu hình Mac.')->success()->send();
                 }),
                 Action::make('testPusher')->label('Gửi thử qua Pusher đã lưu')->action(fn () => $this->testPusher()),
+                Action::make('testZaloBot')->label('Gửi thử qua Bot Zalo')->action(fn () => $this->testZaloBot()),
             ]),
         ]);
     }
@@ -84,17 +89,15 @@ class ZaloNotifications extends Page
         $data = $this->form->getState();
         $setting = NotificationBridgeSetting::current();
         $secrets = $setting->secrets ?? [];
-        foreach (['pusher_secret', 'mac_token'] as $key) {
+        foreach (['pusher_secret', 'mac_token', 'zalo_bot_token', 'zalo_chat_id'] as $key) {
             if (filled($data[$key] ?? null)) {
                 $secrets[$key] = $data[$key];
             }
             unset($data[$key]);
         }
-        if (! empty($data['enabled']) && (blank($data['app_id'] ?? null) || blank($data['app_key'] ?? null)
-            || blank($data['cluster'] ?? null) || blank($secrets['pusher_secret'] ?? null)
-            || blank($secrets['mac_token'] ?? null))) {
+        if (! empty($data['enabled']) && (blank($secrets['zalo_bot_token'] ?? null) || blank($secrets['zalo_chat_id'] ?? null))) {
             throw ValidationException::withMessages([
-                'data.enabled' => 'Cần đủ thông tin Pusher và khóa kết nối Mac để bật thông báo.',
+                'data.enabled' => 'Cần Bot Token và Chat ID nhóm Zalo để bật thông báo.',
             ]);
         }
         foreach (['app_id', 'app_key', 'cluster'] as $key) {
@@ -127,6 +130,23 @@ class ZaloNotifications extends Page
             ->body('Kiểm tra Debug Console của Pusher. Kết quả này chưa xác nhận Mac hoặc Zalo đã nhận.')->success()->send();
     }
 
+    public function testZaloBot(): void
+    {
+        try {
+            $sent = app(\App\Support\ZaloBotClient::class)->send('Tin thử kết nối từ website');
+        } catch (\Throwable $error) {
+            Notification::make()->title('Không gửi được tin thử')->body($error->getMessage())->danger()->send();
+
+            return;
+        }
+        if (! $sent) {
+            Notification::make()->title('Bot Zalo từ chối gửi tin thử')->danger()->send();
+
+            return;
+        }
+        Notification::make()->title('Đã gửi tin thử vào nhóm Zalo')->success()->send();
+    }
+
     public function getPendingCountProperty(): int
     {
         return WebsiteNotification::whereNull('delivered_at')->whereNull('cancelled_at')->count();
@@ -142,7 +162,7 @@ class ZaloNotifications extends Page
             'latest' => $latest ? [
                 'id' => $latest->id,
                 'created_at' => $latest->created_at?->format('d/m/Y H:i'),
-                'status' => $latest->cancelled_at ? 'Đã hủy' : ($latest->delivered_at ? 'Mac đã xác nhận gửi' : ($latest->published_at ? 'Pusher đã nhận' : 'Chờ gửi Pusher')),
+                'status' => $latest->cancelled_at ? 'Đã hủy' : ($latest->delivered_at ? 'Bot đã gửi' : 'Chờ gửi'),
             ] : null,
         ];
     }

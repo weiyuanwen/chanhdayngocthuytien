@@ -5,8 +5,8 @@
     </form>
     <x-filament::section>
         <x-slot name="heading">Trạng thái gửi</x-slot>
-        <p>Thông báo chưa được máy Mac xác nhận gửi thành công: <strong>{{ $this->pendingCount }}</strong></p>
-        <p class="text-sm text-gray-500">Lưu cấu hình trước khi gửi thử. Sự kiện thử chỉ kiểm tra kết nối backend tới Pusher.</p>
+        <p>Thông báo chưa gửi thành công qua Bot Zalo: <strong>{{ $this->pendingCount }}</strong></p>
+        <p class="text-sm text-gray-500">Lưu cấu hình trước khi gửi thử. "Gửi thử qua Pusher" chỉ kiểm tra kết nối Pusher (không gửi Zalo thật). "Gửi thử qua Bot Zalo" gửi một tin thật vào nhóm.</p>
     </x-filament::section>
     <x-filament::section>
         <x-slot name="heading">Thông báo newsletter</x-slot>
