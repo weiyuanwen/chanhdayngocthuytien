@@ -35,11 +35,38 @@ class OrderSpreadsheetTest extends TestCase
 
             $import = app(OrderCsvImport::class);
             $this->assertSame(['total' => 2, 'created' => 2, 'failed' => 0, 'skipped' => 0,
-                'errors' => []], $import->run($prefix.'.xlsx'));
+                'errors' => [], 'next_offset' => null], $import->run($prefix.'.xlsx'));
             $this->assertSame(['total' => 2, 'created' => 0, 'failed' => 0, 'skipped' => 2,
-                'errors' => []], $import->run($prefix.'.csv'));
+                'errors' => [], 'next_offset' => null], $import->run($prefix.'.csv'));
             $this->assertDatabaseHas('orders', ['phone' => '0900000000', 'deposit' => 50, 'subtotal' => 200]);
             $this->assertDatabaseCount('order_items', 2);
+        } finally {
+            foreach (glob($prefix.'*') as $file) {
+                unlink($file);
+            }
+        }
+    }
+
+    public function test_chunked_import_matches_single_pass(): void
+    {
+        $template = resource_path('templates/mau-theo-doi-don-hang.xlsx');
+        $headers = (new FastExcel)->withoutHeaders()->import($template)->first();
+        $rowA = ['', 'Khách A', 'Đã giao', '3/12/2026', 'NTT One', '1', 'Số 1', '', '0900000001', '100', '100', '', '', '', '', '', ''];
+        $rowB = ['', 'Khách B', 'Đã giao', '3/12/2026', 'NTT One', '1', 'Số 2', '', '0900000002', '100', '100', '', '', '', '', '', ''];
+        $prefix = tempnam(sys_get_temp_dir(), 'orders-chunk-');
+        try {
+            (new FastExcel([array_combine($headers, $rowA), array_combine($headers, $rowB)]))->export($prefix.'.xlsx');
+
+            $import = app(OrderCsvImport::class);
+            $first = $import->run($prefix.'.xlsx', offset: 0, limit: 1);
+            $this->assertSame(['total' => 1, 'created' => 1, 'failed' => 0, 'skipped' => 0,
+                'errors' => [], 'next_offset' => 1], $first);
+            $second = $import->run($prefix.'.xlsx', offset: 1, limit: 1);
+            $this->assertSame(['total' => 1, 'created' => 1, 'failed' => 0, 'skipped' => 0,
+                'errors' => [], 'next_offset' => null], $second);
+            $this->assertDatabaseCount('orders', 2);
+            $this->assertDatabaseHas('orders', ['phone' => '0900000001']);
+            $this->assertDatabaseHas('orders', ['phone' => '0900000002']);
         } finally {
             foreach (glob($prefix.'*') as $file) {
                 unlink($file);

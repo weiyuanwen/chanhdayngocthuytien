@@ -3,13 +3,13 @@
 namespace App\Filament\Resources\Orders\Actions;
 
 use App\Filament\Resources\Orders\OrderResource;
-use App\Services\OrderCsvImport;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Schemas\Schema;
-use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use RuntimeException;
 
 final class ImportOrdersCsvAction
 {
@@ -20,16 +20,19 @@ final class ImportOrdersCsvAction
             ->icon('heroicon-o-arrow-up-tray')
             ->visible(fn (): bool => OrderResource::canCreate())
             ->modalHeading('Nhập bảng theo dõi đơn hàng')
-            ->modalDescription('Chọn CSV UTF-8 hoặc Excel (.xlsx) theo mẫu 17 cột A–Q, từ Ghi chú đến Nguồn. Cột L là Tiền cọc, cột M là Nhà xe. Dòng hợp lệ được lưu, đơn trùng được bỏ qua.')
+            ->modalDescription('Data mới: CSV UTF-8 hoặc Excel (.xlsx) theo mẫu 17 cột A–Q, từ Ghi chú đến Nguồn. Data cũ: tệp tổng hợp khách hàng lịch sử (8 cột: STT, Ngày, Tên khách, Địa chỉ, SĐT, Số lượng, Loại giống, Nhà xe), không cần giá/trạng thái. Dòng hợp lệ được lưu, đơn trùng được bỏ qua.')
             ->modalSubmitActionLabel('Nhập đơn hàng')
             ->mountUsing(function (Schema $schema, $livewire): void {
                 $livewire->orderImportError = null;
                 $livewire->orderImportResult = null;
+                $livewire->orderImportRunning = false;
+                $livewire->orderImportPath = null;
                 $schema->fill();
             })
             ->modalContent(fn ($livewire, Action $action) => view('filament.orders.import-feedback', [
                 'error' => $livewire->orderImportError,
                 'result' => $livewire->orderImportResult,
+                'running' => $livewire->orderImportRunning,
                 'download' => $action->getModalAction('downloadOrderTemplate'),
             ]))
             ->registerModalActions([
@@ -48,6 +51,12 @@ final class ImportOrdersCsvAction
                     }),
             ])
             ->schema([
+                Radio::make('format')
+                    ->label('Định dạng tệp')
+                    ->options(['new' => 'Data mới (mẫu 17 cột)', 'old' => 'Data cũ (tổng hợp khách hàng lịch sử)'])
+                    ->default('new')
+                    ->inline()
+                    ->required(),
                 FileUpload::make('file')
                     ->label('Tệp CSV hoặc Excel')
                     ->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
@@ -64,14 +73,14 @@ final class ImportOrdersCsvAction
                 $file = $data['file'] ?? null;
                 abort_unless($file instanceof TemporaryUploadedFile, 422);
 
-                try {
-                    $livewire->orderImportResult = app(OrderCsvImport::class)->run($file);
-                } catch (QueryException $exception) {
-                    report($exception);
-                    $livewire->orderImportError = 'Không lưu được dữ liệu. Lần nhập đã được hủy.';
-                } catch (RuntimeException $exception) {
-                    $livewire->orderImportError = $exception->getMessage();
-                }
+                $extension = $file->getClientOriginalExtension() ?: 'tmp';
+                $storedPath = $file->storeAs('order-imports', Str::uuid().'.'.$extension, 'local');
+
+                $livewire->orderImportPath = Storage::disk('local')->path($storedPath);
+                $livewire->orderImportFormat = ($data['format'] ?? 'new') === 'old' ? 'old' : 'new';
+                $livewire->orderImportOffset = 0;
+                $livewire->orderImportRunning = true;
+                $livewire->dispatch('order-import-started');
 
                 $action->halt();
             });

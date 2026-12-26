@@ -52,7 +52,17 @@ class OrderCsvImport
 
     public function __construct(private OrderAddresses $addresses) {}
 
-    public function run(string|UploadedFile $file): array
+    /**
+     * Processes one chunk of data rows [offset, offset+limit) so a web request never
+     * has to run the whole file and risk a gateway timeout. $limit = null processes
+     * every remaining row in one go (used by the CLI command). Rows before the chunk
+     * are replayed (without side effects) only to keep the duplicate-row occurrence
+     * count identical to a non-chunked run. $timeBudget additionally stops the chunk
+     * after that many seconds, whichever comes first — this is what keeps a chunk
+     * safely under any hosting's request timeout regardless of per-row cost.
+     * Returns counts plus 'next_offset' (int when more rows remain, null when done).
+     */
+    public function run(string|UploadedFile $file, int $offset = 0, ?int $limit = null, ?float $timeBudget = null): array
     {
         $path = $file instanceof UploadedFile ? $file->getPathname() : $file;
         if (! is_readable($path)) {
@@ -64,10 +74,12 @@ class OrderCsvImport
         });
 
         try {
-            return DB::transaction(function () use ($reader, $file): array {
-                $counts = ['total' => 0, 'created' => 0, 'failed' => 0, 'skipped' => 0, 'errors' => []];
+            return DB::transaction(function () use ($reader, $file, $offset, $limit, $timeBudget): array {
+                $counts = ['total' => 0, 'created' => 0, 'failed' => 0, 'skipped' => 0, 'errors' => [], 'next_offset' => null];
                 $occurrences = [];
                 $line = 0;
+                $dataIndex = 0;
+                $start = microtime(true);
                 $headers = [];
                 $statusLookup = OrderStatuses::importLookup();
 
@@ -95,35 +107,32 @@ class OrderCsvImport
                         continue;
                     }
 
+                    if ($limit !== null && $dataIndex >= $offset + $limit) {
+                        $counts['next_offset'] = $offset + $limit;
+                        break;
+                    }
+
+                    $index = $dataIndex;
+                    $dataIndex++;
+
+                    if ($index < $offset) {
+                        try {
+                            [, , , $hash] = $this->parseRow($headers, $row, $line);
+                            $occurrences[$hash] = ($occurrences[$hash] ?? 0) + 1;
+                        } catch (RuntimeException) {
+                            // Already reported in an earlier chunk; replaying only keeps the occurrence count in sync.
+                        }
+
+                        continue;
+                    }
+
                     $counts['total']++;
 
                     try {
-                        if (count($row) !== count($headers)) {
-                            throw new RuntimeException('Có '.count($row).' cột, cần '.count($headers).' cột như hàng tiêu đề.');
-                        }
-                        if ($row[1] === '') {
-                            throw new RuntimeException('Thiếu tên khách hàng ở cột B.');
-                        }
-                        if (! mb_check_encoding(implode('', $row), 'UTF-8')) {
-                            throw new RuntimeException('Ký tự không hợp lệ. Hãy lưu tệp dưới dạng CSV UTF-8 rồi nhập lại.');
-                        }
-
-                        $source = array_combine($headers, $row);
-                        $received = $source['tien ve'] ?? '';
-                        if ($received !== '' && $this->money($received) === null) {
-                            throw new RuntimeException('Tiền về không hợp lệ.');
-                        }
-
-                        $fields = [];
-                        foreach ($source as $header => $value) {
-                            $fields[self::HEADER_ALIASES[$header] ?? $header] = $value;
-                        }
-                        $row = array_map(fn (string $header): string => $fields[$header] ?? '', self::HEADERS);
-
-                        $hash = hash('sha256', json_encode($row, JSON_THROW_ON_ERROR));
+                        [$fieldsRow, $source, $received, $hash] = $this->parseRow($headers, $row, $line);
                         $occurrences[$hash] = ($occurrences[$hash] ?? 0) + 1;
                         $key = hash('sha256', $hash.':'.$occurrences[$hash]);
-                        $created = DB::transaction(fn (): bool => $this->importRow($row, $key, $source, $this->money($received), $statusLookup));
+                        $created = DB::transaction(fn (): bool => $this->importRow($fieldsRow, $key, $source, $this->money($received), $statusLookup));
                         $counts[$created ? 'created' : 'skipped']++;
                     } catch (QueryException $exception) {
                         throw $exception;
@@ -132,6 +141,11 @@ class OrderCsvImport
                         if (count($counts['errors']) < 100) {
                             $counts['errors'][] = "Dòng {$line}: ".$exception->getMessage();
                         }
+                    }
+
+                    if ($timeBudget !== null && (microtime(true) - $start) >= $timeBudget) {
+                        $counts['next_offset'] = $dataIndex;
+                        break;
                     }
                 }
 
@@ -144,6 +158,35 @@ class OrderCsvImport
         } catch (OpenSpoutException $exception) {
             throw new RuntimeException('Không đọc được bảng tính. Hãy kiểm tra tệp CSV hoặc Excel (.xlsx).', previous: $exception);
         }
+    }
+
+    /** @return array{0: array, 1: array, 2: string, 3: string} [$row, $source, $received, $hash] */
+    private function parseRow(array $headers, array $row, int $line): array
+    {
+        if (count($row) !== count($headers)) {
+            throw new RuntimeException('Có '.count($row).' cột, cần '.count($headers).' cột như hàng tiêu đề.');
+        }
+        if ($row[1] === '') {
+            throw new RuntimeException('Thiếu tên khách hàng ở cột B.');
+        }
+        if (! mb_check_encoding(implode('', $row), 'UTF-8')) {
+            throw new RuntimeException('Ký tự không hợp lệ. Hãy lưu tệp dưới dạng CSV UTF-8 rồi nhập lại.');
+        }
+
+        $source = array_combine($headers, $row);
+        $received = $source['tien ve'] ?? '';
+        if ($received !== '' && $this->money($received) === null) {
+            throw new RuntimeException('Tiền về không hợp lệ.');
+        }
+
+        $fields = [];
+        foreach ($source as $header => $value) {
+            $fields[self::HEADER_ALIASES[$header] ?? $header] = $value;
+        }
+        $fieldsRow = array_map(fn (string $header): string => $fields[$header] ?? '', self::HEADERS);
+        $hash = hash('sha256', json_encode($fieldsRow, JSON_THROW_ON_ERROR));
+
+        return [$fieldsRow, $source, $received, $hash];
     }
 
     private static function canonicalHeaders(array $headers): array

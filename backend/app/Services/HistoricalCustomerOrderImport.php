@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use Rap2hpoutre\FastExcel\FastExcel;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * One-off import of "File tổng hợp khách hàng 2024–2026.xlsx": historical customers
@@ -23,16 +24,28 @@ class HistoricalCustomerOrderImport
 
     public function __construct(private OrderAddresses $addresses) {}
 
-    public function run(string $path, bool $pretend = false): array
+    /**
+     * Processes one chunk of data rows [offset, offset+limit) so a web request never
+     * has to run the whole file (thousands of rows) and risk a gateway timeout.
+     * $limit = null processes every remaining row in one go (used by the CLI command).
+     * $timeBudget additionally stops the chunk after that many seconds, whichever
+     * comes first — this is what keeps a chunk safely under any hosting's request
+     * timeout regardless of how slow a given row (address/customer lookups) is.
+     * Returns counts plus 'next_offset' (int when more rows remain, null when done).
+     */
+    public function run(string|UploadedFile $file, bool $pretend = false, int $offset = 0, ?int $limit = null, ?float $timeBudget = null): array
     {
+        $path = $file instanceof UploadedFile ? $file->getPathname() : $file;
         if (! is_readable($path)) {
             throw new RuntimeException('Không đọc được tệp nhập.');
         }
 
         $reader = (new FastExcel)->withoutHeaders();
-        $run = function () use ($reader, $path): array {
-            $counts = ['total' => 0, 'created' => 0, 'skipped' => 0, 'failed' => 0, 'errors' => []];
+        $run = function () use ($reader, $path, $offset, $limit, $timeBudget): array {
+            $counts = ['total' => 0, 'created' => 0, 'skipped' => 0, 'failed' => 0, 'errors' => [], 'next_offset' => null];
             $line = 0;
+            $dataIndex = 0;
+            $start = microtime(true);
 
             foreach ($reader->importLazy($path) as $cells) {
                 $line++;
@@ -55,6 +68,17 @@ class HistoricalCustomerOrderImport
                     continue;
                 }
 
+                if ($limit !== null && $dataIndex >= $offset + $limit) {
+                    $counts['next_offset'] = $offset + $limit;
+                    break;
+                }
+
+                $index = $dataIndex;
+                $dataIndex++;
+                if ($index < $offset) {
+                    continue;
+                }
+
                 $counts['total']++;
 
                 try {
@@ -69,6 +93,11 @@ class HistoricalCustomerOrderImport
                     if (count($counts['errors']) < 100) {
                         $counts['errors'][] = "Dòng {$line}: ".$exception->getMessage();
                     }
+                }
+
+                if ($timeBudget !== null && (microtime(true) - $start) >= $timeBudget) {
+                    $counts['next_offset'] = $dataIndex;
+                    break;
                 }
             }
 
