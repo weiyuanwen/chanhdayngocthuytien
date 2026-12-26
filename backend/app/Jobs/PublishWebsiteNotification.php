@@ -26,7 +26,7 @@ class PublishWebsiteNotification implements ShouldQueue
             return;
         }
 
-        $notification->increment('attempts');
+        $notification->increment('attempts', 1, ['published_at' => now()]);
         $record = WebsiteNotificationPayload::for($notification);
         if (! $record) {
             Log::warning('Website notification record missing', ['notification_id' => $notification->id]);

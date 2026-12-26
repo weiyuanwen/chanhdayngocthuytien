@@ -68,4 +68,17 @@ class PublishWebsiteNotificationTest extends TestCase
 
         $this->assertNull($notification->fresh()->delivered_at);
     }
+
+    public function test_records_an_attempt_timestamp_so_retries_are_spaced_out(): void
+    {
+        $this->enableWithBotConfig();
+        Http::fake(['bot-api.zaloplatforms.com/*' => Http::response(['ok' => false], 200)]);
+        $request = ConsultationRequest::create(['customer_name' => 'Test', 'phone' => '0900000006',
+            'province' => 'Gia Lai', 'topic' => 'technical', 'message' => 'Xin chào']);
+        $notification = WebsiteNotification::create(['event' => 'website.consultation.created', 'record_id' => $request->id]);
+
+        (new PublishWebsiteNotification($notification->id))->handle(app(\App\Support\ZaloBotClient::class));
+
+        $this->assertNotNull($notification->fresh()->published_at);
+    }
 }

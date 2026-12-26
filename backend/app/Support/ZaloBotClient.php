@@ -17,6 +17,9 @@ class ZaloBotClient
         if ($token === '' || $chatId === '') {
             throw new RuntimeException('Chưa lưu đủ Bot Token và Chat ID Zalo.');
         }
+        if (mb_strlen($text) > 2000) {
+            $text = mb_substr($text, 0, 1999).'…';
+        }
 
         try {
             $response = Http::timeout(10)->asJson()
@@ -24,7 +27,7 @@ class ZaloBotClient
                     'chat_id' => $chatId, 'text' => $text,
                 ]);
         } catch (\Throwable $error) {
-            Log::warning('Zalo bot send failed', ['error' => $error->getMessage()]);
+            Log::warning('Zalo bot send failed', ['error_class' => $error::class]);
 
             return false;
         }
