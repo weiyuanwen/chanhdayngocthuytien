@@ -127,10 +127,7 @@ class WebsiteSettings extends Page
 
     private function checkR2(): void
     {
-        try {
-            $disk = R2Media::disk(WebsiteSetting::current());
-            $disk->getClient()->listObjectsV2(['Bucket' => $disk->getConfig()['bucket'], 'MaxKeys' => 1]);
-        } catch (\Exception) {
+        if (! R2Media::canConnect(WebsiteSetting::current())) {
             Notification::make()->title('Không kết nối được Cloudflare R2')
                 ->body('Kiểm tra mã tài khoản, tên kho và quyền của cặp khóa đã lưu.')->danger()->send();
 
@@ -153,6 +150,16 @@ class WebsiteSettings extends Page
         }
 
         if (filled($key)) {
+            $candidate = new WebsiteSetting(['options' => [
+                'r2_account_id' => $data['r2_account_id'] ?? $setting->options['r2_account_id'] ?? null,
+                'r2_bucket' => $data['r2_bucket'] ?? $setting->options['r2_bucket'] ?? null,
+            ]]);
+            $candidate->r2_credentials = ['key' => $key, 'secret' => $secret];
+            if (! R2Media::canConnect($candidate)) {
+                throw ValidationException::withMessages([
+                    'data.r2_secret' => 'Không kết nối được Cloudflare R2 với khóa vừa nhập, chưa lưu. Kiểm tra lại mã tài khoản, tên kho và cặp khóa.',
+                ]);
+            }
             $setting->r2_credentials = ['key' => $key, 'secret' => $secret];
         }
 

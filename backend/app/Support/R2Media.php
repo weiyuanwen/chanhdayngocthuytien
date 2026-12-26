@@ -3,13 +3,31 @@
 namespace App\Support;
 
 use App\Models\WebsiteSetting;
-use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Support\Facades\Storage;
 
 final class R2Media
 {
-    public static function disk(WebsiteSetting $setting): AwsS3V3Adapter
+    /** @var (callable(WebsiteSetting): object)|null Test seam; never set outside tests. */
+    public static $diskFactory = null;
+
+    public static function canConnect(WebsiteSetting $setting): bool
     {
+        try {
+            $disk = self::disk($setting);
+            $disk->getClient()->listObjectsV2(['Bucket' => $disk->getConfig()['bucket'], 'MaxKeys' => 1]);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public static function disk(WebsiteSetting $setting): object
+    {
+        if (self::$diskFactory) {
+            return (self::$diskFactory)($setting);
+        }
+
         $options = $setting->options ?? [];
         $credentials = $setting->r2_credentials ?? [];
 
