@@ -25,7 +25,7 @@ class WebsiteNotificationPublisher
 
         DB::afterCommit(function () use ($notification): void {
             try {
-                PublishWebsiteNotification::dispatch($notification->id);
+                PublishWebsiteNotification::dispatchSync($notification->id);
             } catch (Throwable $error) {
                 Log::warning('Website notification queue unavailable', ['notification_id' => $notification->id]);
             }
