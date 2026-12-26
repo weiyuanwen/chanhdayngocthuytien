@@ -4,7 +4,9 @@ namespace App\Jobs;
 
 use App\Models\NotificationBridgeSetting;
 use App\Models\WebsiteNotification;
-use App\Support\NotificationPusher;
+use App\Support\WebsiteNotificationPayload;
+use App\Support\ZaloBotClient;
+use App\Support\ZaloMessageFormatter;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +18,7 @@ class PublishWebsiteNotification implements ShouldQueue
 
     public function __construct(public int $notificationId) {}
 
-    public function handle(NotificationPusher $pusher): void
+    public function handle(ZaloBotClient $bot): void
     {
         $notification = WebsiteNotification::find($this->notificationId);
         $setting = NotificationBridgeSetting::current();
@@ -25,11 +27,18 @@ class PublishWebsiteNotification implements ShouldQueue
         }
 
         $notification->increment('attempts');
+        $record = WebsiteNotificationPayload::for($notification);
+        if (! $record) {
+            Log::warning('Website notification record missing', ['notification_id' => $notification->id]);
+
+            return;
+        }
+
         try {
-            $pusher->client($setting)->trigger(NotificationPusher::CHANNEL, $notification->event, [
-                'notification_id' => $notification->id,
-            ]);
-            $notification->update(['published_at' => now()]);
+            $text = ZaloMessageFormatter::format($notification->event, $record);
+            if ($bot->send($text, $setting)) {
+                $notification->update(['delivered_at' => now()]);
+            }
         } catch (Throwable $error) {
             Log::warning('Website notification publish failed', ['notification_id' => $notification->id]);
         }

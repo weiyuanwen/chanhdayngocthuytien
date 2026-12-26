@@ -11,7 +11,7 @@ class RetryWebsiteNotifications extends Command
 {
     protected $signature = 'notifications:retry-website';
 
-    protected $description = 'Gửi lại tín hiệu cho thông báo website chưa được Mac xác nhận';
+    protected $description = 'Gửi lại thông báo website chưa gửi thành công qua Bot Zalo';
 
     public function handle(): int
     {
