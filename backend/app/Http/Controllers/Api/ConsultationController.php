@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ConsultationRequest;
 use App\Services\OrderCustomer;
+use App\Support\ConsultationSpamFilter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -35,6 +37,16 @@ class ConsultationController extends Controller
         }
         if ($seedlingForm && ! preg_match('/^84[0-9]{9}$/D', $digits)) {
             throw ValidationException::withMessages(['phone' => 'Vui lòng nhập số điện thoại Việt Nam hợp lệ.']);
+        }
+        if (ConsultationSpamFilter::isFakePhone($digits)) {
+            Log::warning('Consultation submission blocked: phone looks fake', ['phone' => $data['phone']]);
+            throw ValidationException::withMessages(['phone' => 'Vui lòng nhập số điện thoại hợp lệ.']);
+        }
+        if (ConsultationSpamFilter::containsPromotionalLink($data['message'] ?? '')) {
+            Log::warning('Consultation submission blocked: message looks promotional', [
+                'phone' => $data['phone'], 'message' => $data['message'],
+            ]);
+            throw ValidationException::withMessages(['message' => 'Nội dung không hợp lệ.']);
         }
 
         $key = $data['request_id'] ?? null;

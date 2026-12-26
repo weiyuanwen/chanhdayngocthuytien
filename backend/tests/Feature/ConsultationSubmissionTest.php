@@ -22,6 +22,22 @@ class ConsultationSubmissionTest extends TestCase
         $this->assertDatabaseCount('consultation_requests', 0);
     }
 
+    public function test_fake_repeating_digit_phone_is_rejected(): void
+    {
+        $this->postJson('/api/yeu-cau-tu-van', ['customer_name' => 'Test', 'phone' => '0999999999',
+            'topic' => 'technical', 'message' => 'Xin chào'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['phone']);
+        $this->assertDatabaseCount('consultation_requests', 0);
+    }
+
+    public function test_message_with_a_promotional_link_is_rejected(): void
+    {
+        $this->postJson('/api/yeu-cau-tu-van', ['customer_name' => 'Agent', 'phone' => '0912345678',
+            'topic' => 'other', 'message' => 'Trải nghiệm miễn phí tại https://app.gopany.com/r/NGUYEN40'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['message']);
+        $this->assertDatabaseCount('consultation_requests', 0);
+    }
+
     public function test_seedling_form_saves_the_selected_product_province_and_boxes(): void
     {
         $product = Product::create(['name' => 'NTT One', 'slug' => 'test-ntt-one', 'price' => 2000000]);
