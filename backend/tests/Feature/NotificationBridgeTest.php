@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\WebsiteNotification;
 use App\Support\NotificationPusher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Pusher\Pusher;
@@ -67,6 +68,7 @@ class NotificationBridgeTest extends TestCase
         $user = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
         $user->forceFill(['is_admin' => true])->save();
         $this->actingAs($user);
+        Http::fake(['bot-api.zaloplatforms.com/*' => Http::response(['ok' => true])]);
         Livewire::test(ZaloNotifications::class)->fillForm([
             'enabled' => true, 'app_id' => '12345', 'app_key' => 'testkey', 'cluster' => 'ap1',
             'pusher_secret' => 'secret-test', 'mac_token' => str_repeat('a', 48),
@@ -88,6 +90,23 @@ class NotificationBridgeTest extends TestCase
         $this->actingAs($user);
         Livewire::test(ZaloNotifications::class)->fillForm(['enabled' => true])
             ->call('save')->assertHasFormErrors(['enabled']);
+    }
+
+    public function test_saving_a_bad_bot_token_is_rejected_and_not_persisted(): void
+    {
+        $user = User::factory()->create(['email' => 'admin@chanhdayngocthuytien.vn']);
+        $user->forceFill(['is_admin' => true])->save();
+        $this->actingAs($user);
+        NotificationBridgeSetting::current()->update([
+            'secrets' => ['zalo_bot_token' => 'old-token', 'zalo_chat_id' => 'old-chat'],
+        ]);
+        Http::fake(['bot-api.zaloplatforms.com/*' => Http::response(['ok' => false, 'error_code' => 401])]);
+
+        Livewire::test(ZaloNotifications::class)->fillForm([
+            'zalo_bot_token' => 'typo-token', 'zalo_chat_id' => 'typo-chat',
+        ])->call('save')->assertHasFormErrors(['zalo_bot_token']);
+
+        $this->assertSame('old-token', NotificationBridgeSetting::current()->secrets['zalo_bot_token']);
     }
 
     public function test_mac_can_authorize_only_the_notification_channel(): void

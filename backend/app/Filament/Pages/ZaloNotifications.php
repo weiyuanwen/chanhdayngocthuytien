@@ -89,6 +89,7 @@ class ZaloNotifications extends Page
         $data = $this->form->getState();
         $setting = NotificationBridgeSetting::current();
         $secrets = $setting->secrets ?? [];
+        $zaloChanged = filled($data['zalo_bot_token'] ?? null) || filled($data['zalo_chat_id'] ?? null);
         foreach (['pusher_secret', 'mac_token', 'zalo_bot_token', 'zalo_chat_id'] as $key) {
             if (filled($data[$key] ?? null)) {
                 $secrets[$key] = $data[$key];
@@ -99,6 +100,22 @@ class ZaloNotifications extends Page
             throw ValidationException::withMessages([
                 'data.enabled' => 'Cần Bot Token và Chat ID nhóm Zalo để bật thông báo.',
             ]);
+        }
+        if ($zaloChanged) {
+            $setting->secrets = $secrets;
+            try {
+                $sent = app(\App\Support\ZaloBotClient::class)
+                    ->send('Đã lưu cấu hình Bot Zalo mới.', $setting);
+            } catch (\Throwable $error) {
+                throw ValidationException::withMessages([
+                    'data.zalo_bot_token' => 'Không kiểm tra được Bot Token/Chat ID vừa nhập, chưa lưu: '.$error->getMessage(),
+                ]);
+            }
+            if (! $sent) {
+                throw ValidationException::withMessages([
+                    'data.zalo_bot_token' => 'Bot Zalo từ chối Bot Token/Chat ID vừa nhập, chưa lưu. Kiểm tra lại.',
+                ]);
+            }
         }
         foreach (['app_id', 'app_key', 'cluster'] as $key) {
             if (isset($data[$key])) {
