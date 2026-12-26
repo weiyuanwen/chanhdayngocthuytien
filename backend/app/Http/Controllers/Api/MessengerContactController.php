@@ -24,6 +24,9 @@ class MessengerContactController extends Controller
             'facebook_account_name' => ['required', 'string', 'max:255'],
             'per_page' => ['integer', 'between:1,100'],
             'unsent_only' => ['sometimes', 'boolean'],
+            'message_key' => ['sometimes', 'string', 'max:64'],
+            // Full weeks since the last message: "19", or a range "1-19".
+            'last_message_weeks' => ['sometimes', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/D'],
             'last_message_from' => ['sometimes', 'date'],
             'last_message_to' => ['sometimes', 'date'],
         ]);
@@ -33,12 +36,22 @@ class MessengerContactController extends Controller
         if (! empty($data['unsent_only'])) {
             // first_seen_at ties (a whole sync batch shares one timestamp) need a tiebreaker, or paging can repeat
             // or skip a row — id is stable and already the table's natural insertion order.
-            $query->whereNull('last_sent_at')->orderBy('first_seen_at')->orderBy('id');
+            // With message_key, contacts whose last message differs are sendable again, after the never-messaged ones.
+            // A contact sent to before keys were stored stays out: its last message is unknown and may be the same.
+            $query->where(fn ($q) => $q->whereNull('last_sent_at')
+                ->when($data['message_key'] ?? null, fn ($q, $key) => $q->orWhere('last_sent_message_key', '!=', $key)))
+                ->orderByRaw('last_sent_at is not null')->orderBy('first_seen_at')->orderBy('id');
         } else {
             $query->orderByDesc('last_seen_at')->orderBy('id');
         }
         $query->when(! empty($data['last_message_from']), fn ($q) => $q->where('last_message_at', '>=', $this->filterDate($data['last_message_from'])))
             ->when(! empty($data['last_message_to']), fn ($q) => $q->where('last_message_at', '<=', $this->filterDate($data['last_message_to'], endOfDay: true)));
+
+        if (isset($data['last_message_weeks'])) {
+            $weeks = array_map('intval', explode('-', $data['last_message_weeks']));
+            $query->where('last_message_at', '<=', now()->subWeeks(min($weeks)))
+                ->where('last_message_at', '>', now()->subWeeks(max($weeks) + 1));
+        }
 
         $page = $query->paginate($data['per_page'] ?? 20)
             ->through(fn (MessengerContact $contact) => [
@@ -50,6 +63,7 @@ class MessengerContactController extends Controller
                 'last_seen_at' => $contact->last_seen_at?->toIso8601String(),
                 'last_message_at' => $contact->last_message_at?->toIso8601String(),
                 'last_message_label' => $contact->last_message_label,
+                'last_sent_message_key' => $contact->last_sent_message_key,
             ]);
 
         return response()->json($page);
@@ -74,11 +88,12 @@ class MessengerContactController extends Controller
             'facebook_account_name' => ['required', 'string', 'max:255'],
             'attempt_id' => ['required', 'string', 'max:64'],
             'message' => ['nullable', 'string'],
+            'message_key' => ['nullable', 'string', 'max:64'],
         ]);
         $contact = MessengerContact::where('facebook_account_name', $data['facebook_account_name'])
             ->where('conversation_id', $conversationId)->firstOrFail();
         // Truncated, not rejected: the message is already out, and an error here would leave the contact marked unsent.
-        $contact->markSent($data['attempt_id'], isset($data['message']) ? mb_substr($data['message'], 0, 20000) : null);
+        $contact->markSent($data['attempt_id'], isset($data['message']) ? mb_substr($data['message'], 0, 20000) : null, $data['message_key'] ?? null);
 
         return response()->json(['sent_count' => $contact->sent_count, 'last_sent_at' => $contact->last_sent_at?->toIso8601String()]);
     }

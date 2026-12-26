@@ -74,7 +74,7 @@ class MessengerContactSyncTest extends TestCase
 
         $first = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20')
             ->assertOk()->assertJsonPath('total', 25)->assertJsonPath('last_page', 2)->assertJsonCount(20, 'data');
-        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at', 'last_message_at', 'last_message_label'], array_keys($first->json('data.0')));
+        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at', 'last_message_at', 'last_message_label', 'last_sent_message_key'], array_keys($first->json('data.0')));
         $this->assertSame('0901234567', collect($first->json('data'))->firstWhere('conversation_id', '1')['phone']);
 
         $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20&page=2')
@@ -111,6 +111,25 @@ class MessengerContactSyncTest extends TestCase
         $this->assertNotNull($item['last_message_at']);
 
         $this->sync([$this->row('9', 'C') + ['last_message_at' => 'không phải ngày']])->assertStatus(422);
+    }
+
+    public function test_filters_by_weeks_since_last_message(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->freezeSecond();
+        foreach (['1' => 3, '2' => 7, '3' => 13, '4' => 14, '5' => 19 * 7, '6' => 20 * 7, '7' => null] as $id => $days) {
+            MessengerContact::create(['facebook_account_name' => 'Chanh Dây', 'conversation_id' => (string) $id, 'contact_name' => 'K'.$id,
+                'conversation_url' => 'https://www.facebook.com/messages/t/'.$id, 'last_seen_at' => now(),
+                'last_message_at' => $days === null ? null : now()->subDays($days)]);
+        }
+        $get = fn (string $weeks) => $this->withToken('secret-token')
+            ->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&last_message_weeks='.$weeks);
+
+        $this->assertSame(['1'], $get('0')->json('data.*.conversation_id'));
+        $this->assertSame(['2', '3'], $get('1')->json('data.*.conversation_id'));
+        $this->assertSame(['5'], $get('19')->json('data.*.conversation_id'));
+        $this->assertSame(['2', '3', '4', '5'], $get('1-19')->json('data.*.conversation_id'));
+        $get('abc')->assertStatus(422);
     }
 
     public function test_unsent_only_excludes_sent_and_orders_by_first_seen_at(): void

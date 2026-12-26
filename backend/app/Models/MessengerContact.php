@@ -20,12 +20,12 @@ class MessengerContact extends Model
     }
 
     // last_sent_attempt_id lets a retried mark-sent call (same attempt) land twice without double-counting.
-    public function markSent(string $attemptId, ?string $message = null): void
+    public function markSent(string $attemptId, ?string $message = null, ?string $messageKey = null): void
     {
         if ($this->last_sent_attempt_id === $attemptId) {
             return;
         }
-        $this->forceFill(['sent_count' => $this->sent_count + 1, 'last_sent_at' => now(), 'last_sent_message' => $message, 'last_sent_attempt_id' => $attemptId])->save();
+        $this->forceFill(['sent_count' => $this->sent_count + 1, 'last_sent_at' => now(), 'last_sent_message' => $message, 'last_sent_message_key' => $messageKey, 'last_sent_attempt_id' => $attemptId])->save();
     }
 
     public function assignPhone(?string $phone): void

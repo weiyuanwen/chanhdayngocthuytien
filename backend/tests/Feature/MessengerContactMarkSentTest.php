@@ -59,6 +59,22 @@ class MessengerContactMarkSentTest extends TestCase
         $this->assertSame(20000, mb_strlen($contact->fresh()->last_sent_message));
     }
 
+    public function test_same_message_as_last_time_is_not_listed_but_a_different_one_is(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $this->contact(id: '1');
+        $this->contact(id: '2')->markSent('old');
+        $this->contact(id: '3');
+        $this->withToken('secret-token')->postJson('/api/messenger/contacts/1/mark-sent',
+            ['facebook_account_name' => 'Chanh Dây', 'attempt_id' => 'a', 'message' => 'abc', 'message_key' => 'key-abc'])->assertOk();
+        $list = fn (string $extra = '') => $this->withToken('secret-token')
+            ->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&unsent_only=1'.$extra)->assertOk()->json('data.*.conversation_id');
+
+        $this->assertSame(['3'], $list());
+        $this->assertSame(['3'], $list('&message_key=key-abc'));
+        $this->assertSame(['3', '1'], $list('&message_key=key-xyz'));
+    }
+
     public function test_different_attempt_id_increments_again(): void
     {
         config(['services.messenger.sync_token' => 'secret-token']);
