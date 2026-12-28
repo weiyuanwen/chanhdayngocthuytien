@@ -114,3 +114,10 @@ Route::prefix('messenger/contacts')->middleware('throttle:120,1')->group(functio
     Route::post('/{conversation}/mark-sent', [\App\Http\Controllers\Api\MessengerContactController::class, 'markSent']);
     Route::post('/{conversation}/mark-blocked', [\App\Http\Controllers\Api\MessengerContactController::class, 'markBlocked']);
 });
+
+Route::prefix('zalo/contacts')->middleware('throttle:120,1')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Api\ZaloContactController::class, 'index']);
+    Route::post('/{customer}/profile', [\App\Http\Controllers\Api\ZaloContactController::class, 'profile'])->whereNumber('customer');
+    Route::post('/{customer}/mark-sent', [\App\Http\Controllers\Api\ZaloContactController::class, 'markSent'])->whereNumber('customer');
+    Route::post('/{customer}/mark-blocked', [\App\Http\Controllers\Api\ZaloContactController::class, 'markBlocked'])->whereNumber('customer');
+});

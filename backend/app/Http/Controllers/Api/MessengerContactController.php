@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\AuthorizesExtension;
 use App\Http\Controllers\Controller;
 use App\Models\MessengerContact;
 use Illuminate\Http\JsonResponse;
@@ -10,12 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class MessengerContactController extends Controller
 {
-    private function authorizeExtension(Request $request): void
-    {
-        $token = config('services.messenger.sync_token');
-        abort_unless(is_string($token) && $token !== '', 503);
-        abort_unless(hash_equals($token, $request->bearerToken() ?? ''), 401);
-    }
+    use AuthorizesExtension;
 
     public function index(Request $request): JsonResponse
     {

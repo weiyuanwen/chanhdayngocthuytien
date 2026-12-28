@@ -21,6 +21,7 @@ final class AdminPermission
         'consultations' => ['admin', 'support'],
         'customers' => ['admin', 'sales', 'support'],
         'messenger-contacts' => ['admin', 'sales', 'support'],
+        'zalo-contacts' => ['admin', 'sales', 'support'],
         'carriers' => ['admin', 'sales'],
         'staff-members' => ['admin'],
         'google-reports' => ['admin', 'editor'],
