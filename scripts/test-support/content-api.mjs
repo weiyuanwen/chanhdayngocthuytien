@@ -4,9 +4,12 @@ import path from "node:path";
 import { consolidatedLocationArticleSet } from "../../frontend/src/data/location-articles.ts";
 
 const sourcePath = path.resolve(import.meta.dirname, "../../backend/database/data/legacy-articles.json");
+const editorialRedirectsPath = path.resolve(import.meta.dirname, "../../frontend/src/data/editorial-redirects.json");
 
 export async function startContentApi({ legacyStaticPage = false } = {}) {
   const source = JSON.parse(await readFile(sourcePath, "utf8"));
+  // The storefront leaves redirected articles out of its listings (editorial-redirect-slugs.ts).
+  const redirectedPaths = new Set(JSON.parse(await readFile(editorialRedirectsPath, "utf8")).map(redirect => redirect.source));
   const categoriesById = new Map(source.categories.map(category => [category.id, category]));
   const articles = source.articles.map(item => {
     const categories = item.categories.map(id => categoriesById.get(id)).filter(Boolean).map(category => ({
@@ -88,7 +91,8 @@ export async function startContentApi({ legacyStaticPage = false } = {}) {
   return {
     origin: `http://127.0.0.1:${address.port}`,
     searchableArticlePaths: articles.filter(article => !consolidatedLocationArticleSet.has(article.slug))
-      .map(article => `/bai-viet/${article.slug}`),
+      .map(article => `/bai-viet/${article.slug}`)
+      .filter(articlePath => !redirectedPaths.has(articlePath)),
     close: () => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   };
 }
