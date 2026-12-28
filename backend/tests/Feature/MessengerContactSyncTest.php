@@ -208,4 +208,28 @@ class MessengerContactSyncTest extends TestCase
         $this->sync(array_map(fn ($i) => $this->row((string) $i, 'K'.$i), range(1, 501)))->assertStatus(422);
         $this->assertSame(0, MessengerContact::count());
     }
+
+    public function test_searches_by_name_phone_or_messenger_link(): void
+    {
+        config(['services.messenger.sync_token' => 'secret-token']);
+        foreach (['111' => 'Tran Lan', '222' => 'Le Binh', '1112' => 'Pham Huy'] as $id => $name) {
+            $contact = \App\Models\MessengerContact::create(['facebook_account_name' => 'Shop', 'conversation_id' => (string) $id, 'contact_name' => $name,
+                'conversation_url' => 'https://www.facebook.com/messages/t/'.$id, 'first_seen_at' => now(), 'last_seen_at' => now()]);
+            if ($id === 222) {
+                $contact->assignPhone('0912000999');
+            }
+        }
+        $ids = fn (string $term) => $this->withToken('secret-token')
+            ->getJson('/api/messenger/contacts?unsent_only=1&facebook_account_name=Shop&search='.urlencode($term))->assertOk()->json('data.*.conversation_id');
+
+        $this->assertSame(['111'], $ids('lan'));
+        $this->assertSame(['222'], $ids('+84 912 000 999'));
+        $this->assertSame(['111'], $ids('https://www.facebook.com/messages/t/111/'));
+        $this->assertSame(['1112'], $ids('https://www.facebook.com/messages/e2ee/t/1112?x=1'));
+        $this->assertSame(['111'], $ids('111'));
+        $this->assertSame([], $ids('https://www.facebook.com/messages/t/999'));
+        $this->assertSame([], $ids('%'));
+        \App\Models\MessengerContact::where('conversation_id', '111')->first()->markBlocked('x');
+        $this->assertSame([], $ids('lan'));
+    }
 }

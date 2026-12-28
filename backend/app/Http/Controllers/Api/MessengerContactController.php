@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\Concerns\AuthorizesExtension;
+use App\Http\Controllers\Api\Concerns\SearchesPeople;
 use App\Http\Controllers\Controller;
 use App\Models\MessengerContact;
 use Illuminate\Http\JsonResponse;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class MessengerContactController extends Controller
 {
-    use AuthorizesExtension;
+    use AuthorizesExtension, SearchesPeople;
 
     public function index(Request $request): JsonResponse
     {
@@ -21,6 +22,7 @@ class MessengerContactController extends Controller
             'per_page' => ['integer', 'between:1,100'],
             'unsent_only' => ['sometimes', 'boolean'],
             'message_key' => ['sometimes', 'string', 'max:64'],
+            'search' => ['nullable', 'string', 'max:500'],
             // Full weeks since the last message: "19", or a range "1-19".
             'last_message_weeks' => ['sometimes', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/D'],
             'last_message_from' => ['sometimes', 'date'],
@@ -42,6 +44,19 @@ class MessengerContactController extends Controller
         }
         $query->when(! empty($data['last_message_from']), fn ($q) => $q->where('last_message_at', '>=', $this->filterDate($data['last_message_from'])))
             ->when(! empty($data['last_message_to']), fn ($q) => $q->where('last_message_at', '<=', $this->filterDate($data['last_message_to'], endOfDay: true)));
+
+        if (isset($data['search'])) {
+            // A conversation link (or a bare Messenger ID) names one contact; anything else is a name or a phone number.
+            $term = $data['search'];
+            if (preg_match('~/t/(\d+)~', $term, $match)) {
+                $query->where('conversation_id', $match[1]);
+            } else {
+                $query->where(function ($q) use ($term) {
+                    $q->where('conversation_id', $term);
+                    $this->searchPeople($q, $term, ['contact_name'], 'phone');
+                });
+            }
+        }
 
         if (isset($data['last_message_weeks'])) {
             $weeks = array_map('intval', explode('-', $data['last_message_weeks']));

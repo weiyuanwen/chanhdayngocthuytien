@@ -124,4 +124,22 @@ class ZaloContactTest extends TestCase
         Livewire::test(ListZaloContacts::class)->filterTable('blocked_at', true)->assertCanSeeTableRecords([$contact])->callTableAction('unblock', $contact);
         $this->assertSame(['0901234567'], $this->phones());
     }
+
+    public function test_searches_by_name_zalo_name_or_phone(): void
+    {
+        $a = $this->customer('0901234567');
+        $a->update(['name' => 'Tran Lan']);
+        $b = $this->customer('0912000999');
+        $b->update(['name' => 'Le 100% Binh']);
+        ZaloContact::create(['customer_id' => $b->id, 'zalo_name' => 'Vuon Xanh']);
+        $this->customer('0933000111', 'cancelled')->update(['name' => 'Tran Huy']);
+
+        foreach (['lan' => '0901234567', 'xanh' => '0912000999', '100%' => '0912000999', '34567' => '0901234567',
+            '+84 901.234.567' => '0901234567', '0901 234' => '0901234567'] as $term => $phone) {
+            $this->assertSame([$phone], $this->phones('search='.urlencode((string) $term)), (string) $term);
+        }
+        $this->assertSame([], $this->phones('search=huy'));
+        $this->assertSame([], $this->phones('search=_'));
+        $this->assertCount(2, $this->phones('search='));
+    }
 }

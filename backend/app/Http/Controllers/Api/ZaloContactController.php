@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\Concerns\AuthorizesExtension;
+use App\Http\Controllers\Api\Concerns\SearchesPeople;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\ZaloContact;
@@ -12,7 +13,7 @@ use Illuminate\Support\Carbon;
 
 class ZaloContactController extends Controller
 {
-    use AuthorizesExtension;
+    use AuthorizesExtension, SearchesPeople;
 
     /** Past customers (at least one delivered order) with a mobile number who may get the message. */
     public function index(Request $request): JsonResponse
@@ -21,6 +22,7 @@ class ZaloContactController extends Controller
         $data = $request->validate([
             'per_page' => ['integer', 'between:1,100'],
             'message_key' => ['sometimes', 'string', 'max:64'],
+            'search' => ['nullable', 'string', 'max:500'],
             // Full weeks since the last delivery: "19", or a range "4-12".
             'last_order_weeks' => ['sometimes', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/D'],
         ]);
@@ -41,6 +43,10 @@ class ZaloContactController extends Controller
             ->where(fn ($q) => $q->whereNull('zalo_contacts.last_sent_at')
                 ->when($data['message_key'] ?? null, fn ($q, $key) => $q->orWhere('zalo_contacts.last_sent_message_key', '!=', $key)))
             ->orderByRaw('zalo_contacts.last_sent_at is not null')->orderBy('zalo_contacts.last_sent_at')->orderBy('customers.id');
+
+        if (isset($data['search'])) {
+            $query->where(fn ($q) => $this->searchPeople($q, $data['search'], ['customers.name', 'zalo_contacts.zalo_name'], 'customers.phone'));
+        }
 
         if (isset($data['last_order_weeks'])) {
             $weeks = array_map('intval', explode('-', $data['last_order_weeks']));
