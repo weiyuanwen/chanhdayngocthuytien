@@ -12,7 +12,7 @@ class MessengerContact extends Model
     // phone and customer_id are deliberately not fillable: only assignPhone() may change them.
     protected $fillable = ['facebook_account_name', 'conversation_id', 'contact_name', 'conversation_url', 'first_seen_at', 'last_seen_at', 'last_message_at', 'last_message_label'];
 
-    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_message_at' => 'datetime', 'last_sent_at' => 'datetime'];
+    protected $casts = ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_message_at' => 'datetime', 'last_sent_at' => 'datetime', 'blocked_at' => 'datetime'];
 
     public function customer()
     {
@@ -25,7 +25,17 @@ class MessengerContact extends Model
         if ($this->last_sent_attempt_id === $attemptId) {
             return;
         }
-        $this->forceFill(['sent_count' => $this->sent_count + 1, 'last_sent_at' => now(), 'last_sent_message' => $message, 'last_sent_message_key' => $messageKey, 'last_sent_attempt_id' => $attemptId])->save();
+        $this->forceFill(['sent_count' => $this->sent_count + 1, 'last_sent_at' => now(), 'last_sent_message' => $message, 'last_sent_message_key' => $messageKey, 'last_sent_attempt_id' => $attemptId, 'blocked_at' => null, 'blocked_reason' => null])->save();
+    }
+
+    public function markBlocked(string $reason): void
+    {
+        $this->forceFill(['blocked_at' => now(), 'blocked_reason' => $reason])->save();
+    }
+
+    public function unblock(): void
+    {
+        $this->forceFill(['blocked_at' => null, 'blocked_reason' => null])->save();
     }
 
     public function assignPhone(?string $phone): void

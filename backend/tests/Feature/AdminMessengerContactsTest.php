@@ -56,6 +56,19 @@ class AdminMessengerContactsTest extends TestCase
             ->filterTable('last_sent_at', false)->assertCanSeeTableRecords([$unsent])->assertCanNotSeeTableRecords([$sent]);
     }
 
+    public function test_shows_filters_and_unblocks_blocked_contacts(): void
+    {
+        $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support'.uniqid().'@chanhdayngocthuytien.vn']));
+        $blocked = $this->contact();
+        $blocked->markBlocked('Không thấy ô soạn tin nhắn');
+        $open = MessengerContact::create(['conversation_id' => '42', 'contact_name' => 'Bình Thường'] + $blocked->only('facebook_account_name', 'conversation_url'));
+
+        Livewire::test(ListMessengerContacts::class)->assertSee('Không thấy ô soạn tin nhắn')
+            ->filterTable('blocked_at', true)->assertCanSeeTableRecords([$blocked])->assertCanNotSeeTableRecords([$open])
+            ->resetTableFilters()->assertTableActionHidden('unblock', $open)->callTableAction('unblock', $blocked);
+        $this->assertNull($blocked->fresh()->blocked_at);
+    }
+
     public function test_invalid_phone_rejected(): void
     {
         $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support'.uniqid().'@chanhdayngocthuytien.vn']));

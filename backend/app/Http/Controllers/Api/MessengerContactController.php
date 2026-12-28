@@ -38,7 +38,7 @@ class MessengerContactController extends Controller
             // or skip a row — id is stable and already the table's natural insertion order.
             // With message_key, contacts whose last message differs are sendable again, after the never-messaged ones.
             // A contact sent to before keys were stored stays out: its last message is unknown and may be the same.
-            $query->where(fn ($q) => $q->whereNull('last_sent_at')
+            $query->whereNull('blocked_at')->where(fn ($q) => $q->whereNull('last_sent_at')
                 ->when($data['message_key'] ?? null, fn ($q, $key) => $q->orWhere('last_sent_message_key', '!=', $key)))
                 ->orderByRaw('last_sent_at is not null')->orderBy('first_seen_at')->orderBy('id');
         } else {
@@ -64,6 +64,8 @@ class MessengerContactController extends Controller
                 'last_message_at' => $contact->last_message_at?->toIso8601String(),
                 'last_message_label' => $contact->last_message_label,
                 'last_sent_message_key' => $contact->last_sent_message_key,
+                'blocked_at' => $contact->blocked_at?->toIso8601String(),
+                'blocked_reason' => $contact->blocked_reason,
             ]);
 
         return response()->json($page);
@@ -96,6 +98,20 @@ class MessengerContactController extends Controller
         $contact->markSent($data['attempt_id'], isset($data['message']) ? mb_substr($data['message'], 0, 20000) : null, $data['message_key'] ?? null);
 
         return response()->json(['sent_count' => $contact->sent_count, 'last_sent_at' => $contact->last_sent_at?->toIso8601String()]);
+    }
+
+    public function markBlocked(Request $request, string $conversationId): JsonResponse
+    {
+        $this->authorizeExtension($request);
+        $data = $request->validate([
+            'facebook_account_name' => ['required', 'string', 'max:255'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+        $contact = MessengerContact::where('facebook_account_name', $data['facebook_account_name'])
+            ->where('conversation_id', $conversationId)->firstOrFail();
+        $contact->markBlocked($data['reason']);
+
+        return response()->json(['blocked_at' => $contact->blocked_at->toIso8601String(), 'blocked_reason' => $contact->blocked_reason]);
     }
 
     public function sync(Request $request): JsonResponse

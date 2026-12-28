@@ -74,7 +74,7 @@ class MessengerContactSyncTest extends TestCase
 
         $first = $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20')
             ->assertOk()->assertJsonPath('total', 25)->assertJsonPath('last_page', 2)->assertJsonCount(20, 'data');
-        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at', 'last_message_at', 'last_message_label', 'last_sent_message_key'], array_keys($first->json('data.0')));
+        $this->assertSame(['conversation_id', 'contact_name', 'conversation_url', 'phone', 'customer_name', 'last_seen_at', 'last_message_at', 'last_message_label', 'last_sent_message_key', 'blocked_at', 'blocked_reason'], array_keys($first->json('data.0')));
         $this->assertSame('0901234567', collect($first->json('data'))->firstWhere('conversation_id', '1')['phone']);
 
         $this->withToken('secret-token')->getJson('/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y&per_page=20&page=2')

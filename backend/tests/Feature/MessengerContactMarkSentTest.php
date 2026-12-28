@@ -75,6 +75,27 @@ class MessengerContactMarkSentTest extends TestCase
         $this->assertSame(['3', '1'], $list('&message_key=key-xyz'));
     }
 
+    public function test_blocked_contact_keeps_its_reason_and_is_not_listed_for_sending(): void
+    {
+        $this->postJson('/api/messenger/contacts/1/mark-blocked', [])->assertStatus(503);
+        config(['services.messenger.sync_token' => 'secret-token']);
+        $contact = $this->contact(id: '1');
+        $this->contact(id: '2');
+        $body = ['facebook_account_name' => 'Chanh Dây', 'reason' => 'Không thấy ô soạn tin nhắn'];
+        $this->withToken('secret-token')->postJson('/api/messenger/contacts/1/mark-blocked', $body)->assertOk();
+        $this->withToken('secret-token')->postJson('/api/messenger/contacts/1/mark-blocked', ['facebook_account_name' => 'Khác'] + $body)->assertStatus(404);
+
+        $list = '/api/messenger/contacts?facebook_account_name=Chanh+D%C3%A2y';
+        $this->assertSame(['2'], $this->getJson($list.'&unsent_only=1&message_key=k')->assertOk()->json('data.*.conversation_id'));
+        $all = collect($this->getJson($list)->assertOk()->json('data'))->keyBy('conversation_id');
+        $this->assertSame('Không thấy ô soạn tin nhắn', $all['1']['blocked_reason']);
+        $this->assertNotNull($all['1']['blocked_at']);
+        $this->assertSame(0, $contact->fresh()->sent_count);
+
+        $contact->fresh()->markSent('a1'); // a message got through after all
+        $this->assertNull($contact->fresh()->blocked_at);
+    }
+
     public function test_different_attempt_id_increments_again(): void
     {
         config(['services.messenger.sync_token' => 'secret-token']);

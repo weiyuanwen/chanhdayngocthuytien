@@ -6,6 +6,7 @@ use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Customer;
 use App\Models\MessengerContact;
 use App\Support\AdminPermission;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -62,12 +63,21 @@ class MessengerContactResource extends Resource
             TextColumn::make('last_sent_message')->label('Nội dung đã gửi')->searchable()->wrap()->limit(120)->extraAttributes(['style' => 'min-width: 14rem'])
                 ->tooltip(fn (MessengerContact $record) => $record->last_sent_message)
                 ->placeholder(fn (MessengerContact $record) => $record->last_sent_at ? 'Không lưu nội dung' : '—'),
+            TextColumn::make('blocked_reason')->label('Bị chặn')->color('danger')->wrap()->placeholder('—')
+                ->description(fn (MessengerContact $record) => $record->blocked_at?->format('d/m/Y H:i')),
         ])->filters([
+            TernaryFilter::make('blocked_at')->label('Bị chặn')->nullable()
+                ->placeholder('Tất cả')->trueLabel('Đã bị chặn')->falseLabel('Không bị chặn'),
             TernaryFilter::make('last_sent_at')->label('Trạng thái gửi tin')->nullable()
                 ->placeholder('Tất cả')->trueLabel('Đã gửi tin nhắn')->falseLabel('Chưa gửi tin nhắn'),
             TernaryFilter::make('phone')->label('Số điện thoại')->nullable()
                 ->trueLabel('Đã có số')->falseLabel('Chưa có số'),
-        ])->recordActions([EditAction::make()->label('Nhập SĐT')]);
+        ])->recordActions([
+            EditAction::make()->label('Nhập SĐT'),
+            Action::make('unblock')->label('Bỏ chặn')->requiresConfirmation()
+                ->visible(fn (MessengerContact $record) => $record->blocked_at !== null)
+                ->action(fn (MessengerContact $record) => $record->unblock()),
+        ]);
     }
 
     public static function getPages(): array
