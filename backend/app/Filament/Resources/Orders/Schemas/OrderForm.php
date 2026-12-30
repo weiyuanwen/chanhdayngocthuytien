@@ -24,6 +24,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -50,7 +51,7 @@ class OrderForm
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Khách mới/cũ được đối chiếu theo số điện thoại khi lưu. Có thể chọn Đại lý hoặc Cộng tác viên.'),
                             Select::make('channel')->columnSpan(['md' => 3])->label('Nguồn khách')->options(Order::CHANNELS)->native(false)
                                 ->disabled(fn (?Order $record): bool => (bool) $record?->submitted_via_order_api),
-                            ...array_map(fn (Select $field): Select => $field->columnSpan(['md' => 2]), self::addressFields()),
+                            ...array_map(fn (Select $field): Select => $field->columnSpan(['md' => 2]), self::addressFields(salesAreaOnly: true)),
                             Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->live(onBlur: true)->columnSpanFull(),
                         ]),
 
@@ -181,10 +182,11 @@ class OrderForm
         $set('../../subtotal', self::formatMoney((int) round($total)));
     }
 
-    public static function addressFields(): array
+    public static function addressFields(bool $salesAreaOnly = false): array
     {
         return [
-            Select::make('province_code')->label('Tỉnh/thành')->placeholder('Chọn tỉnh/thành')->options(fn () => OrderAddresses::options('province'))
+            Select::make('province_code')->label('Tỉnh/thành')->placeholder('Chọn tỉnh/thành')
+                ->options(fn (?Model $record) => $salesAreaOnly ? OrderAddresses::salesProvinces($record?->province_code) : OrderAddresses::options('province'))
                 ->searchable()->live()->afterStateUpdated(function (Set $set): void {
                     $set('district_code', null);
                     $set('ward_code', null);

@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -67,6 +69,26 @@ class QuickOrderTest extends TestCase
         Livewire::test(ListOrders::class)->mountAction('quickOrder')->setActionData($data + $picked)
             ->set('mountedActions.0.data.province_code', 'P2')
             ->assertActionDataSet(['district_code' => null, 'ward_code' => null]);
+    }
+
+    public function test_orders_only_offer_the_sales_provinces_but_keep_a_saved_one(): void
+    {
+        $names = ['Gia Lai', 'Đắk Lắk', 'Đắk Nông', 'Kon Tum', 'Lâm Đồng', 'Ninh Thuận', 'Bình Phước', 'Đồng Nai', 'Hà Nội'];
+        DB::table('address_units')->insert(array_map(fn (string $name, int $i): array => [
+            'level' => 'province', 'code' => (string) (10 + $i), 'name' => $name, 'type' => 'Tỉnh', 'province_code' => null, 'district_code' => null,
+        ], $names, array_keys($names)));
+        $sales = ['Đắk Lắk', 'Đắk Nông', 'Gia Lai', 'Kon Tum', 'Lâm Đồng', 'Ninh Thuận', 'Bình Phước'];
+        $order = Order::create(['customer_name' => 'A', 'phone' => '0901234567', 'address' => 'x', 'province_code' => '17']);
+        $offered = fn (array $expected) => fn (Select $field): bool => array_values($field->getOptions()) === $expected;
+
+        Livewire::test(CreateOrder::class)->assertFormFieldExists('province_code', $offered($sales));
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->assertFormFieldExists('province_code', $offered([...$sales, 'Đồng Nai']))
+            ->fillForm(['note' => 'Giữ tỉnh'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(['17', 'Giữ tỉnh'], [$order->fresh()->province_code, $order->fresh()->note]);
+
+        Livewire::test(ListOrders::class)->callAction('quickOrder', ['customer_name' => 'B', 'product_id' => $this->product->id, 'quantity' => 1, 'address' => 'x', 'province_code' => '18'])
+            ->assertHasActionErrors(['province_code']);
     }
 
     public function test_keeps_an_earlier_order_time_and_rejects_bad_input(): void

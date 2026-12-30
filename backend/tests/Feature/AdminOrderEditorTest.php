@@ -52,7 +52,7 @@ class AdminOrderEditorTest extends TestCase
         $carrier = Carrier::create(['name' => 'Nhà xe QA', 'is_active' => true]);
         $staff = StaffMember::create(['name' => 'Nhân viên QA', 'is_active' => true]);
         DB::table('address_units')->insert([
-            ['level' => 'province', 'code' => 'P1', 'name' => 'Tỉnh thử', 'type' => 'Tỉnh', 'province_code' => null, 'district_code' => null],
+            ['level' => 'province', 'code' => 'P1', 'name' => 'Gia Lai', 'type' => 'Tỉnh', 'province_code' => null, 'district_code' => null],
             ['level' => 'district', 'code' => 'D1', 'name' => 'Huyện thử', 'type' => 'Huyện', 'province_code' => 'P1', 'district_code' => null],
             ['level' => 'ward', 'code' => 'W1', 'name' => 'Xã thử', 'type' => 'Xã', 'province_code' => 'P1', 'district_code' => 'D1'],
         ]);

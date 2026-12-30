@@ -7,6 +7,9 @@ use Illuminate\Support\Str;
 
 class OrderAddresses
 {
+    /** The Central Highlands, Ninh Thuận and Bình Phước: the only provinces offered when staff enter an order. */
+    private const SALES_PROVINCES = ['Đắk Lắk', 'Đắk Nông', 'Gia Lai', 'Kon Tum', 'Lâm Đồng', 'Ninh Thuận', 'Bình Phước'];
+
     public static function options(string $level, ?string $province = null, ?string $district = null): array
     {
         if (($level === 'district' && ! $province) || ($level === 'ward' && ! $district)) {
@@ -23,7 +26,7 @@ class OrderAddresses
         }
 
         $prioritized = [];
-        foreach (['Đắk Lắk', 'Đắk Nông', 'Gia Lai', 'Kon Tum', 'Lâm Đồng'] as $provinceName) {
+        foreach (self::SALES_PROVINCES as $provinceName) {
             foreach ($options as $code => $name) {
                 if (self::normalize($name) === self::normalize($provinceName)) {
                     $prioritized[$code] = $name;
@@ -33,6 +36,18 @@ class OrderAddresses
         }
 
         return $prioritized + $options;
+    }
+
+    /** $current keeps the province an existing order already has, even when it is outside the sales area. */
+    public static function salesProvinces(?string $current = null): array
+    {
+        $names = array_map(self::normalize(...), self::SALES_PROVINCES);
+
+        return array_filter(
+            self::options('province'),
+            fn (string $name, string|int $code): bool => (string) $code === $current || in_array(self::normalize($name), $names, true),
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     public function matchProvince(string $value): ?string
