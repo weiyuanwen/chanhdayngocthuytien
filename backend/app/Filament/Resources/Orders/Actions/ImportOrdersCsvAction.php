@@ -18,6 +18,7 @@ final class ImportOrdersCsvAction
         return Action::make('importOrdersCsv')
             ->label('Nhập đơn từ CSV hoặc Excel')
             ->icon('heroicon-o-arrow-up-tray')
+            ->extraAttributes(['class' => 'ntt-hide-on-mobile'])
             ->visible(fn (): bool => OrderResource::canCreate())
             ->modalHeading('Nhập bảng theo dõi đơn hàng')
             ->modalDescription('Data mới: CSV UTF-8 hoặc Excel (.xlsx) theo mẫu 17 cột A–Q, từ Ghi chú đến Nguồn. Data cũ: tệp tổng hợp khách hàng lịch sử (8 cột: STT, Ngày, Tên khách, Địa chỉ, SĐT, Số lượng, Loại giống, Nhà xe), không cần giá/trạng thái. Dòng hợp lệ được lưu, đơn trùng được bỏ qua.')

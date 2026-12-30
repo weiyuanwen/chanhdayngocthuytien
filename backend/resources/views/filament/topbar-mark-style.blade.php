@@ -79,5 +79,29 @@
         .fi-panel-admin :is(.fi-btn, .fi-sidebar-item-btn, .fi-tabs-item) {
             min-height: 2.75rem;
         }
+
+        .fi-panel-admin .fi-section:has(.ntt-admin-quick-actions) {
+            margin-top: 1rem;
+        }
+
+        .ntt-admin-quick-actions {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .5rem;
+        }
+
+        .ntt-admin-quick-actions .fi-btn {
+            padding-inline: .625rem;
+            font-size: .75rem;
+            line-height: 1rem;
+        }
+
+        .fi-panel-admin .ntt-hide-on-mobile {
+            display: none;
+        }
+
+        /* While rows are ticked the bulk action button needs its own line, or it pushes search and filters off screen. */
+        .fi-panel-admin .fi-ta-ctn:not(:has(.fi-ta-record-checkbox:checked)) .fi-ta-header-toolbar {
+            flex-wrap: nowrap;
+        }
     }
 </style>
