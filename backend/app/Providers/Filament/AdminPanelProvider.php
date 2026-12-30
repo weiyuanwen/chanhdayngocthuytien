@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.media-assets.copy-script'), scopes: [ListMediaAssets::class, EditMediaAsset::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.topbar-mark-style'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.form-action-spacing'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.tab-arrow-keys'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.orders.compact-spacing'), scopes: ListOrders::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.link-preview-meta', AdminLinkPreview::meta(request())), scopes: Login::class)
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-mark'))
