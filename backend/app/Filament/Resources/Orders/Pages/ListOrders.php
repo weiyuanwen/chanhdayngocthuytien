@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\Actions\ImportOrdersCsvAction;
+use App\Filament\Resources\Orders\Actions\QuickOrderAction;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\Concerns\HasOrderImportFeedback;
 use Filament\Actions\CreateAction;
@@ -18,6 +19,7 @@ class ListOrders extends ListRecords
     {
         return [
             CreateAction::make()->label('Tạo đơn hàng'),
+            QuickOrderAction::make(),
             ImportOrdersCsvAction::make(),
         ];
     }

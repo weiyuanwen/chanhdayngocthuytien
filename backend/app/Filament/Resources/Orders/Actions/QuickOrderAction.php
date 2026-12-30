@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Actions;
+
+use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Schemas\OrderForm;
+use App\Models\Order;
+use App\Models\Product;
+use App\Services\OrderAddresses;
+use App\Services\OrderCustomer;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+final class QuickOrderAction
+{
+    public static function make(): Action
+    {
+        return Action::make('quickOrder')
+            ->label('Tạo đơn hàng nhanh')
+            ->icon(Heroicon::OutlinedBolt)
+            ->color('success')
+            ->visible(fn (): bool => OrderResource::canCreate())
+            ->modalHeading('Tạo đơn hàng nhanh')
+            ->modalDescription('Giá lấy theo danh mục sản phẩm. Giá chốt khác, nhà xe và tiền cọc có thể bổ sung sau khi mở lại đơn.')
+            ->modalSubmitActionLabel('Tạo đơn')
+            ->modalWidth(Width::TwoExtraLarge)
+            ->schema([Grid::make(['md' => 2])->schema([
+                TextInput::make('customer_name')->label('Tên khách hàng')->required()->maxLength(255)->autofocus(),
+                TextInput::make('phone')->label('Số điện thoại')->tel()->maxLength(30)
+                    ->hintIcon(Heroicon::OutlinedInformationCircle, 'Để trống số điện thoại nếu đây là khách vãng lai.'),
+                Select::make('product_id')->label('Giống')->required()->native(false)->columnSpanFull()
+                    ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->get()
+                        ->mapWithKeys(fn (Product $product): array => [
+                            $product->id => OrderForm::shortProductName($product->name).' – '.number_format((int) $product->price, 0, ',', '.').' ₫/thùng',
+                        ])->all()),
+                TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->default(1)->minValue(0.01)->maxValue(999999)->step(0.01)->required(),
+                DateTimePicker::make('ordered_at')->label('Ngày lên đơn')->seconds(false)->default(fn () => now())
+                    ->maxDate(fn () => now()->endOfDay())->required(),
+                Textarea::make('address')->label('Địa chỉ')->rows(2)->required()->columnSpanFull(),
+            ])])
+            ->action(function (array $data): void {
+                $order = self::create($data);
+
+                Notification::make()->success()->title('Đã tạo đơn #'.$order->id.' cho '.$order->customer_name)
+                    ->actions([Action::make('edit')->label('Mở đơn để bổ sung')->url(OrderResource::getUrl('edit', ['record' => $order]))])
+                    ->send();
+            });
+    }
+
+    private static function create(array $data): Order
+    {
+        $product = Product::query()->where('is_active', true)->findOrFail($data['product_id']);
+        $price = (int) $product->price;
+        $orderedAt = Carbon::parse($data['ordered_at']);
+        $order = app(OrderAddresses::class)->normalizeForSave([
+            'customer_name' => $data['customer_name'],
+            'phone' => $data['phone'] ?? null,
+            'address' => $data['address'],
+        ]);
+
+        return DB::transaction(function () use ($order, $data, $orderedAt, $product, $price): Order {
+            $record = new Order(array_replace($order, OrderCustomer::link($order), [
+                'status' => 'pending_confirmation',
+                'payment_method' => 'cash',
+                'subtotal' => (int) round($price * (float) $data['quantity']),
+                'closed_date' => $orderedAt->toDateString(),
+            ]));
+            // The order list and dashboard go by created_at, so it carries the order time that was entered.
+            $record->created_at = $orderedAt;
+            $record->save();
+            $record->items()->create([
+                'product_id' => $product->id, 'product_name' => $product->name,
+                'unit_price' => $price, 'quantity' => $data['quantity'],
+            ]);
+
+            return $record;
+        });
+    }
+}
