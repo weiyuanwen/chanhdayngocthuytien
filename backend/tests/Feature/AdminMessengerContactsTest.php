@@ -43,6 +43,17 @@ class AdminMessengerContactsTest extends TestCase
         $this->assertSame(Customer::sole()->id, $contact->fresh()->customer_id);
     }
 
+    public function test_newly_scanned_contacts_come_first(): void
+    {
+        $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support'.uniqid().'@chanhdayngocthuytien.vn']));
+        $new = $this->contact();
+        // Added earlier, but seen again by a later scan.
+        $old = MessengerContact::create(['conversation_id' => '42', 'contact_name' => 'Khách Cũ', 'first_seen_at' => now()->subDay(), 'last_seen_at' => now()->addMinute()]
+            + $new->only('facebook_account_name', 'conversation_url'));
+
+        Livewire::test(ListMessengerContacts::class)->assertCanSeeTableRecords([$new, $old], inOrder: true);
+    }
+
     public function test_filters_by_sent_status_and_shows_message(): void
     {
         $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support'.uniqid().'@chanhdayngocthuytien.vn']));

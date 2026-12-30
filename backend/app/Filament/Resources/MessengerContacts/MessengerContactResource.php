@@ -48,7 +48,7 @@ class MessengerContactResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('last_seen_at', 'desc')->columns([
+        return $table->defaultSort('first_seen_at', 'desc')->columns([
             TextColumn::make('contact_name')->label('Khách Messenger')->searchable(),
             TextColumn::make('conversation_url')->label('Hội thoại')->formatStateUsing(fn () => 'Mở hội thoại ↗')
                 ->url(fn (MessengerContact $record) => $record->conversation_url, shouldOpenInNewTab: true),
