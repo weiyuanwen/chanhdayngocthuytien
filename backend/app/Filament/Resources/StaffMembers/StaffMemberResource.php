@@ -11,7 +11,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -59,7 +58,6 @@ class StaffMemberResource extends Resource
             TextColumn::make('phone')->label('Điện thoại')->searchable()->visibleFrom('md'),
             TextColumn::make('orders_count')->label('Đơn đã giao')->counts(['orders' => fn ($query) => $query->delivered()])->sortable(),
             TextColumn::make('deliveries_count')->label('Đơn trực tiếp đi giao')->counts(['deliveries' => fn ($query) => $query->delivered()])->sortable(),
-            IconColumn::make('is_active')->label('Đang dùng')->boolean(),
         ])->recordActions([EditAction::make(), DeleteAction::make()]);
     }
 

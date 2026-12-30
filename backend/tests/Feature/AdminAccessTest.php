@@ -39,4 +39,22 @@ class AdminAccessTest extends TestCase
         $this->assertSame('completed',$order->fresh()->status);
         $this->assertNotNull($order->fresh()->confirmed_at);
     }
+
+    public function test_empty_report_charts_show_vietnamese_text(): void
+    {
+        $this->assertSame('Chưa có dữ liệu', __('filament-widgets::chart.empty.heading', locale: 'vi'));
+        $this->assertSame('Bộ lọc', __('filament-widgets::chart.actions.filter.label', locale: 'vi'));
+    }
+
+    public function test_carrier_and_staff_lists_do_not_show_the_active_column(): void
+    {
+        $admin = User::factory()->create(['email' => 'lists@chanhdayngocthuytien.vn']);
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin);
+        \App\Models\Carrier::create(['name' => 'Xe Quỳnh Nhi']);
+        \App\Models\StaffMember::create(['name' => 'Tâm']);
+
+        $this->get('/quan-tri/nha-xe')->assertOk()->assertSee('Xe Quỳnh Nhi')->assertDontSee('Đang dùng');
+        $this->get('/quan-tri/nhan-vien')->assertOk()->assertSee('Tâm')->assertDontSee('Đang dùng');
+    }
 }

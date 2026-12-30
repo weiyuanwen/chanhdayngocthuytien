@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
     {
         \App\Support\AdminAudit::register();
 
+        // Phones show the edit button in tables as a bare icon (filament.topbar-mark-style).
+        \Filament\Actions\EditAction::configureUsing(fn (\Filament\Actions\EditAction $action) => $action->extraAttributes(['class' => 'ntt-edit-action']));
+
         config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:51200']]);
 
         RateLimiter::for('checkout', function (Request $request): array {

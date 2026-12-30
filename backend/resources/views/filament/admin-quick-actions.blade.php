@@ -9,6 +9,7 @@
     <div class="ntt-admin-quick-actions">
         @if ($orders::canCreate())
             <x-filament::button tag="a" :href="$orders::getUrl('create')" icon="heroicon-o-plus">Tạo đơn hàng</x-filament::button>
+            <x-filament::button color="success" wire:click="mountAction('quickOrder')" icon="heroicon-o-bolt">Tạo đơn hàng nhanh</x-filament::button>
         @endif
         @if ($customers::canViewAny())
             <x-filament::button tag="a" color="gray" :href="$customers::getUrl()" icon="heroicon-o-users">Tìm khách hàng</x-filament::button>

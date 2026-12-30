@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -49,6 +50,18 @@ class QuickOrderTest extends TestCase
 
         Livewire::test(EditOrder::class, ['record' => $order->id])->fillForm(['note' => 'Gọi trước'])->call('save')->assertHasNoFormErrors();
         $this->assertSame(['Gọi trước', 5625000], [$order->fresh()->note, $order->fresh()->subtotal]);
+    }
+
+    public function test_dashboard_opens_the_same_form(): void
+    {
+        $data = ['customer_name' => 'Chị Lan', 'phone' => '0901234567', 'product_id' => $this->product->id, 'quantity' => 2, 'address' => 'Thôn 3'];
+        $this->get('/quan-tri')->assertOk()->assertSee("mountAction('quickOrder')", false);
+        Livewire::test(Dashboard::class)->callAction('quickOrder', $data)->assertHasNoActionErrors()->assertNotified();
+        $this->assertSame(4500000, Order::sole()->subtotal);
+
+        $this->actingAs(User::factory()->create(['admin_role' => 'support', 'email' => 'support@chanhdayngocthuytien.vn']));
+        $canCreate = \App\Filament\Resources\Orders\OrderResource::canCreate();
+        $this->assertSame($canCreate, str_contains($this->get('/quan-tri')->assertOk()->getContent(), "mountAction('quickOrder')"));
     }
 
     public function test_saves_the_selected_province_district_and_ward(): void

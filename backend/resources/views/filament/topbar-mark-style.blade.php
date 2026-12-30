@@ -49,6 +49,7 @@
     .ntt-admin-quick-actions .fi-btn {
         min-height: 2.75rem;
         justify-content: flex-start;
+        text-align: start;
         white-space: normal;
     }
 
@@ -75,9 +76,28 @@
         }
     }
 
+    /* Six buttons do not fit on one line here: use two even rows. */
+    @media (min-width: 768px) and (max-width: 1499px) {
+        .ntt-admin-quick-actions {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
     @media (max-width: 767px) {
-        .fi-panel-admin :is(.fi-btn, .fi-sidebar-item-btn, .fi-tabs-item) {
-            min-height: 2.75rem;
+        .fi-panel-admin .fi-main {
+            padding-inline: 0;
+        }
+
+        /* Cards and tables run edge to edge; titles, buttons and fields outside a card still need a gutter. */
+        .fi-panel-admin .fi-main :is(
+            .fi-header,
+            .fi-sc-form > :last-child:has(.fi-sc-actions),
+            .ntt-save-form > :not(.fi-sc),
+            .sales-summary,
+            section:has(> .sales-summary-heading),
+            .fi-sc:has(> .fi-grid-col > .fi-sc-component > .fi-fo-field):not(.fi-section *, .fi-sc-tabs *, .fi-ta *, .fi-modal *, .fi-fo-field *)
+        ) {
+            padding-inline: 1rem;
         }
 
         .fi-panel-admin .fi-section:has(.ntt-admin-quick-actions) {
@@ -90,9 +110,81 @@
         }
 
         .ntt-admin-quick-actions .fi-btn {
+            min-height: 0;
             padding-inline: .625rem;
             font-size: .75rem;
             line-height: 1rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview .fi-section-content {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .5rem;
+            padding-inline: .5rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview-stat {
+            padding: .625rem .75rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview-stat-content {
+            row-gap: .125rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview-stat-label {
+            font-size: .75rem;
+            line-height: 1rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview-stat-value {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+        }
+
+        .fi-panel-admin .fi-wi-stats-overview-stat-description {
+            display: none;
+        }
+
+        .fi-panel-admin .fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header {
+            padding-inline: calc(var(--spacing) * 6);
+            padding-block: calc(var(--spacing) * 2);
+        }
+
+        .fi-panel-admin .fi-section:not(.fi-section-not-contained):not(.fi-divided) > .fi-section-content-ctn > .fi-section-content,
+        .fi-panel-admin .fi-section:not(.fi-section-not-contained).fi-divided > .fi-section-content-ctn > .fi-section-content > * {
+            padding: calc(var(--spacing) * 3);
+        }
+
+        .fi-panel-admin .ntt-overview-list {
+            margin: .25rem 0;
+        }
+
+        /* Title left, buttons right; several buttons wrap below the title. */
+        .fi-panel-admin .fi-header {
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* The search box and filters fill the whole row; the bulk action slot is empty until rows are ticked. */
+        .fi-panel-admin .fi-ta-header-toolbar {
+            column-gap: 0;
+        }
+
+        .fi-panel-admin .fi-ta-header-toolbar > :nth-child(2),
+        .fi-panel-admin .fi-ta-header-toolbar > :nth-child(2) > :has(.fi-ta-search-field),
+        .fi-panel-admin .fi-ta-header-toolbar .fi-ta-search-field {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        /* Zero-size text keeps the label for screen readers. */
+        .fi-panel-admin .fi-ta .ntt-edit-action {
+            justify-content: center;
+            gap: 0;
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+            margin-block: -.75rem; /* a full touch target without taller rows */
+            font-size: 0;
         }
 
         .fi-panel-admin .ntt-hide-on-mobile {

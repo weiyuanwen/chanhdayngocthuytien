@@ -74,7 +74,7 @@ class MessengerContactResource extends Resource
             TernaryFilter::make('phone')->label('Số điện thoại')->nullable()
                 ->trueLabel('Đã có số')->falseLabel('Chưa có số'),
         ])->recordActions([
-            EditAction::make()->label('Nhập SĐT'),
+            EditAction::make()->label('Nhập SĐT')->extraAttributes([]),
             Action::make('unblock')->label('Bỏ chặn')->requiresConfirmation()
                 ->visible(fn (MessengerContact $record) => $record->blocked_at !== null)
                 ->action(fn (MessengerContact $record) => $record->unblock()),

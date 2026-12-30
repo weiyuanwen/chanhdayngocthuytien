@@ -1,9 +1,10 @@
 <x-filament-widgets::widget>
     <style>
         .ntt-overview { display: grid; gap: 1rem; }
-        .ntt-overview-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem; }
-        .ntt-overview-search label { display: grid; gap: .35rem; flex: 1 1 15rem; max-width: 27rem; }
-        .ntt-overview-search .fi-input-wrp, .ntt-overview-search .fi-btn { min-height: 2.75rem; }
+        .ntt-overview-search { display: flex; align-items: flex-end; gap: .5rem; }
+        .ntt-overview-search label { display: grid; gap: .35rem; flex: 0 1 13rem; min-width: 0; }
+        .ntt-overview-search .fi-btn { flex: none; }
+        @media (min-width: 768px) { .ntt-overview-search .fi-input-wrp, .ntt-overview-search .fi-btn { min-height: 2.75rem; } }
         .ntt-overview-list { list-style: none; padding: 0; margin: .75rem 0; }
         .ntt-overview-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: .75rem 0; }
         .ntt-overview-list small { display: block; margin-top: .2rem; }
@@ -20,10 +21,10 @@
                     <label>
                         Số điện thoại
                         <x-filament::input.wrapper>
-                            <x-filament::input type="tel" wire:model="phone" maxlength="40" placeholder="Ví dụ 0987 358 181" />
+                            <x-filament::input type="tel" wire:model="phone" maxlength="40" placeholder="0987 358 181" />
                         </x-filament::input.wrapper>
                     </label>
-                    <x-filament::button type="submit" icon="heroicon-o-magnifying-glass" wire:loading.attr="disabled" wire:target="searchPhone">Tìm khách và đơn</x-filament::button>
+                    <x-filament::button type="submit" icon="heroicon-o-magnifying-glass" wire:loading.attr="disabled" wire:target="searchPhone">Tìm kiếm</x-filament::button>
                 </form>
                 @error('phone') <p class="ntt-overview-detail" role="alert">{{ $message }}</p> @enderror
 
