@@ -13,7 +13,7 @@ class Order extends Model
     protected $fillable = [
         'customer_id', 'customer_name', 'phone', 'email', 'address', 'note', 'status', 'subtotal', 'payment_method',
         'confirmed_at', 'request_id', 'request_hash', 'delivery_date', 'closed_date', 'province_code', 'district_code',
-        'ward_code', 'carrier', 'carrier_id', 'salesperson', 'staff_member_id', 'channel', 'customer_type', 'deposit',
+        'ward_code', 'carrier', 'carrier_id', 'salesperson', 'staff_member_id', 'deliverer_id', 'channel', 'customer_type', 'deposit',
         'received_amount', 'shipping_fee', 'deposit_note', 'submitted_via_order_api', 'import_key', 'import_values',
     ];
 
@@ -71,6 +71,11 @@ class Order extends Model
     public function staffMember()
     {
         return $this->belongsTo(StaffMember::class)->withTrashed();
+    }
+
+    public function deliverer()
+    {
+        return $this->belongsTo(StaffMember::class, 'deliverer_id')->withTrashed();
     }
 
     protected static function booted(): void

@@ -204,6 +204,7 @@ class OrderReports extends Page
             'Đơn đã giao theo nguồn' => [$chart($delivered, 'channel', 'COUNT(*)', Order::CHANNELS, self::CHANNEL_COLORS), 'đơn'],
             'Thành tiền theo nguồn' => [$chart($delivered, 'channel', 'SUM(subtotal)', Order::CHANNELS, self::CHANNEL_COLORS), '₫'],
             'Đơn đã giao theo nhà xe' => [$chart($carrierOrders, 'carrier_id', 'COUNT(*)', $carrierNames), 'đơn'],
+            'Đơn đã giao theo người giao' => [$chart((clone $delivered)->whereNotNull('deliverer_id'), 'deliverer_id', 'COUNT(*)', StaffMember::withTrashed()->pluck('name', 'id')->all()), 'đơn'],
             'Đơn đã giao theo tỉnh' => [$chart($delivered, 'province_code', 'COUNT(*)', OrderAddresses::options('province')), 'đơn'],
             'Đơn đã giao theo nhóm khách' => [$chart($delivered, 'customer_type', 'COUNT(*)', Order::CUSTOMER_TYPES), 'đơn'],
             'Đơn đã giao theo nhân viên' => [$chart($delivered, 'staff_member_id', 'COUNT(*)', StaffMember::withTrashed()->pluck('name', 'id')->all()), 'đơn'],

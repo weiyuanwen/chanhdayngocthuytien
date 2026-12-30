@@ -112,6 +112,9 @@ class OrderForm
                             Select::make('carrier_id')->columnSpan(['md' => 2])->label('Nhà xe')
                                 ->options(fn (): array => Carrier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                                 ->searchable()->native(false)->placeholder('Chọn nhà xe'),
+                            Select::make('deliverer_id')->columnSpan(['md' => 2])->label('Người giao')
+                                ->options(fn (): array => StaffMember::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
+                                ->searchable()->native(false)->placeholder('Chọn người giao'),
                             TextInput::make('note')->label('Ghi chú')->columnSpan(['md' => 2]),
                             TextEntry::make('status_history')->label('Lịch sử xử lý')->state(fn (?Order $record): array => $record?->statusEvents->map(fn ($event) => ($event->created_at?->format('d/m/Y H:i') ?? '').' — '.
                                     \App\Support\OrderStatuses::label($event->previous_status).' → '.

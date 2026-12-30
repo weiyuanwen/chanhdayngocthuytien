@@ -7,6 +7,7 @@ use App\Models\Carrier;
 use App\Models\StaffMember;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\DeliveryNames;
 use App\Support\OrderStatuses;
 use DateTimeImmutable;
 use Illuminate\Database\QueryException;
@@ -284,13 +285,13 @@ class OrderCsvImport
         $customerData = $this->addresses->normalizeForSave($customerData);
         $customer = OrderCustomer::link($customerData);
         $primary = Customer::normalizePhone(preg_split('/[\r\n\/;,]+/', $phone)[0]);
-        $carrierName = $this->label($carrier);
+        ['carrier' => $carrierName, 'deliverer' => $delivererName] = DeliveryNames::split($this->label($carrier));
         $carrierId = $carrierName === null ? null : (
             Order::withTrashed()->where('carrier', $carrierName)->whereNotNull('carrier_id')->value('carrier_id')
             ?? Carrier::withTrashed()->firstOrCreate(['name' => $carrierName])->id
         );
 
-        $employeeName = $this->label($employee);
+        $employeeName = DeliveryNames::staff($this->label($employee));
         $staffId = $employeeName === null ? null : (
             Order::withTrashed()->where('salesperson', $employeeName)->whereNotNull('staff_member_id')->value('staff_member_id')
             ?? StaffMember::withTrashed()->firstOrCreate(['name' => $employeeName])->id
@@ -311,6 +312,7 @@ class OrderCsvImport
             'deposit_note' => $deposit ?: null,
             'carrier' => $carrierName,
             'carrier_id' => $carrierId,
+            'deliverer_id' => $delivererName === null ? null : StaffMember::withTrashed()->firstOrCreate(['name' => $delivererName])->id,
             'salesperson' => $employeeName,
             'staff_member_id' => $staffId,
             'import_values' => $source,

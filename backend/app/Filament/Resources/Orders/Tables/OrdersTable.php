@@ -27,7 +27,7 @@ class OrdersTable
 
         return $table
             ->searchUsing(self::searchOrders(...))
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'shippingCarrier', 'staffMember']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'shippingCarrier', 'staffMember', 'deliverer']))
             ->defaultPaginationPageOption(25)
             ->defaultSort('created_at', 'desc')
             ->columns([
@@ -97,6 +97,7 @@ class OrdersTable
                 self::compactColumn(TextColumn::make('deposit')->label('TIỀN CỌC')->numeric(decimalPlaces: 0, locale: 'vi')->suffix(' ₫')),
                 self::compactColumn(TextColumn::make('carrier')->label('NHÀ XE')
                     ->state(fn (Order $record): ?string => $record->shippingCarrier?->name ?? $record->carrier)),
+                self::compactColumn(TextColumn::make('deliverer.name')->label('NGƯỜI GIAO')->placeholder('—')),
                 self::compactColumn(TextColumn::make('salesperson')->label('NHÂN VIÊN LÊN ĐƠN')->toggleable(isToggledHiddenByDefault: true)
                     ->state(fn (Order $record): ?string => $record->staffMember?->name ?? $record->salesperson)),
                 self::compactColumn(TextColumn::make('closed_date')->label('NGÀY CHỐT ĐƠN')->toggleable(isToggledHiddenByDefault: true)->date('d/m/Y')->sortable()),
@@ -171,6 +172,7 @@ class OrdersTable
             }
 
             $matches->orWhereHas('shippingCarrier', fn (Builder $carrier) => $carrier->whereLike('name', $pattern))
+                ->orWhereHas('deliverer', fn (Builder $staff) => $staff->whereLike('name', $pattern))
                 ->orWhereHas('staffMember', fn (Builder $staff) => $staff->whereLike('name', $pattern))
                 ->orWhereHas('items', fn (Builder $items) => $items->whereLike('product_name', $pattern));
 

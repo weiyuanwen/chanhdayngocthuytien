@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Carrier;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StaffMember;
+use App\Support\DeliveryNames;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -130,7 +132,7 @@ class HistoricalCustomerOrderImport
         $deliveryDate = $this->date($date);
         $quantityInBoxes = $this->parseQuantity($quantity);
         $product = $this->matchProduct($variety);
-        $carrierName = $this->label($carrier);
+        ['carrier' => $carrierName, 'deliverer' => $delivererName] = DeliveryNames::split($this->label($carrier));
         $carrierId = $carrierName === null ? null : (
             Order::withTrashed()->where('carrier', $carrierName)->whereNotNull('carrier_id')->value('carrier_id')
             ?? Carrier::withTrashed()->firstOrCreate(['name' => $carrierName])->id
@@ -155,6 +157,7 @@ class HistoricalCustomerOrderImport
             'delivery_date' => $deliveryDate,
             'carrier' => $carrierName,
             'carrier_id' => $carrierId,
+            'deliverer_id' => $delivererName === null ? null : StaffMember::withTrashed()->firstOrCreate(['name' => $delivererName])->id,
             'import_values' => [
                 'ngay thang nam' => $date, 'ten khach' => $name, 'dia chi' => $address,
                 'so dien thoai' => $phone, 'so luong' => $quantity, 'loai giong' => $variety,

@@ -41,7 +41,9 @@ class StaffMemberResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Tên nhân viên')->required()->maxLength(255)->unique(ignoreRecord: true),
+            TextInput::make('name')->label('Tên nhân viên')->required()->maxLength(255)->unique(ignoreRecord: true)
+                ->helperText('Mỗi nhân viên chỉ ghi một tên.')
+                ->regex('/^[^,;\/&]+$/u')->validationMessages(['regex' => 'Chỉ ghi một tên, không ghi nhiều người cách nhau bằng dấu phẩy.']),
             TextInput::make('phone')->label('Số điện thoại liên hệ')->tel()->maxLength(30),
             TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Toggle::make('is_active')->label('Cho phép chọn khi lên đơn')->default(true),
@@ -54,6 +56,7 @@ class StaffMemberResource extends Resource
             TextColumn::make('name')->label('Nhân viên')->searchable()->wrap(),
             TextColumn::make('phone')->label('Điện thoại')->searchable()->visibleFrom('md'),
             TextColumn::make('orders_count')->label('Đơn đã giao')->counts(['orders' => fn ($query) => $query->delivered()])->sortable(),
+            TextColumn::make('deliveries_count')->label('Đơn trực tiếp đi giao')->counts(['deliveries' => fn ($query) => $query->delivered()])->sortable(),
             IconColumn::make('is_active')->label('Đang dùng')->boolean(),
         ])->recordActions([EditAction::make(), DeleteAction::make()]);
     }
