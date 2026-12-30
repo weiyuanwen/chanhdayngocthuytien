@@ -46,7 +46,7 @@ class AdminAccessTest extends TestCase
         $this->assertSame('Bộ lọc', __('filament-widgets::chart.actions.filter.label', locale: 'vi'));
     }
 
-    public function test_carrier_and_staff_lists_do_not_show_the_active_column(): void
+    public function test_carrier_and_staff_lists_show_the_active_column_on_desktop_only(): void
     {
         $admin = User::factory()->create(['email' => 'lists@chanhdayngocthuytien.vn']);
         $admin->forceFill(['is_admin' => true])->save();
@@ -54,7 +54,9 @@ class AdminAccessTest extends TestCase
         \App\Models\Carrier::create(['name' => 'Xe Quỳnh Nhi']);
         \App\Models\StaffMember::create(['name' => 'Tâm']);
 
-        $this->get('/quan-tri/nha-xe')->assertOk()->assertSee('Xe Quỳnh Nhi')->assertDontSee('Đang dùng');
-        $this->get('/quan-tri/nhan-vien')->assertOk()->assertSee('Tâm')->assertDontSee('Đang dùng');
+        $html = $this->get('/quan-tri/nha-xe')->assertOk()->assertSee('Xe Quỳnh Nhi')->getContent();
+        $this->assertMatchesRegularExpression('/fi-ta-header-cell-is-active[^"]*md:fi-visible/', $html);
+        $html = $this->get('/quan-tri/nhan-vien')->assertOk()->assertSee('Tâm')->getContent();
+        $this->assertMatchesRegularExpression('/fi-ta-header-cell-is-active[^"]*md:fi-visible/', $html);
     }
 }

@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -54,6 +55,7 @@ class CarrierResource extends Resource
             TextColumn::make('name')->label('Nhà xe')->searchable()->wrap(),
             TextColumn::make('phone')->label('Điện thoại')->searchable()->visibleFrom('md'),
             TextColumn::make('orders_count')->label('Đơn đã giao')->counts(['orders' => fn ($query) => $query->delivered()])->sortable(),
+            IconColumn::make('is_active')->label('Đang dùng')->boolean()->visibleFrom('md'),
         ])->recordActions([EditAction::make(), DeleteAction::make()]);
     }
 

@@ -21,11 +21,14 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 
 final class QuickOrderAction
 {
     public static function make(): Action
     {
+        [$province, $district, $ward] = OrderForm::addressFields(salesAreaOnly: true);
+
         return Action::make('quickOrder')
             ->label('Tạo đơn hàng nhanh')
             ->icon(Heroicon::OutlinedBolt)
@@ -35,7 +38,8 @@ final class QuickOrderAction
             ->modalDescription('Giá lấy theo danh mục sản phẩm. Giá chốt khác, nhà xe và tiền cọc có thể bổ sung sau khi mở lại đơn.')
             ->modalSubmitActionLabel('Tạo đơn')
             ->modalWidth(Width::TwoExtraLarge)
-            ->schema([Grid::make(['md' => 2])->schema([
+            ->extraModalWindowAttributes(['class' => 'ntt-quick-order'])
+            ->schema([Grid::make(['default' => 2])->schema([
                 TextInput::make('customer_name')->label('Tên khách hàng')->required()->maxLength(255)->autofocus(),
                 TextInput::make('phone')->label('Số điện thoại')->tel()->maxLength(30)->rule(new PhoneNumber)
                     ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Customer::normalizePhone($state) : null)
@@ -45,10 +49,17 @@ final class QuickOrderAction
                         ->mapWithKeys(fn (Product $product): array => [
                             $product->id => OrderForm::shortProductName($product->name).' – '.number_format((int) $product->price, 0, ',', '.').' ₫/thùng',
                         ])->all()),
-                TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->default(1)->minValue(0.01)->maxValue(999999)->step(0.01)->required(),
-                DateTimePicker::make('ordered_at')->label('Ngày lên đơn')->seconds(false)->default(fn () => now())
-                    ->maxDate(fn () => now()->endOfDay())->required(),
-                Grid::make(['md' => 3])->columnSpanFull()->schema(OrderForm::addressFields(salesAreaOnly: true)),
+                // The date and time need more room than the box count on a phone.
+                Grid::make(['default' => 5, 'md' => 2])->columnSpanFull()->schema([
+                    TextInput::make('quantity')->label(new HtmlString('<span class="ntt-hide-on-mobile">Số lượng (thùng)</span><span class="ntt-only-mobile">Số thùng</span>'))->validationAttribute('số lượng')->numeric()->default(1)->minValue(0.01)->maxValue(999999)->step(0.01)->required()
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    DateTimePicker::make('ordered_at')->label('Ngày lên đơn')->seconds(false)->default(fn () => now())
+                        ->maxDate(fn () => now()->endOfDay())->required()
+                        ->columnSpan(['default' => 3, 'md' => 1]),
+                ]),
+                Grid::make(['default' => 2, 'md' => 3])->columnSpanFull()->schema([
+                    $province, $district, $ward->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
                 Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->required()->columnSpanFull(),
             ])])
             ->action(function (array $data): void {

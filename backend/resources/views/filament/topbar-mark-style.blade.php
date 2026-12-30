@@ -76,14 +76,16 @@
         }
     }
 
-    /* Six buttons do not fit on one line here: use two even rows. */
-    @media (min-width: 768px) and (max-width: 1499px) {
-        .ntt-admin-quick-actions {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
+    .ntt-only-mobile {
+        display: none;
     }
 
+    /* Phone layout. Everything for phones belongs in here: the desktop look must not change. */
     @media (max-width: 767px) {
+        .ntt-only-mobile {
+            display: inline;
+        }
+
         .fi-panel-admin .fi-main {
             padding-inline: 0;
         }
@@ -185,6 +187,48 @@
             min-height: 2.75rem;
             margin-block: -.75rem; /* a full touch target without taller rows */
             font-size: 0;
+        }
+
+        /* Two fields per row need the room the default gutters take. */
+        .ntt-quick-order :is(.fi-modal-header, .fi-modal-content, .fi-modal-footer) {
+            padding-inline: 1rem;
+        }
+
+        .ntt-quick-order .fi-sc {
+            gap: .75rem;
+        }
+
+        .ntt-quick-order .fi-modal-description {
+            display: none;
+        }
+
+        .ntt-quick-order .fi-modal-footer-actions {
+            flex-flow: row-reverse nowrap;
+        }
+
+        .ntt-quick-order .fi-modal-footer-actions > * {
+            flex: 1 1 0;
+        }
+
+        .ntt-quick-order .fi-select-input-btn {
+            padding-inline-start: .5rem;
+            font-size: .8125rem;
+        }
+
+        .ntt-quick-order .fi-select-input-placeholder {
+            font-size: .75rem;
+        }
+
+        .ntt-quick-order .fi-select-input-value-ctn,
+        .ntt-quick-order .fi-select-input-value-ctn * {
+            overflow: hidden;
+            min-width: 0;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ntt-quick-order .fi-input {
+            padding-inline: .5rem;
         }
 
         .fi-panel-admin .ntt-hide-on-mobile {
