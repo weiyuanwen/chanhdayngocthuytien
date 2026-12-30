@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MessengerContacts;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Customer;
 use App\Models\MessengerContact;
+use App\Rules\PhoneNumber;
 use App\Support\AdminPermission;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -42,7 +43,7 @@ class MessengerContactResource extends Resource
             TextInput::make('phone')->label('Điện thoại')->tel()->nullable()
                 ->helperText('Nhập số để nối với khách hàng có cùng số; chưa có sẽ tạo khách mới. Để trống để gỡ liên kết.')
                 ->mutateStateForValidationUsing(fn ($state) => filled($state) ? Customer::normalizePhone($state) : null)
-                ->regex('/^\d{9,15}$/'),
+                ->rule(fn (?MessengerContact $record): PhoneNumber => new PhoneNumber($record?->phone)),
         ]);
     }
 

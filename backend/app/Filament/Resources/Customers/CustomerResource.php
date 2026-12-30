@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Customers;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
+use App\Rules\PhoneNumber;
 use App\Support\AdminPermission;
 use App\Support\CustomerDeletion;
 use Filament\Actions\Action;
@@ -63,7 +64,7 @@ class CustomerResource extends Resource
                 ->disabled(fn (?Customer $record): bool => $record !== null)
                 ->dehydrated(fn (?Customer $record): bool => $record === null)
                 ->mutateStateForValidationUsing(fn ($state) => Customer::normalizePhone($state))
-                ->regex('/^\d{9,15}$/')->unique(ignoreRecord: true)
+                ->rule(fn (?Customer $record): PhoneNumber => new PhoneNumber($record?->phone))->unique(ignoreRecord: true)
                 ->dehydrateStateUsing(fn ($state) => Customer::normalizePhone($state)),
             TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Textarea::make('address')->label('Địa chỉ'),

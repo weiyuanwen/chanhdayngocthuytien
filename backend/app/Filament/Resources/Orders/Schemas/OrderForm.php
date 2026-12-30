@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Carrier;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StaffMember;
 use App\Services\OrderAddresses;
+use App\Rules\PhoneNumber;
 use App\Support\OrderWorkflow;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -42,6 +44,8 @@ class OrderForm
                             TextInput::make('customer_name')->columnSpan(['md' => 2])->label('Tên khách hàng')->required()->maxLength(255),
                             TextInput::make('email')->columnSpan(['md' => 2])->label('Thư điện tử')->email()->maxLength(255),
                             TextInput::make('phone')->columnSpan(['md' => 2])->label('Số điện thoại')->tel()->maxLength(30)
+                                ->rule(fn (?Order $record): PhoneNumber => new PhoneNumber($record?->phone))
+                                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Customer::normalizePhone($state) : null)
                                 ->hintIcon(Heroicon::OutlinedInformationCircle, 'Để trống số điện thoại nếu đây là khách vãng lai.'),
                             Select::make('customer_type')->columnSpan(['md' => 3])->label('Nhóm KH')->options(fn (?Order $record): array => $record?->customer_type === Order::WALK_IN
                                     ? [Order::WALK_IN => Order::CUSTOMER_TYPES[Order::WALK_IN]]
@@ -198,7 +202,7 @@ class OrderForm
                 ->options(fn (Get $get) => OrderAddresses::options('district', $get('province_code')))
                 ->rule(fn (Get $get) => Rule::exists('address_units', 'code')
                     ->where('level', 'district')->where('province_code', $get('province_code'))),
-            Select::make('ward_code')->label('Xã/phường')->placeholder(fn (Get $get) => filled($get('district_code')) ? 'Chọn xã/phường' : 'Chọn quận/huyện trước')->searchable()->live()
+            Select::make('ward_code')->label('Xã/phường')->placeholder(fn (Get $get) => filled($get('district_code')) ? 'Chọn xã/phường' : 'Chọn quận/huyện')->searchable()->live()
                 ->disabled(fn (Get $get) => blank($get('district_code')))->dehydrated()
                 ->options(fn (Get $get) => OrderAddresses::options('ward', $get('province_code'), $get('district_code')))
                 ->rule(fn (Get $get) => Rule::exists('address_units', 'code')

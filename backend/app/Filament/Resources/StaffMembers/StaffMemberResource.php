@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StaffMembers;
 
 use App\Models\StaffMember;
+use App\Rules\PhoneNumber;
 use App\Support\AdminPermission;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -44,7 +45,8 @@ class StaffMemberResource extends Resource
             TextInput::make('name')->label('Tên nhân viên')->required()->maxLength(255)->unique(ignoreRecord: true)
                 ->helperText('Mỗi nhân viên chỉ ghi một tên.')
                 ->regex('/^[^,;\/&]+$/u')->validationMessages(['regex' => 'Chỉ ghi một tên, không ghi nhiều người cách nhau bằng dấu phẩy.']),
-            TextInput::make('phone')->label('Số điện thoại liên hệ')->tel()->maxLength(30),
+            TextInput::make('phone')->label('Số điện thoại liên hệ')->tel()->maxLength(30)
+                ->rule(fn (?StaffMember $record): PhoneNumber => new PhoneNumber($record?->phone)),
             TextInput::make('email')->label('Thư điện tử')->email()->maxLength(255),
             Toggle::make('is_active')->label('Cho phép chọn khi lên đơn')->default(true),
         ]);

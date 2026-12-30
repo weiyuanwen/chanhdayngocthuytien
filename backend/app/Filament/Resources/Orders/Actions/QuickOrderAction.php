@@ -4,8 +4,10 @@ namespace App\Filament\Resources\Orders\Actions;
 
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Schemas\OrderForm;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Rules\PhoneNumber;
 use App\Services\OrderAddresses;
 use App\Services\OrderCustomer;
 use Filament\Actions\Action;
@@ -35,7 +37,8 @@ final class QuickOrderAction
             ->modalWidth(Width::TwoExtraLarge)
             ->schema([Grid::make(['md' => 2])->schema([
                 TextInput::make('customer_name')->label('Tên khách hàng')->required()->maxLength(255)->autofocus(),
-                TextInput::make('phone')->label('Số điện thoại')->tel()->maxLength(30)
+                TextInput::make('phone')->label('Số điện thoại')->tel()->maxLength(30)->rule(new PhoneNumber)
+                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Customer::normalizePhone($state) : null)
                     ->hintIcon(Heroicon::OutlinedInformationCircle, 'Để trống số điện thoại nếu đây là khách vãng lai.'),
                 Select::make('product_id')->label('Giống')->required()->native(false)->columnSpanFull()
                     ->options(fn (): array => Product::query()->where('is_active', true)->orderBy('name')->get()
