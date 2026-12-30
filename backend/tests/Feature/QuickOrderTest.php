@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -45,6 +46,26 @@ class QuickOrderTest extends TestCase
 
         Livewire::test(EditOrder::class, ['record' => $order->id])->fillForm(['note' => 'Gọi trước'])->call('save')->assertHasNoFormErrors();
         $this->assertSame(['Gọi trước', 5625000], [$order->fresh()->note, $order->fresh()->subtotal]);
+    }
+
+    public function test_saves_the_selected_province_district_and_ward(): void
+    {
+        DB::table('address_units')->insert([
+            ['level' => 'province', 'code' => 'P1', 'name' => 'Gia Lai', 'type' => 'Tỉnh', 'province_code' => null, 'district_code' => null],
+            ['level' => 'district', 'code' => 'D1', 'name' => 'Chư Sê', 'type' => 'Huyện', 'province_code' => 'P1', 'district_code' => null],
+            ['level' => 'ward', 'code' => 'W1', 'name' => 'Ia Blang', 'type' => 'Xã', 'province_code' => 'P1', 'district_code' => 'D1'],
+            ['level' => 'province', 'code' => 'P2', 'name' => 'Đắk Lắk', 'type' => 'Tỉnh', 'province_code' => null, 'district_code' => null],
+        ]);
+        $data = ['customer_name' => 'Chị Lan', 'phone' => '0901234567', 'product_id' => $this->product->id, 'quantity' => 1, 'address' => 'Thôn 3'];
+        $picked = ['province_code' => 'P1', 'district_code' => 'D1', 'ward_code' => 'W1'];
+
+        Livewire::test(ListOrders::class)->callAction('quickOrder', $data + $picked)->assertHasNoActionErrors();
+        $this->assertSame(['address' => 'Thôn 3'] + $picked, Order::sole()->only(['address', 'province_code', 'district_code', 'ward_code']));
+        $this->assertSame($picked, Customer::sole()->only(array_keys($picked)));
+
+        Livewire::test(ListOrders::class)->mountAction('quickOrder')->setActionData($data + $picked)
+            ->set('mountedActions.0.data.province_code', 'P2')
+            ->assertActionDataSet(['district_code' => null, 'ward_code' => null]);
     }
 
     public function test_keeps_an_earlier_order_time_and_rejects_bad_input(): void

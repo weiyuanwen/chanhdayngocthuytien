@@ -45,7 +45,8 @@ final class QuickOrderAction
                 TextInput::make('quantity')->label('Số lượng (thùng)')->numeric()->default(1)->minValue(0.01)->maxValue(999999)->step(0.01)->required(),
                 DateTimePicker::make('ordered_at')->label('Ngày lên đơn')->seconds(false)->default(fn () => now())
                     ->maxDate(fn () => now()->endOfDay())->required(),
-                Textarea::make('address')->label('Địa chỉ')->rows(2)->required()->columnSpanFull(),
+                Grid::make(['md' => 3])->columnSpanFull()->schema(OrderForm::addressFields()),
+                Textarea::make('address')->label('Địa chỉ cụ thể')->rows(2)->required()->columnSpanFull(),
             ])])
             ->action(function (array $data): void {
                 $order = self::create($data);
@@ -65,6 +66,9 @@ final class QuickOrderAction
             'customer_name' => $data['customer_name'],
             'phone' => $data['phone'] ?? null,
             'address' => $data['address'],
+            'province_code' => $data['province_code'] ?? null,
+            'district_code' => $data['district_code'] ?? null,
+            'ward_code' => $data['ward_code'] ?? null,
         ]);
 
         return DB::transaction(function () use ($order, $data, $orderedAt, $product, $price): Order {
