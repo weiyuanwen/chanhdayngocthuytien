@@ -22,11 +22,13 @@ class OrderResource extends Resource
 
     protected static ?string $model = Order::class;
 
-    protected static ?string $modelLabel = 'đơn đặt hàng';
+    protected static ?string $modelLabel = 'đơn hàng';
 
-    protected static ?string $pluralModelLabel = 'đơn đặt hàng';
+    protected static ?string $pluralModelLabel = 'đơn hàng';
 
-    protected static ?string $navigationLabel = 'Theo dõi đơn hàng';
+    protected static ?string $navigationLabel = 'Đơn hàng';
+
+    protected static ?string $breadcrumb = 'Đơn hàng';
 
     protected static string|UnitEnum|null $navigationGroup = 'Vận hành đơn hàng';
 

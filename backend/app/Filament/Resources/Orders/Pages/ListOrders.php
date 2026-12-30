@@ -15,6 +15,8 @@ class ListOrders extends ListRecords
 
     protected static string $resource = OrderResource::class;
 
+    protected static ?string $title = 'Đơn hàng';
+
     protected function getHeaderActions(): array
     {
         return [

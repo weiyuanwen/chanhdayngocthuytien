@@ -46,11 +46,11 @@ class AdminLinkPreviewTest extends TestCase
         $draft = Article::create(['title' => 'Bản nháp nội bộ', 'slug' => 'nhap', 'is_published' => false]);
 
         $this->withHeader('User-Agent', self::ZALO)->get("/quan-tri/don-hang/{$order->id}/edit")
-            ->assertOk()->assertSee("Đơn đặt hàng #{$order->id}")->assertDontSee('Nguyễn Bí Mật')->assertDontSee('0900000000');
+            ->assertOk()->assertSee("Đơn hàng #{$order->id}")->assertDontSee('Nguyễn Bí Mật')->assertDontSee('0900000000');
         $this->withHeader('User-Agent', self::ZALO)->get("/quan-tri/bai-viet/{$draft->id}/edit")
             ->assertOk()->assertSee("Bài viết #{$draft->id}")->assertDontSee('Bản nháp nội bộ');
         $this->withHeader('User-Agent', self::ZALO)->get('/quan-tri/don-hang')
-            ->assertOk()->assertSee('content="Theo dõi đơn hàng · Quản trị Ngọc Thủy Tiên"', false);
+            ->assertOk()->assertSee('content="Đơn hàng · Quản trị Ngọc Thủy Tiên"', false);
     }
 
     public function test_browsers_and_search_bots_still_get_login_redirect(): void

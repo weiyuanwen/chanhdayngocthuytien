@@ -29,6 +29,7 @@ class QuickOrderTest extends TestCase
 
     public function test_creates_an_order_that_can_be_completed_later(): void
     {
+        $this->get('/quan-tri/don-hang')->assertOk()->assertSee('Đơn hàng')->assertDontSee('Đơn Đặt Hàng')->assertDontSee('Theo dõi đơn hàng');
         Livewire::test(ListOrders::class)->mountAction('quickOrder')
             ->assertActionDataSet(fn (array $data): bool => str_starts_with((string) $data['ordered_at'], '2026-12-30 09:15'))
             ->setActionData(['customer_name' => 'Chị Lan', 'phone' => '0901 234 567', 'product_id' => $this->product->id, 'quantity' => 2.5, 'address' => 'Thôn 3'])
